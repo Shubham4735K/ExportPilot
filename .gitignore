@@ -25,6 +25,7 @@ build/
 # Local data & caches (corpus and data/rates are committed)
 .llm_cache/
 data/processed/
+data/corpus_ocr/          # regenerate with: python scripts/ocr_corpus.py
 data/uploads/
 *.sqlite3
 *.log
