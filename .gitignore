@@ -1,8 +1,39 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
 .venv/
 venv/
-.env
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Node / frontend
 node_modules/
 .next/
+out/
+dist/
+build/
+
+# Local data & caches (corpus and data/rates are committed)
+.llm_cache/
+data/processed/
+data/uploads/
+*.sqlite3
+*.log
+
+# Claude Code (shared settings.json and hooks are committed)
+.claude/settings.local.json
+
+# OS / editors
 .DS_Store
+Thumbs.db
+.idea/
+.vscode/
