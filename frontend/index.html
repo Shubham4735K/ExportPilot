@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ExportPilot</title>
+<meta name="description" content="Check what an Indian export shipment needs: HS code, documents, incentives in rupees, with official sources.">
+<meta name="claude:search" content="ExportPilot, an Indian export compliance checker. Describe a shipment (product, HS code, destination, value, sea or air, manufacturer or merchant) and get a document checklist, the export incentives you may qualify for with their conditions, and numbered citations to official sources. Also asks questions answered with sources, checks uploaded invoices and shipping bills for mismatches, and downloads a PDF report. Demo shipments for basmati rice, cotton T-shirts, brake pads and coffee. React cards: tool cards, an expanding colour slider for documents, compliance and incentives, and rule-change cards. Light green-grey layout in Outfit type with a teal route line.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap">
+<style>
+/* Design values from the "Landing A (image 2)" mockup:
+   ink #10211f, ground #f6f8f7, route teal #0b7a6e, highlight #d6ebe6, rule #cdd6d4.
+   Outfit 400; body 15px/1.45; hero 64px/1.05; tool titles 28px/1.15; radii 12/18/99. */
+:root{
+  /* Colour palette: every colour on the page comes from these tokens.
+     Base colours are sampled from the design; the rest are tints of them. */
+  color-scheme:light;
+  --ink:#10211f;        /* text, buttons */
+  --bg:#f6f8f7;         /* page ground */
+  --card:#ffffff;       /* tiles, cards, search bar, pills */
+  --teal:#0b7a6e;       /* wave line, links, focus, citations */
+  --teal-ink:#075e55;   /* teal for small text on mint, keeps 4.5:1 */
+  --field-ph:#5f6866;   /* placeholder inside grey fields, keeps 4.5:1 */
+  --hi:#d6ebe6;         /* highlighted tile, selected and "required" states */
+  --rule:#cdd6d4;       /* borders, dividers */
+  --placeholder:#757575;/* input placeholder, as in the design */
+  --btn:var(--ink);
+  --btn-ink:var(--card);
+  --muted:#10211fa6;    /* ink at 65%: hints, group labels */
+  --off:var(--bg);      /* "not needed" cards */
+  --warn:#9a4410;       /* problems only: errors, mismatches, deadlines. 6.5:1 on white */
+  --warn-bg:#fbf0e6;
+  --shadow-lg:0 14px 40px #10211f1a;
+  --shadow-sm:0 6px 18px #10211f1f;
+  --shadow-hover:0 10px 24px #10211f26;
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+::selection{background:var(--hi);color:var(--ink)}
+html{overflow-x:clip;accent-color:var(--teal);caret-color:var(--teal);scrollbar-color:var(--rule) var(--bg)}
+.est output,#money,.summary span,.ready b,.mgrid input,#value{font-variant-numeric:tabular-nums}
+.skip{position:absolute;left:16px;top:-60px;z-index:10;padding:10px 16px;border-radius:12px;background:var(--btn);color:var(--btn-ink)}
+.skip:focus{top:16px}
+.empty{margin:0;padding:28px;border-radius:18px;border:1px dashed var(--rule);color:var(--muted);text-align:center}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 'Outfit',system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+.wrap{max-width:1360px;margin:0 auto;padding:28px}
+
+nav{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center}
+.logo{font-size:20px;font-weight:600}
+.navr{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.login{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;display:flex;flex-direction:column}
+.login-art{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(180deg,var(--bg) 0%,var(--bg) 35%,var(--hi) 100%)}
+.login-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.login-art svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:50%;display:block}
+.login-art.has-img::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#10211f00 45%,#10211fcc)}
+.login-art .cap{position:absolute;z-index:1;left:44px;right:44px;bottom:44px;margin:0;max-width:22ch;color:#fff;font-size:clamp(24px,2.4vw,32px);line-height:1.2}
+.login-art:not(.has-img) .cap{top:44px;bottom:auto;color:var(--ink)}
+.login-main{display:flex;flex-direction:column;min-height:100vh}
+.login[hidden]{display:none}
+.login-top{display:flex;justify-content:space-between;align-items:center;gap:16px;width:100%;padding:28px 40px}
+.login-card{width:min(440px,calc(100% - 32px));margin:8px auto auto;background:var(--card);border-radius:18px;box-shadow:var(--shadow-lg);padding:36px}
+.login-card h1{font-size:36px;line-height:1.1;text-align:left;margin:0 0 8px;max-width:none}
+.login-card .sub{margin-bottom:28px}
+.login form{display:flex;flex-direction:column;gap:20px}
+.login .f input{min-height:44px;font-size:16px;border:1px solid var(--rule);border-radius:12px;padding:0 12px;background:var(--bg);width:100%}
+.login .btn[type=submit]{width:100%;margin-top:4px}
+.lrow{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.lk{background:none;border:0;padding:0;color:var(--teal-ink);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px;cursor:pointer;font-size:14px}
+.lk:hover{text-decoration-color:var(--teal)}
+.pw{position:relative}
+.pw input{padding-right:72px!important}
+.pw .lk{position:absolute;top:0;bottom:0;right:14px;display:flex;align-items:center}
+.login .err{margin:0;font-size:14px}
+.login .err:empty{display:none}
+.swap{margin:24px 0 0;text-align:center;font-size:14px;color:var(--muted)}
+.login:not(.signup) .signup-only{display:none}
+@media (max-width:860px){.login-top{padding:20px 16px}.login-card{padding:24px;margin-bottom:32vh}.login-card h1{font-size:30px}.login-art svg{height:32%}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 22px;border:0;border-radius:12px;background:var(--btn);color:var(--btn-ink);cursor:pointer;white-space:nowrap}
+.btn:hover{opacity:.9}
+.btn.ghost{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--rule)}
+.btn.ghost:hover{opacity:1;box-shadow:inset 0 0 0 1px var(--teal)}
+
+.hero{text-align:center;padding:72px 0 0}
+h1{margin:0 auto;max-width:900px;font-size:clamp(38px,6.4vw,64px);font-weight:400;line-height:1.05;text-wrap:balance}
+.lede{font-size:18px;margin:20px auto 0;max-width:60ch}
+.search{display:flex;gap:8px;max-width:620px;margin:40px auto 20px;background:var(--card);padding:8px;border-radius:18px;box-shadow:var(--shadow-lg)}
+.search input{flex:1;border:0;padding:0 12px;background:transparent;font-size:16px;min-height:44px}
+.search input:focus{outline:none}
+.search:focus-within{box-shadow:var(--shadow-lg),0 0 0 2px var(--teal)}
+input::placeholder{color:var(--placeholder)}
+.f input::placeholder,.mgrid input::placeholder,.est input::placeholder{color:var(--field-ph)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:0;margin:0;list-style:none}
+.chips li{padding:5px 14px;border-radius:99px;font-size:14px;color:var(--muted);box-shadow:inset 0 0 0 1px var(--rule)}
+
+.route{width:100%;height:auto;display:block;margin:8px 0}
+.route path{stroke:var(--teal)}
+.scene{display:block;width:100vw;max-width:none;height:clamp(170px,22vw,320px);margin:24px 0 48px calc(50% - 50vw)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.tools{display:flex;flex-wrap:wrap;background:var(--card);margin:0;padding:0;list-style:none}
+.tools li{flex:1;min-width:220px;display:flex;border-inline-start:1px solid var(--rule)}
+.tools a{flex:1;min-height:210px;display:flex;flex-direction:column;justify-content:space-between;padding:24px;transition:background .2s}
+.tools a:hover,.tools a.on{background:var(--hi)}
+.tools li:last-child{border-inline-end:1px solid var(--rule)}
+.tools b{font-size:28px;font-weight:400;line-height:1.15}
+.soon{font-size:13px;color:var(--muted)}
+
+.checker{margin-top:96px}
+h2{font-size:clamp(28px,3.6vw,40px);font-weight:400;line-height:1.05;margin:0 0 12px;text-wrap:balance}
+h3{font-size:22px;font-weight:400;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 24px;max-width:70ch}
+.demos{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:24px}
+.demos span{color:var(--muted);margin-right:4px}
+.panel{background:var(--card);border-radius:18px;box-shadow:var(--shadow-lg);padding:28px}
+.form{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:20px 24px}
+.f{display:flex;flex-direction:column;gap:6px}
+.f label,.f legend{font-weight:500}
+.f input:not([type]),.f select{min-height:44px;font-size:16px;border:1px solid var(--rule);border-radius:12px;padding:0 12px;background:var(--bg)}
+.f input:focus,.f select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 2px var(--hi)}
+.span2{grid-column:span 2}.span3{grid-column:span 3}.span6{grid-column:1/-1}
+fieldset.f{border:0;margin:0;padding:0}
+fieldset.f legend{padding:0;margin-bottom:6px}
+.seg{display:flex;background:var(--bg);border:1px solid var(--rule);border-radius:12px;padding:3px;gap:3px}
+.seg label{flex:1;position:relative;display:flex;align-items:center;justify-content:center;min-height:36px;border-radius:9px;cursor:pointer;font-weight:400;text-align:center;padding:0 8px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--btn);color:var(--btn-ink);font-weight:500}
+.seg label:has(input:focus-visible){outline:2px solid var(--teal)}
+.hint{font-size:13px;color:var(--muted)}
+.cands{display:flex;flex-direction:column;gap:8px}
+.cands:empty{display:none}
+.cand{display:flex;gap:12px;align-items:center;text-align:left;width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--rule);border-radius:12px;background:var(--bg);cursor:pointer}
+.cand:hover{border-color:var(--teal)}
+.cand.on{background:var(--hi);border-color:var(--teal)}
+.cand code{font:500 14px/1 'Outfit',sans-serif;white-space:nowrap;min-width:92px}
+.check{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:400!important}
+.check input{width:20px;height:20px;accent-color:var(--teal)}
+.actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.err{color:var(--warn)}
+
+#results{margin-top:40px}
+.summary{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;padding:16px 0;border-bottom:1px solid var(--rule);margin-bottom:20px}
+.summary b{font-size:22px;font-weight:400}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}
+.group{margin:0 0 12px;font-size:14px;font-weight:500;color:var(--muted)}
+.items{list-style:none;margin:0 0 28px;padding:0;display:flex;flex-direction:column;gap:12px}
+.item{background:var(--card);border-radius:14px;padding:14px 16px;box-shadow:inset 0 0 0 1px var(--rule)}
+.item.off{background:transparent;color:var(--muted)}
+.row{display:flex;gap:10px;justify-content:space-between;align-items:flex-start}
+.item .t{font-weight:500;font-size:16px}
+.pill{flex:none;font-size:13px;padding:3px 10px;border-radius:99px;background:var(--hi);white-space:nowrap}
+.pill.check{display:inline-block;min-height:0;gap:0;background:var(--card);color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
+.pill.no{background:transparent;border:1px solid var(--rule);color:var(--muted)}
+.pill.bad{background:var(--warn-bg);color:var(--warn);box-shadow:inset 0 0 0 1px var(--warn);font-weight:500}
+.item p{margin:6px 0 0}
+.item ul{margin:8px 0 0;padding-inline-start:18px}
+.item li{margin:2px 0}
+.cite{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 5px;margin-inline-start:3px;border-radius:6px;background:var(--hi);color:var(--teal-ink);font-size:12px;font-weight:600;vertical-align:1px}
+.cite:hover{background:var(--teal);color:var(--card)}
+.est{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--rule)}
+.est input{width:90px;min-height:44px;border:1px solid var(--rule);border-radius:10px;padding:0 10px;background:var(--bg);font-size:16px}
+.est output{font-weight:500}
+.sources ol{padding-inline-start:24px;margin:8px 0 0}
+.sources li{margin:6px 0;scroll-margin-top:16px;padding:2px 4px}
+.sources li:target{background:var(--hi);border-radius:8px}
+.sources a{text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px;overflow-wrap:anywhere}
+.sec{font-size:13px;color:var(--muted)}
+.note{margin:0 0 20px;padding:12px 16px;border-radius:12px;background:var(--warn-bg);color:var(--ink);border-inline-start:3px solid var(--warn);font-size:14px}
+.ready{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--card);border-radius:18px;box-shadow:var(--shadow-sm);margin-bottom:16px}
+.ready>div{display:flex;flex-direction:column;gap:6px;padding:16px 20px;border-inline-start:1px solid var(--rule)}
+.ready>div:first-child{border-inline-start:0}
+.ready b{font-size:20px;font-weight:400;line-height:1.2}
+.how{margin-top:96px}
+.how h2{font-size:clamp(22px,2.6vw,28px);line-height:1.15}
+.how .sub{margin-bottom:0}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px}
+.step{position:relative;background:transparent;border-radius:14px;padding:8px 8px 14px;box-shadow:inset 0 0 0 1px var(--rule)}
+.step .art{height:64px;border-radius:10px;display:flex;align-items:flex-end;overflow:hidden;margin-bottom:10px}
+
+.step .art svg{width:100%;height:100%;color:var(--teal);opacity:.45}
+.step b{display:block;font-size:19px;font-weight:500;line-height:1.2;margin:0 10px 4px}
+.step p{margin:0 10px;font-size:15px;color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:10px 10px 0;padding:0}
+.tags li{font-size:12px;color:var(--muted);padding:2px 8px;border-radius:99px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--rule)}
+.step:not(:last-child)::after{content:"";position:absolute;top:40px;right:-16px;width:16px;height:1px;background:var(--rule)}
+
+@keyframes drift{50%{transform:translateX(10px)}}
+@media (prefers-reduced-motion:reduce){.step:hover .art svg{animation:none}}
+.changes-h{font-size:17px;font-weight:500;margin:56px 0 0}
+.changes{list-style:none;padding:0;margin:20px 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 28px;position:relative;font-size:14px}
+.changes::before{content:"";position:absolute;left:0;right:0;top:6px;height:2px;background:var(--rule)}
+.changes li{position:relative;padding:30px 0 0;display:flex;flex-direction:column;gap:6px}
+.changes li::before{content:"";position:absolute;top:0;left:0;width:14px;height:14px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 2px var(--teal)}
+.changes li.next::before{background:var(--teal);box-shadow:0 0 0 4px var(--hi)}
+.changes li.next time::after{content:"Coming up";margin-inline-start:8px;padding:1px 8px;border-radius:99px;background:var(--hi);color:var(--teal-ink);font-size:12px}
+.changes time{font-size:13px;color:var(--teal);font-weight:500}
+.changes a{text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px;font-size:13px;color:var(--muted)}
+.btn.sm{min-height:36px;padding:0 14px;font-size:14px}
+.ask{margin-top:40px}
+.askf{max-width:none;margin:0;box-shadow:none;border:1px solid var(--rule)}
+.answer{margin-top:16px;padding:16px;border-radius:14px;background:var(--bg)}
+.answer .aq{margin:0 0 6px;font-weight:500}
+.answer p{margin:0 0 8px}
+.answer blockquote{margin:8px 0;padding:8px 12px;border:1px solid var(--rule);border-radius:10px;background:var(--card);font-size:14px}
+.up .drop{display:flex;flex-direction:column;align-items:center;gap:6px;padding:28px;border:1.5px dashed var(--rule);border-radius:14px;background:var(--bg);text-align:center;cursor:pointer;transition:border-color .2s,background-color .2s}
+.up .drop:hover,.up .drop.over,.up .drop:focus-within{border-color:var(--teal);background:var(--hi)}
+.up .drop svg{width:40px;height:40px;color:var(--teal)}
+.up .drop input{position:absolute;width:1px;height:1px;opacity:0}
+.up-list{list-style:none;margin:12px 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.up-list:empty{display:none}
+.up-list li{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 12px;border:1px solid var(--rule);border-radius:12px}
+.up-list .fn{font-weight:500;flex:1;overflow-wrap:anywhere}
+.up-list select{min-height:36px;border:1px solid var(--rule);border-radius:10px;padding:0 8px;background:var(--bg);font-size:14px}
+.apiset{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:16px;color:var(--ink)}
+.apiset select,.apiset input{min-height:36px;border:1px solid var(--rule);border-radius:10px;padding:0 10px;background:var(--card);font-size:14px}
+.apiset input{width:240px;max-width:100%}
+.apiset input:disabled{opacity:.6}
+.mm{margin-top:96px}
+/* Illustrations: line art in the palette, kept quiet so the design leads */
+.hero{position:relative;isolation:isolate}
+.port{position:absolute;left:50%;bottom:-40px;width:min(1240px,100%);transform:translateX(-50%);z-index:-1;color:var(--teal);opacity:.08;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)}
+.tools a .ill{position:absolute;top:18px;right:18px;width:64px;height:64px;color:var(--teal);opacity:.55;transition:opacity .3s,transform .45s cubic-bezier(.2,.8,.2,1)}
+.tools a:hover .ill{opacity:.9;transform:translateY(-3px)}
+.step .ban{display:block}
+.demos .btn .thumb{width:26px;height:26px;flex:none;color:var(--teal)}
+@media (max-width:600px){.tools a .ill{width:48px;height:48px}.port{bottom:-10px}}
+.mgrid{display:grid;grid-template-columns:minmax(120px,1.1fr) repeat(4,minmax(0,1fr));gap:8px 12px;align-items:center}
+.mgrid .hd{font-size:13px;font-weight:500;color:var(--muted)}
+.mgrid .lb{font-weight:500}
+.mgrid input{min-height:40px;font-size:16px;border:1px solid var(--rule);border-radius:10px;padding:0 10px;background:var(--bg);width:100%}
+.mgrid input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 2px var(--hi)}
+.mgrid .na{height:40px;border-radius:10px;border:1px dashed var(--rule)}
+.mgrid input.bad{border-color:var(--warn);box-shadow:inset 0 0 0 1px var(--warn);background:var(--warn-bg);color:var(--warn)}
+#mm-out{margin-top:24px}
+.mrow{display:flex;gap:10px;align-items:baseline}
+footer{margin-top:96px;padding:32px 0;border-top:1px solid var(--rule);color:var(--muted);font-size:13px}
+
+@media (max-width:900px){
+  .form{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .span3,.span2{grid-column:span 1}.wide{grid-column:1/-1}
+  .cols{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:760px){
+  .ready{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ready>div:nth-child(3){border-inline-start:0}
+  .steps{grid-template-columns:minmax(0,1fr)}
+  .step:not(:last-child)::after{display:none}
+  .step .art{height:56px}
+  .changes{grid-template-columns:minmax(0,1fr);gap:24px 0;padding-inline-start:30px}
+  .changes::before{left:6px;right:auto;top:4px;bottom:4px;width:2px;height:auto}
+  .changes li{padding:0}
+  .changes li::before{left:-30px;top:3px}
+  .mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mgrid .hd{display:none}
+  .mgrid .lb{grid-column:1/-1;margin-top:10px}
+  .mgrid .na{display:none}
+}
+@media (max-width:600px){
+  .wrap{padding:20px 16px}
+  .hero{padding-top:48px}
+  .how,.checker,.mm,footer{margin-top:64px}
+  .scene{margin-top:20px;margin-bottom:32px}
+  .search{margin:32px auto 16px}
+  .lede{font-size:17px}
+  .search{flex-direction:column}
+  .chips{gap:10px}
+  .tools li{border-inline-start:0;border-top:1px solid var(--rule)}
+  .tools a{min-height:140px}
+  .form{grid-template-columns:minmax(0,1fr)}
+  .span3,.span2,.wide{grid-column:1/-1}
+  .panel{padding:18px}
+}
+
+/* Section backgrounds: line art in the palette, full bleed and faint */
+.how,.checker,.mm,footer{position:relative;isolation:isolate}
+.how::before,.checker::before,.mm::before,footer::before{content:"";position:absolute;z-index:-1;left:50%;width:100vw;transform:translateX(-50%);pointer-events:none}
+.how::before{top:-40px;bottom:-40px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22480%22%20height%3D%22120%22%20fill%3D%22none%22%20stroke%3D%22%230b7a6e%22%20stroke-width%3D%221.2%22%3E%3Cpath%20d%3D%22M0%2030c40-10%2080%2010%20120%200s80-10%20120%200%2080%2010%20120%200%2080-10%20120%200%22%20opacity%3D%22.5%22/%3E%3Cpath%20d%3D%22M0%2070c40-10%2080%2010%20120%200s80-10%20120%200%2080%2010%20120%200%2080-10%20120%200%22%20opacity%3D%22.35%22/%3E%3Cpath%20d%3D%22M-60%20110c40-10%2080%2010%20120%200s80-10%20120%200%2080%2010%20120%200%2080-10%20120%200%2080%2010%20120%200%22%20opacity%3D%22.2%22/%3E%3C/svg%3E") repeat-x left bottom/480px 120px;opacity:.35;-webkit-mask-image:linear-gradient(transparent 55%,#000);mask-image:linear-gradient(transparent 55%,#000)}
+.checker::before{top:-60px;height:760px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%221400%22%20height%3D%22700%22%20fill%3D%22none%22%20stroke%3D%22%230b7a6e%22%3E%3Cg%20opacity%3D%22.35%22%20stroke-dasharray%3D%222%208%22%3E%3Cpath%20d%3D%22M0%20120H1400M0%20260H1400M0%20400H1400M0%20540H1400%22/%3E%3Cpath%20d%3D%22M175%200V700M425%200V700M675%200V700M925%200V700M1175%200V700%22/%3E%3C/g%3E%3Cpath%20d%3D%22M160%20520C420%20300%20700%20460%20940%20240S1240%20140%201320%20110%22%20stroke-width%3D%222%22%20stroke-dasharray%3D%2210%2010%22%20opacity%3D%22.7%22/%3E%3Cg%20stroke-width%3D%222%22%20opacity%3D%22.8%22%3E%3Ccircle%20cx%3D%22160%22%20cy%3D%22520%22%20r%3D%229%22/%3E%3Ccircle%20cx%3D%22160%22%20cy%3D%22520%22%20r%3D%2222%22%20opacity%3D%22.4%22/%3E%3Ccircle%20cx%3D%221320%22%20cy%3D%22110%22%20r%3D%229%22/%3E%3Ccircle%20cx%3D%221320%22%20cy%3D%22110%22%20r%3D%2222%22%20opacity%3D%22.4%22/%3E%3C/g%3E%3Cpath%20d%3D%22M700%20380l18-6-6%2018%22%20stroke-width%3D%222%22%20opacity%3D%22.6%22/%3E%3C/svg%3E") no-repeat center top/min(1400px,140vw) auto;opacity:.22;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
+.mm::before{top:-40px;bottom:-40px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22360%22%20height%3D%22300%22%20fill%3D%22none%22%20stroke%3D%22%230b7a6e%22%20stroke-width%3D%221.2%22%3E%3Cg%20opacity%3D%22.6%22%3E%3Cpath%20d%3D%22M40%2040h90l24%2024v130H40z%22/%3E%3Cpath%20d%3D%22M130%2040v24h24M58%2090h76M58%20108h76M58%20126h76M58%20144h50%22/%3E%3C/g%3E%3Cg%20opacity%3D%22.35%22%20transform%3D%22translate%28190%20110%29%20rotate%288%29%22%3E%3Cpath%20d%3D%22M0%200h90l24%2024v130H0z%22/%3E%3Cpath%20d%3D%22M90%200v24h24M18%2050h76M18%2068h76M18%2086h50%22/%3E%3C/g%3E%3C/svg%3E") repeat right top/360px 300px;opacity:.18;-webkit-mask-image:linear-gradient(90deg,transparent 40%,#000);mask-image:linear-gradient(90deg,transparent 40%,#000)}
+footer{padding-bottom:110px}
+footer::before{top:auto;bottom:0;height:90px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22300%22%20height%3D%2290%22%20fill%3D%22none%22%20stroke%3D%22%230b7a6e%22%20stroke-width%3D%221.2%22%20opacity%3D%22.5%22%3E%3Cpath%20d%3D%22M0%2089H300%22/%3E%3Crect%20x%3D%2210%22%20y%3D%2259%22%20width%3D%2280%22%20height%3D%2230%22/%3E%3Crect%20x%3D%2290%22%20y%3D%2259%22%20width%3D%2280%22%20height%3D%2230%22/%3E%3Crect%20x%3D%2250%22%20y%3D%2229%22%20width%3D%2280%22%20height%3D%2230%22/%3E%3Cpath%20d%3D%22M26%2064v20M42%2064v20M58%2064v20M74%2064v20M106%2064v20M122%2064v20M138%2064v20M154%2064v20M66%2034v20M82%2034v20M98%2034v20M114%2034v20%22/%3E%3Crect%20x%3D%22200%22%20y%3D%2259%22%20width%3D%2280%22%20height%3D%2230%22/%3E%3Cpath%20d%3D%22M216%2064v20M232%2064v20M248%2064v20M264%2064v20%22/%3E%3C/svg%3E") repeat-x left bottom/300px 90px;opacity:.35}
+.how::before,.checker::before,.mm::before{display:none}
+@keyframes sea{from{transform:translateX(-50%)}to{transform:translateX(calc(-50% + 480px))}}
+@media (prefers-reduced-motion:reduce){.how::before{animation:none}}
+</style>
+<style id="motion">
+/* Motion layer: added on top of the design, changes no layout, colour or type. */
+.btn,.cand,.chips li,.est input,.f input,.f select,.seg label,.cite,.item,.search{transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s ease,background-color .25s ease,color .2s ease,border-color .2s ease,opacity .2s ease}
+.btn:active{transform:scale(.97);transition-duration:.08s}
+.tools a{position:relative;overflow:hidden;transition:background-color .35s ease}
+.tools a b{transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.tools a>span{transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .3s}
+.tools a::after{content:"";position:absolute;left:20px;right:20px;bottom:0;height:2px;background:var(--teal);transform:scaleX(0);transform-origin:left;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.tools a:hover::after{transform:scaleX(1)}
+.cand.on{animation:mPop .35s cubic-bezier(.2,.8,.2,1)}
+.sources li:target{animation:mFlash 1.6s ease}
+.err:not(:empty){animation:mNudge .4s ease}
+@keyframes mPop{0%{transform:scale(.97)}60%{transform:scale(1.015)}100%{transform:scale(1)}}
+@keyframes mFlash{0%,40%{background:var(--hi)}100%{background:transparent}}
+@keyframes mNudge{0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-property:color,background-color,border-color,opacity!important;transition-duration:.15s!important;transform:none!important}}
+</style>
+<style id="warm-scene">
+/* pastel harbour: lavender to peach sky, blush quay, periwinkle ship, aqua sea; the login page reuses the scene */
+.scene{background:linear-gradient(180deg,#f6f8f700 0%,#f4eefb 40%,#fdeee6 72%,#fde7dc 100%)}
+.chips li{box-shadow:inset 0 0 0 1px #ddd2f0;color:#5b4d7a;background:#ffffffb3}
+.login-art{background:linear-gradient(180deg,var(--bg) 0%,#f4eefb 45%,#fde9e0 100%)!important}
+</style>
+<style id="cards">
+/* React cards: tools, Documents / Compliance / Incentives, 2026 rules */
+/* Tools: stops on a route, no boxes, one soft colour per stop */
+.troute{display:block;position:relative}
+.troute-line{position:absolute;top:36px;left:12.5%;right:12.5%;border-top:2px dashed #ddd5e6}
+.troute-stops{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.stop{--c:#5b4d9a;--t:#efeafb;display:flex;flex-direction:column;align-items:center;gap:16px;width:100%;padding:0 12px;border:0;background:none;font:inherit;color:inherit;text-align:center;cursor:pointer}
+.stop.lav{--c:#5b4d9a;--m:#9a8fdc;--t:#efeafb}
+.stop.peach{--c:#a94f12;--m:#efa06b;--t:#ffeee0}
+.stop.coral{--c:#a63b2e;--m:#ea8a7c;--t:#ffe8e3}
+.stop.honey{--c:#7d5508;--m:#e2b44c;--t:#fff3cf}
+.stop-dot{position:relative;width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:var(--t);color:var(--c);transition:box-shadow .25s,background-color .25s,color .25s}
+.stop-dot svg{width:36px;height:36px}
+.stop.on .stop-dot{background:var(--m);color:#fff;box-shadow:0 0 0 6px var(--t)}
+.stop-tx{display:flex;flex-direction:column;align-items:center;gap:6px}
+.stop-t{font-size:20px;line-height:1.2;transition:color .2s}
+.stop.on .stop-t{color:var(--c)}
+.stop-d{font-size:14.5px;color:var(--muted);max-width:24ch}
+.stop-go{display:inline-flex;align-items:center;gap:4px;margin-top:4px;font-size:14px;font-weight:500;color:var(--c);opacity:.8;transition:opacity .2s}
+.stop-go svg{width:15px;height:15px;transition:transform .2s}
+.stop.on .stop-go{opacity:1}
+.stop.on .stop-go svg{transform:translateX(3px)}
+.stop:focus-visible{outline:none}
+.stop:focus-visible .stop-dot{outline:2px solid var(--c);outline-offset:4px}
+@media (max-width:760px){
+  .troute{padding-top:0}
+  .troute-line{top:36px;bottom:36px;left:35px;right:auto;border-top:0;border-left:2px dashed #c9d3d1}
+    .troute-stops{grid-template-columns:minmax(0,1fr);gap:28px}
+  .stop{flex-direction:row;align-items:flex-start;text-align:left;padding:0}
+  .stop-tx{align-items:flex-start;padding-top:6px}
+  .stop-d{max-width:none}
+}
+@media (prefers-reduced-motion:reduce){.stop-dot,.stop-go svg{transition:none}}
+
+/* Documents / Compliance / Incentives: expanding colour slider */
+.fslider{margin-top:24px}
+.ftrack{display:flex;gap:14px;height:440px}
+.fslide{position:relative;isolation:isolate;flex:1 1 0;min-width:0;display:flex;flex-direction:column;padding:26px;border-radius:22px;overflow:hidden;cursor:pointer;transition:flex-grow .55s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
+.fslide.on{flex-grow:3.2;cursor:default}
+.fslide:not(.on):hover{box-shadow:0 12px 28px #7a3d1422}
+/* warm and light, matching the tool tiles: documents peach, compliance coral, incentives honey */
+.fslide.peach{--c:#a94f12;background:linear-gradient(150deg,#fff3e8,#fbd9bd);color:#2a1e16}
+.fslide.coral{--c:#a63b2e;background:linear-gradient(150deg,#fff0ec,#f9cfc4);color:#2a1e16}
+.fslide.honey{--c:#7d5508;background:linear-gradient(150deg,#fff8e1,#f7e2a3);color:#2a1e16}
+.fslide-art{color:var(--c);position:absolute;z-index:-1;right:-4%;bottom:-6px;width:108%;height:46%;opacity:.26;pointer-events:none;transition:opacity .3s,width .55s cubic-bezier(.2,.8,.2,1),height .55s cubic-bezier(.2,.8,.2,1)}
+.fslide.on .fslide-art{width:58%;height:62%;opacity:.3}
+.fslide:not(.on):hover .fslide-art{opacity:.4}
+.fslide-top{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.fslide-n{font-size:13px;padding:3px 12px;border-radius:99px;background:#ffffffb3;color:var(--c);white-space:nowrap}
+.fslide-t{margin:0;font-size:clamp(24px,2.4vw,34px);font-weight:500;line-height:1.1}
+.fslide-open{all:unset;cursor:pointer}
+.fslide-open:focus-visible{outline:2px solid currentColor;outline-offset:4px;border-radius:4px}
+.fslide-body{display:flex;flex-direction:column;gap:14px;margin-top:18px;min-width:440px;max-width:600px;opacity:0;visibility:hidden;transform:translateY(8px);pointer-events:none;transition:opacity .25s,transform .35s,visibility 0s .25s}
+.fslide.on .fslide-body{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .35s .2s,transform .45s .2s,visibility 0s}
+.fslide-d{margin:0;font-size:17px;opacity:.9}
+.fslide-chk{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.fslide-chk li{display:flex;gap:10px;align-items:flex-start;font-size:15.5px}
+.fslide-chk svg{flex:none;width:18px;height:18px;margin-top:2px}
+.fslide-chk svg{color:var(--c)}
+.fslide-tags{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.fslide-tags li{font-size:13px;padding:3px 10px;border-radius:99px;border:1px solid #2a1e1622;background:#ffffff99}
+.fslide-go{align-self:flex-start;margin-top:4px;min-height:44px;padding:0 20px;border:0;border-radius:12px;font:inherit;font-weight:500;cursor:pointer;background:var(--c);color:#fff;transition:transform .2s,box-shadow .2s}
+.fslide-go:hover{box-shadow:0 8px 20px #7a3d1433}
+.fslide-go:active{transform:scale(.97)}
+.fctl{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:16px}
+.fdots{display:flex;gap:6px}
+.fdot{position:relative;width:36px;height:24px;padding:0;border:0;background:none;cursor:pointer;transition:width .35s}
+.fdot::before{content:"";position:absolute;left:0;right:0;top:9px;height:6px;border-radius:99px;background:var(--rule);transition:background-color .3s}
+.fdot.on{width:56px}
+.fdot.peach{--c:#c4621c}.fdot.coral{--c:#bb4a3c}.fdot.honey{--c:#b8860b}
+.fdot.on::before{background:var(--c)}
+.fdot::after{content:"";position:absolute;left:0;top:9px;height:6px;width:0;border-radius:99px;background:var(--c)}
+.fslider.auto .fdot.on::before{background:var(--rule)}
+.fslider.auto .fdot.on::after{animation:fdotFill 5s linear forwards}
+@keyframes fdotFill{to{width:100%}}
+.fdot:focus-visible{outline:2px solid var(--c);outline-offset:2px;border-radius:6px}
+.farrows{display:flex;gap:8px}
+.farrow{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--rule);background:var(--card);color:var(--ink);cursor:pointer;transition:border-color .2s,background-color .2s}
+.farrow:hover{border-color:var(--teal);background:var(--hi)}
+.farrow svg{width:18px;height:18px}
+@media (max-width:900px){
+  .ftrack{height:auto;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;scrollbar-width:none}
+  .ftrack::-webkit-scrollbar{display:none}
+  .fslide,.fslide.on{flex:0 0 86%;min-height:440px;scroll-snap-align:start;cursor:default}
+  .fslide-body,.fslide.on .fslide-body{min-width:0;opacity:1;visibility:visible;transform:none;pointer-events:auto}
+  .fslide-art,.fslide.on .fslide-art{width:108%;height:26%;opacity:.16}
+}
+@media (prefers-reduced-motion:reduce){.fslide,.fslide-body,.fslide.on .fslide-body,.fdot,.fslide-art{transition:none}.fdot::after{display:none}}
+
+.rgrid{position:relative;list-style:none;margin:24px 0 0;padding:24px 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.rgrid::before{content:"";position:absolute;left:8px;right:8px;top:6px;height:2px;background:var(--rule)}
+.rcard{position:relative;display:flex;flex-direction:column;gap:6px;padding:14px 14px 16px;border:1px solid var(--rule);border-radius:14px;background:var(--card);font-size:14px}
+.rcard::before{content:"";position:absolute;top:-24px;left:14px;width:14px;height:14px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 2px var(--teal)}
+.rcard.next{border-color:var(--teal)}
+.rcard.next::before{background:var(--teal);box-shadow:0 0 0 4px var(--hi)}
+.rcard time{font-size:13px;font-weight:500;color:var(--teal)}
+.rcard-t{font-size:15px;line-height:1.35}
+.rcard .st{align-self:flex-start;margin-top:2px;padding:1px 8px;border-radius:99px;font-size:12px;color:var(--muted);border:1px solid var(--rule)}
+.rcard.next .st{background:var(--hi);color:var(--teal-ink);border-color:transparent;font-weight:500}
+.rcard a{margin-top:auto;padding-top:6px;font-size:12.5px;color:var(--muted);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}
+
+@media (max-width:900px){
+  .rgrid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+  .rgrid::before{right:auto;width:1200px}
+  .rcard{flex:0 0 220px;scroll-snap-align:start}
+}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#checker">Skip to the shipment checker</a>
+<div class="wrap">
+  <nav>
+    <span class="logo">ExportPilot</span>
+    <span class="navr"><a class="btn ghost" href="#login" id="nav-login">Log in</a></span>
+  </nav>
+
+  <header class="hero">
+    <h1>Know what your shipment needs. Before customs does.</h1>
+    <p class="lede">Documents, compliance and incentives in one place, with official sources.</p>
+    <form class="search" id="quick" autocomplete="off">
+      <input id="q" aria-label="Describe your shipment" placeholder="Cotton T-shirts to Germany by sea">
+      <button class="btn" type="submit">Check shipment</button>
+    </form>
+    <ul class="chips" aria-label="Standard documents covered">
+      <li>Invoice</li><li>Packing list</li><li>Shipping bill</li><li>Bill of lading</li>
+    </ul>
+    <svg class="scene" viewBox="0 0 1440 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="sc1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efe7fa"/><stop offset="1" stop-color="#e2d8f3"/></linearGradient>
+        <radialGradient id="scSun"><stop offset="0" stop-color="#fff1b8" stop-opacity=".95"/><stop offset=".5" stop-color="#ffe2c4" stop-opacity=".45"/><stop offset="1" stop-color="#fbe0e6" stop-opacity="0"/></radialGradient>
+        <linearGradient id="sc2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8d7d3"/><stop offset="1" stop-color="#efc1bc"/></linearGradient>
+        <linearGradient id="sc3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b3c1e6"/><stop offset="1" stop-color="#97a8d6"/></linearGradient>
+        <linearGradient id="sc4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c6e8ec" stop-opacity=".6"/><stop offset=".12" stop-color="#bfe4e9"/><stop offset="1" stop-color="#93c8d4"/></linearGradient>
+        <g id="crane"><path d="M80 40h6v70h-6zM130 40h6v70h-6zM72 40h72v8H72zM86 70h44v5H86zM98 40 116 0h6l-16 40zM122 0l22 40h-6L119 6zM0 26l240-8v7L0 32zM150 28h16v12h-16z"/></g>
+        <g id="crane2"><path d="M154 40h6v70h-6zM104 40h6v70h-6zM96 40h72v8H96zM110 70h44v5h-44zM142 40 124 0h-6l16 40zM118 0 96 40h6l19-34zM240 26 0 18v7l240 7zM74 28h16v12H74z"/></g>
+      </defs>
+      <circle cx="1120" cy="150" r="120" fill="url(#scSun)"/>
+      <path fill="url(#sc1)" d="M0 205C140 178 250 182 360 196S560 166 700 176 900 158 1040 172 1280 156 1440 180V320H0zM1196 168v-46h4v46zM1176 122h60v3h-60zM1236 172v-34h4v34zM1222 138h44v3h-44z"/>
+      <g fill="url(#sc2)">
+        <path d="M0 240h1440v80H0zM40 240v-28h160v28zM70 212v-16h110v16zM220 240v-20h100v20zM1130 240v-26h150v26zM1160 214v-16h90v16zM1300 240v-18h120v18z"/>
+        <use href="#crane" x="330" y="130"/>
+        <use href="#crane2" x="870" y="130"/>
+      </g>
+      <path fill="url(#sc3)" d="M486 252 1070 258l-22 40H536zM560 258v-24h80v24zM646 258v-32h80v32zM732 258v-24h80v24zM818 258v-36h80v36zM904 258v-24h60v24zM976 258v-52h50v52zM988 206v-14h16v14zM970 214h62v6h-62z"/>
+      <path fill="url(#sc4)" d="M0 280c80-8 160 8 240 0s160-8 240 0 160 8 240 0 160-8 240 0 160 8 240 0 160-8 240 0V320H0z"/>
+      <path d="M1050 290c60-4 140 4 220-1s120 2 170 0M430 292c24-4 44 2 70-3" fill="none" stroke="#ffffff" stroke-width="1.5" opacity=".8"/>
+    </svg>
+  </header>
+
+
+  <div id="tools-root">
+  <ul class="tools" aria-label="Tools">
+    <li><a href="#checker" data-go="out-docs"><span>What to prepare, and why</span><svg class="ill" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 8h26l10 10v38H14z"/><path d="M40 8v10h10"/><path d="M21 26h22M21 32h22M21 38h14"/><path d="M20 46l4 4 8-9"/><path d="M48 40l8-8 3 3-8 8-4 1z"/></svg><b>Document<br>checklist</b></a></li>
+    <li><a href="#hs-field" data-go="hs-field"><span>Three candidates, you confirm</span><svg class="ill" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 22l24-12 24 12v26L32 60 8 48z"/><path d="M8 22l24 12 24-12M32 34v26"/><path d="M38 40v12M41 39v12M44 37.5v12M47 36v12M50 34.5v12"/></svg><b>HS code<br>finder</b></a></li>
+    <li><a href="#mismatch" data-go="mismatch"><span>Catch errors before customs</span><svg class="ill" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h22v40H6zM36 12h22v40H36z"/><path d="M11 20h12M11 26h12M11 32h12M11 38h8M41 20h12M41 26h12M41 38h8"/><path d="M39 29.5h16" stroke-width="5" opacity=".45"/><path d="M28 32h8" stroke-dasharray="2 3"/></svg><b>Mismatch<br>check</b></a></li>
+    <li><a href="#checker" data-go="out-inc"><span>Rules decide, with sources</span><svg class="ill" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="30" y="10" width="26" height="40" rx="3"/><path d="M34 16h18v8H34zM35 31h2M43 31h2M51 31h0M35 38h2M43 38h2M35 45h2M43 45h2"/><circle cx="20" cy="40" r="13"/><path d="M15 34h11M15 38h11M21 34c4 0 4 8 0 8h-5l9 7"/></svg><b>Incentive<br>estimate</b></a></li>
+  </ul>
+  </div>
+
+  <section class="how" aria-labelledby="how-h">
+    <h2 id="how-h">Documents. Compliance. Incentives.</h2>
+    <p class="sub">One shipment in. Three answers out.</p>
+    <div id="steps-root">
+    <div class="steps">
+      <div class="step"><div class="art"><svg class="ban" viewBox="50 6 260 62" preserveAspectRatio="xMidYMax meet" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M0 60H360"/><path d="M126 60V30h8M224 60V36h-8" opacity=".6"/><path d="M146 60V16h50l12 12v32"/><path d="M196 16v12h12"/><path d="M156 32h30M156 40h40M156 48h34"/></svg></div><b>Documents</b><p>Every document your shipment needs, and why.</p><ul class="tags"><li>Invoice</li><li>Packing list</li><li>Shipping bill</li><li>Certificate of origin</li></ul></div>
+      <div class="step"><div class="art"><svg class="ban" viewBox="50 6 260 62" preserveAspectRatio="xMidYMax meet" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M0 60H360"/><path d="M180 10l26 9v14c0 13-11 22-26 26-15-4-26-13-26-26V19z"/><path d="M168 33l9 9 16-17"/><path d="M106 60V48h30v12M114 48v-8h14v8" opacity=".6"/><path d="M228 60V40h26v20M234 46h14M234 52h14" opacity=".6"/></svg></div><b>Compliance</b><p>Export policy, licences and destination rules, checked for your product.</p><ul class="tags"><li>ITC(HS) policy</li><li>SCOMET</li><li>EUDR</li><li>CBAM</li></ul></div>
+      <div class="step"><div class="art"><svg class="ban" viewBox="50 6 260 62" preserveAspectRatio="xMidYMax meet" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M0 60H360"/><ellipse cx="146" cy="55" rx="18" ry="5"/><path d="M128 55v-8M164 55v-8"/><ellipse cx="146" cy="47" rx="18" ry="5"/><path d="M128 47v-8M164 47v-8"/><ellipse cx="146" cy="39" rx="18" ry="5"/><ellipse cx="190" cy="55" rx="18" ry="5"/><path d="M172 55v-8M208 55v-8"/><ellipse cx="190" cy="47" rx="18" ry="5"/><circle cx="240" cy="32" r="15" opacity=".8"/><path d="M233 25h14M233 30h14M238 25c6 0 6 10 0 10h-4l9 8" opacity=".8"/></svg></div><b>Incentives</b><p>Every incentive you may claim, in rupees.</p><ul class="tags"><li>RoDTEP</li><li>RoSCTL</li><li>Drawback</li><li>FTA</li></ul></div>
+    </div>
+    </div>
+    <h3 class="changes-h" id="changes-h">Rules that change in 2026</h3>
+    <div id="rules-root">
+    <ul class="changes" aria-labelledby="changes-h">
+      <li><time datetime="2026-01-01">1 Jan 2026</time><span>CBAM starts for EU steel and aluminium</span><a href="https://trade.ec.europa.eu/access-to-markets/en/news/start-definitive-period-cbam-eu" target="_blank" rel="noopener">European Commission</a></li>
+      <li><time datetime="2026-02-23">23 Feb 2026</time><span>RoDTEP halved outside chapters 1 to 24</span><a href="https://www.ey.com/en_in/technical/alerts-hub/2026/02/dgft-restricts-rodtep-benefits-to-50pc-of-notified-rates-and-value-caps-on-exported-products" target="_blank" rel="noopener">DGFT Notification 60/2025-26</a></li>
+      <li><time datetime="2026-07-15">15 Jul 2026</time><span>India-UK CETA in force</span><a href="https://newsonair.gov.in/india-uk-comprehensive-economic-and-trade-agreement-comes-into-force-tomorrow/" target="_blank" rel="noopener">All India Radio</a></li>
+      <li><time datetime="2026-12-30">30 Dec 2026</time><span>EUDR applies to coffee, rubber, wood</span><a href="https://trade.ec.europa.eu/access-to-markets/en/news/delay-until-december-2026-and-other-developments-implementation-eudr-regulation" target="_blank" rel="noopener">European Commission</a></li>
+      <li><time datetime="2026-12-31">31 Dec 2026</time><span>RoDTEP and RoSCTL end</span><a href="https://taxguru.in/dgft/rodtep-scheme-extended-december-31-2026-dta-aa-sez-eou-exports.html" target="_blank" rel="noopener">DGFT Notification 41/2026-27</a></li>
+    </ul>
+    <script>{const t=new Date();t.setHours(0,0,0,0);document.querySelectorAll('.changes time[datetime]').forEach(el=>{const d=new Date(el.dateTime+'T00:00:00');if(d>=t)el.parentElement.classList.add('next');});}</script>
+    </div>
+  </section>
+  <script src="vendor/react.production.min.js"></script>
+  <script src="vendor/react-dom.production.min.js"></script>
+  <script src="vendor/htm.umd.js"></script>
+  <script id="cards-js">
+{
+/* React card components for the landing page. Rendered with htm, so no build step. */
+const { useSyncExternalStore, useState, useRef, useEffect } = React;
+const html = htm.bind(React.createElement);
+const ART = {"icons": ["<path d=\"M14 8h26l10 10v38H14z\"/><path d=\"M40 8v10h10\"/><path d=\"M21 26h22M21 32h22M21 38h14\"/><path d=\"M20 46l4 4 8-9\"/><path d=\"M48 40l8-8 3 3-8 8-4 1z\"/>", "<path d=\"M8 22l24-12 24 12v26L32 60 8 48z\"/><path d=\"M8 22l24 12 24-12M32 34v26\"/><path d=\"M38 40v12M41 39v12M44 37.5v12M47 36v12M50 34.5v12\"/>", "<path d=\"M6 12h22v40H6zM36 12h22v40H36z\"/><path d=\"M11 20h12M11 26h12M11 32h12M11 38h8M41 20h12M41 26h12M41 38h8\"/><path d=\"M39 29.5h16\" stroke-width=\"5\" opacity=\".45\"/><path d=\"M28 32h8\" stroke-dasharray=\"2 3\"/>", "<rect x=\"30\" y=\"10\" width=\"26\" height=\"40\" rx=\"3\"/><path d=\"M34 16h18v8H34zM35 31h2M43 31h2M51 31h0M35 38h2M43 38h2M35 45h2M43 45h2\"/><circle cx=\"20\" cy=\"40\" r=\"13\"/><path d=\"M15 34h11M15 38h11M21 34c4 0 4 8 0 8h-5l9 7\"/>"], "arts": ["<path d=\"M0 60H360\"/><path d=\"M126 60V30h8M224 60V36h-8\" opacity=\".6\"/><path d=\"M146 60V16h50l12 12v32\"/><path d=\"M196 16v12h12\"/><path d=\"M156 32h30M156 40h40M156 48h34\"/>", "<path d=\"M0 60H360\"/><path d=\"M180 10l26 9v14c0 13-11 22-26 26-15-4-26-13-26-26V19z\"/><path d=\"M168 33l9 9 16-17\"/><path d=\"M106 60V48h30v12M114 48v-8h14v8\" opacity=\".6\"/><path d=\"M228 60V40h26v20M234 46h14M234 52h14\" opacity=\".6\"/>", "<path d=\"M0 60H360\"/><ellipse cx=\"146\" cy=\"55\" rx=\"18\" ry=\"5\"/><path d=\"M128 55v-8M164 55v-8\"/><ellipse cx=\"146\" cy=\"47\" rx=\"18\" ry=\"5\"/><path d=\"M128 47v-8M164 47v-8\"/><ellipse cx=\"146\" cy=\"39\" rx=\"18\" ry=\"5\"/><ellipse cx=\"190\" cy=\"55\" rx=\"18\" ry=\"5\"/><path d=\"M172 55v-8M208 55v-8\"/><ellipse cx=\"190\" cy=\"47\" rx=\"18\" ry=\"5\"/><circle cx=\"240\" cy=\"32\" r=\"15\" opacity=\".8\"/><path d=\"M233 25h14M233 30h14M238 25c6 0 6 10 0 10h-4l9 8\" opacity=\".8\"/>"]};
+
+const go = (id, focusId) => {
+  const t = document.getElementById(id) || document.getElementById('checker');
+  t.scrollIntoView();
+  if (focusId) setTimeout(() => { const f = document.getElementById(focusId); if (f) f.focus({ preventScroll: true }); }, 400);
+};
+const Svg = ({ inner, viewBox, className, width }) => html`<svg className=${className} viewBox=${viewBox} preserveAspectRatio="xMidYMax meet" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth=${width} strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML=${{ __html: inner }}></svg>`;
+const Arrow = ({ dir }) => html`<svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d=${dir < 0 ? 'M12 4l-6 6 6 6' : 'M8 4l6 6-6 6'} /></svg>`;
+const Tick = () => html`<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg>`;
+
+/* ---------- Tool cards ---------- */
+/* Tools as stops on a route, in the order a shipment needs them. Each stop has its own soft colour. */
+const STOPS = [
+  { icon: 1, c: 'lav', t: 'HS code finder', d: 'Describe the product, confirm the code.', cta: 'Find a code', to: 'hs-field', focus: 'product' },
+  { icon: 0, c: 'peach', t: 'Document checklist', d: 'Every paper your product and market need.', cta: 'See documents', to: 'out-docs' },
+  { icon: 2, c: 'coral', t: 'Mismatch check', d: 'Make sure your documents agree.', cta: 'Check documents', to: 'mismatch' },
+  { icon: 3, c: 'honey', t: 'Incentive estimate', d: 'What you can claim, in rupees.', cta: 'Estimate', to: 'out-inc' },
+];
+
+function ToolRoute() {
+  const [active, setActive] = useState(0);
+  return html`<nav aria-label="Tools" className="troute">
+    <span className="troute-line" aria-hidden="true"></span>
+    <ol className="troute-stops">${STOPS.map((s, i) => html`<li key=${s.t}>
+      <button type="button" className=${'stop ' + s.c + (i === active ? ' on' : '')} onMouseEnter=${() => setActive(i)} onFocus=${() => setActive(i)} onClick=${() => go(s.to, s.focus)}>
+        <span className="stop-dot"><${Svg} inner=${ART.icons[s.icon]} viewBox="0 0 64 64" width="1.8" /></span>
+        <span className="stop-tx">
+          <span className="stop-t">${s.t}</span>
+          <span className="stop-d">${s.d}</span>
+          <span className="stop-go">${s.cta}<${Arrow} dir=${1} /></span>
+        </span>
+      </button>
+    </li>`)}</ol>
+  </nav>`;
+}
+const ToolCards = ToolRoute;
+
+/* ---------- Documents, Compliance, Incentives ---------- */
+const FEATURES = [
+  { t: 'Documents', n: '15 checks', d: 'Every document your shipment needs, and why.', pts: ['The standard set for every shipment', 'Extra papers your product and market need', 'What you can skip, and why'], tags: ['Invoice', 'Packing list', 'Shipping bill', 'Certificate of origin'], cta: 'Open the document checklist', to: 'out-docs' },
+  { t: 'Compliance', n: '5 rule sets', d: 'Export policy, licences and destination rules, checked for your product.', pts: ['Export policy from ITC(HS) Schedule 2', 'SCOMET screening for dual-use goods', 'EU rules: EUDR and CBAM'], tags: ['ITC(HS) policy', 'SCOMET', 'EUDR', 'CBAM'], cta: 'Run the mismatch check', to: 'mismatch' },
+  { t: 'Incentives', n: '7 schemes', d: 'Every incentive you may claim, in rupees.', pts: ['Which schemes you qualify for', 'Your estimate from the official rate', 'Conditions and deadlines for each'], tags: ['RoDTEP', 'RoSCTL', 'Drawback', 'FTA'], cta: 'Estimate your incentives', to: 'out-inc' },
+];
+
+const THEMES = ['peach', 'coral', 'honey'];
+const AUTO_MS = 5000;
+const desktop = () => matchMedia('(min-width: 901px) and (hover: hover)').matches;
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* Expanding slider: one card open wide, the others as slim panels. On phones, a swipeable row. */
+function FeatureSlider() {
+  const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [inView, setInView] = useState(false);
+  const track = useRef(null);
+  const root = useRef(null);
+  const hoverTimer = useRef(0);
+  const n = FEATURES.length;
+  const show = (i) => {
+    const k = (i + n) % n;
+    setActive(k);
+    const el = track.current && track.current.children[k];
+    // on phones the row scrolls; bring the chosen card into view there
+    if (el && track.current.scrollWidth > track.current.clientWidth) track.current.scrollTo({ left: el.offsetLeft - track.current.offsetLeft, behavior: 'smooth' });
+  };
+  // on phones, follow the swipe
+  useEffect(() => {
+    const t = track.current; if (!t) return;
+    let raf = 0;
+    const onScroll = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
+      if (t.scrollWidth <= t.clientWidth) return;
+      let best = 0, bestD = Infinity;
+      [...t.children].forEach((c, i) => { const d = Math.abs(c.offsetLeft - t.offsetLeft - t.scrollLeft); if (d < bestD) { bestD = d; best = i; } });
+      setActive(best);
+    }); };
+    t.addEventListener('scroll', onScroll, { passive: true });
+    return () => { t.removeEventListener('scroll', onScroll); cancelAnimationFrame(raf); };
+  }, []);
+  // open the next card on its own, only on desktop, while the slider is on screen and nobody is pointing at it
+  useEffect(() => {
+    const el = root.current; if (!el || !('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.4 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  const auto = inView && !paused && desktop() && !reduced();
+  useEffect(() => {
+    if (!auto) return;
+    const t = setTimeout(() => setActive((a) => (a + 1) % n), AUTO_MS);
+    return () => clearTimeout(t);
+  }, [auto, active, n]);
+  // hover opens a card, after a short pause so passing over it doesn't flicker
+  const hoverOpen = (i) => { if (!desktop()) return; clearTimeout(hoverTimer.current); hoverTimer.current = setTimeout(() => setActive(i), 120); };
+  const hoverCancel = () => clearTimeout(hoverTimer.current);
+  const onKey = (e) => { if (e.key === 'ArrowRight') { e.preventDefault(); show(active + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); show(active - 1); } };
+
+  return html`<div className=${"fslider" + (auto ? " auto" : "")} ref=${root} onKeyDown=${onKey} onMouseEnter=${() => setPaused(true)} onMouseLeave=${() => { setPaused(false); hoverCancel(); }} onFocus=${() => setPaused(true)} onBlur=${(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setPaused(false); }}>
+    <div className="ftrack" ref=${track}>
+      ${FEATURES.map((f, i) => {
+        const on = i === active;
+        return html`<article key=${f.t} className=${'fslide ' + THEMES[i] + (on ? ' on' : '')} aria-roledescription="slide" aria-label=${f.t + ', ' + (i + 1) + ' of ' + n} onClick=${() => !on && show(i)} onMouseEnter=${() => hoverOpen(i)} onMouseLeave=${hoverCancel}>
+          <${Svg} className="fslide-art" inner=${ART.arts[i]} viewBox="50 6 260 62" width="1.6" />
+          <div className="fslide-top">
+            <span className="fslide-n">${f.n}</span>
+            <h3 className="fslide-t">
+              <button type="button" className="fslide-open" aria-expanded=${on} onClick=${(e) => { e.stopPropagation(); show(i); }}>${f.t}</button>
+            </h3>
+          </div>
+          <div className="fslide-body" aria-hidden=${!on}>
+            <p className="fslide-d">${f.d}</p>
+            <ul className="fslide-chk">${f.pts.map((p) => html`<li key=${p}><${Tick} />${p}</li>`)}</ul>
+            <ul className="fslide-tags">${f.tags.map((x) => html`<li key=${x}>${x}</li>`)}</ul>
+            <button type="button" className="fslide-go" tabIndex=${on ? 0 : -1} onClick=${(e) => { e.stopPropagation(); go(f.to); }}>${f.cta}</button>
+          </div>
+        </article>`;
+      })}
+    </div>
+    <div className="fctl">
+      <div className="fdots" role="tablist" aria-label="Choose a card">
+        ${FEATURES.map((f, i) => html`<button key=${f.t} type="button" role="tab" aria-selected=${i === active} aria-label=${f.t} className=${'fdot ' + THEMES[i] + (i === active ? ' on' : '')} onClick=${() => show(i)}></button>`)}
+      </div>
+      <div className="farrows">
+        <button type="button" className="farrow" aria-label="Previous card" onClick=${() => show(active - 1)}><${Arrow} dir=${-1} /></button>
+        <button type="button" className="farrow" aria-label="Next card" onClick=${() => show(active + 1)}><${Arrow} dir=${1} /></button>
+      </div>
+    </div>
+  </div>`;
+}
+const FeatureCards = FeatureSlider;
+
+/* ---------- Rules that change in 2026 ---------- */
+const RULES = [
+  { date: '2026-01-01', label: '1 Jan 2026', text: 'CBAM starts for EU steel and aluminium', src: 'European Commission', url: 'https://trade.ec.europa.eu/access-to-markets/en/news/start-definitive-period-cbam-eu' },
+  { date: '2026-02-23', label: '23 Feb 2026', text: 'RoDTEP halved outside chapters 1 to 24', src: 'DGFT Notification 60/2025-26', url: 'https://www.ey.com/en_in/technical/alerts-hub/2026/02/dgft-restricts-rodtep-benefits-to-50pc-of-notified-rates-and-value-caps-on-exported-products' },
+  { date: '2026-07-15', label: '15 Jul 2026', text: 'India-UK CETA in force', src: 'All India Radio', url: 'https://newsonair.gov.in/india-uk-comprehensive-economic-and-trade-agreement-comes-into-force-tomorrow/' },
+  { date: '2026-12-30', label: '30 Dec 2026', text: 'EUDR applies to coffee, rubber, wood', src: 'European Commission', url: 'https://trade.ec.europa.eu/access-to-markets/en/news/delay-until-december-2026-and-other-developments-implementation-eudr-regulation' },
+  { date: '2026-12-31', label: '31 Dec 2026', text: 'RoDTEP and RoSCTL end', src: 'DGFT Notification 41/2026-27', url: 'https://taxguru.in/dgft/rodtep-scheme-extended-december-31-2026-dta-aa-sez-eou-exports.html' },
+];
+const noop = () => () => {};
+const todayMidnight = () => { const t = new Date(); t.setHours(0, 0, 0, 0); return t.getTime(); };
+
+function RuleCards() {
+  const today = useSyncExternalStore(noop, todayMidnight);
+  return html`<ol className="rgrid" aria-labelledby="changes-h">${RULES.map((r) => {
+    const days = Math.round((new Date(r.date + 'T00:00:00').getTime() - today) / 864e5);
+    const next = days >= 0;
+    const status = !next ? 'In force' : days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : 'In ' + days + ' days';
+    return html`<li key=${r.date} className=${'rcard' + (next ? ' next' : '')}>
+      <time dateTime=${r.date}>${r.label}</time>
+      <span className="rcard-t">${r.text}</span>
+      <span className="st">${status}</span>
+      <a href=${r.url} target="_blank" rel="noopener">${r.src}</a>
+    </li>`;
+  })}</ol>`;
+}
+
+/* ---------- Mount, replacing the static fallback ---------- */
+const mount = (id, C) => { const el = document.getElementById(id); if (el) ReactDOM.createRoot(el).render(html`<${C} />`); };
+mount('tools-root', ToolCards);
+mount('steps-root', FeatureCards);
+mount('rules-root', RuleCards);
+}
+
+  </script>
+
+  <section class="checker" id="checker" aria-labelledby="ck-h">
+    <h2 id="ck-h">Check a shipment</h2>
+    <p class="sub">Start with what you're shipping and where it's going. Not sure of the HS code? Just describe the product. Or try one of the demo shipments.</p>
+    <p class="hint" id="src-mode" style="margin:-12px 0 16px"></p>
+
+    <div class="demos" id="demos"><span>Demo shipments:</span></div>
+
+    <form class="panel form" id="form" autocomplete="off" novalidate>
+      <div class="f span3 wide">
+        <label for="product">Product</label>
+        <input id="product" placeholder="e.g. Basmati rice, cotton T-shirts, brake pads">
+      </div>
+      <div class="f span3 wide" id="hs-field">
+        <label for="hs">HS code</label>
+        <input id="hs" inputmode="numeric" placeholder="Type a code, or pick a suggestion">
+        <div class="cands" id="cands" aria-live="polite"></div>
+        <span class="hint" id="hs-hint">Suggestions appear as you type the product. You confirm the code.</span>
+      </div>
+      <div class="f span2">
+        <label for="dest">Destination country</label>
+        <select id="dest"></select>
+      </div>
+      <div class="f span2">
+        <label for="value">Shipment value (FOB, ₹)</label>
+        <input id="value" inputmode="numeric" placeholder="e.g. 18,50,000">
+      </div>
+      <fieldset class="f span2">
+        <legend>Mode</legend>
+        <div class="seg">
+          <label><input type="radio" name="mode" value="sea" checked><span>Sea</span></label>
+          <label><input type="radio" name="mode" value="air"><span>Air</span></label>
+        </div>
+      </fieldset>
+      <fieldset class="f span3">
+        <legend>Exporter type</legend>
+        <div class="seg">
+          <label><input type="radio" name="etype" value="mfr" checked><span>Manufacturer</span></label>
+          <label><input type="radio" name="etype" value="mer"><span>Merchant</span></label>
+        </div>
+      </fieldset>
+      <fieldset class="f span3">
+        <legend>Extra screening</legend>
+        <label class="check"><input type="checkbox" id="dual"><span>Goods may have military or dual use</span></label>
+      </fieldset>
+      <div class="actions span6">
+        <button class="btn" type="submit">Check shipment</button>
+        <span class="err" id="err" role="alert"></span>
+      </div>
+    </form>
+
+    <div id="results" aria-live="polite"><p class="empty">Your document checklist and incentives will show up here.</p></div>
+  </section>
+
+  <section class="mm" id="mismatch" aria-labelledby="mm-h">
+    <h2 id="mm-h">Mismatch check</h2>
+    <p class="sub">Your invoice, packing list, shipping bill and bill of lading get typed up by different people. One wrong digit is enough for a customs query. Copy the values in, and we'll point out anything that doesn't line up before your CHA files.</p>
+    <div class="demos"><button type="button" class="btn ghost" id="mm-sample">Load a sample with errors</button><button type="button" class="btn ghost" id="mm-pull">Fill HS code and value from the checker</button><button type="button" class="btn ghost" id="mm-clear">Clear</button></div>
+    <div class="panel up">
+      <label class="drop" id="up-drop" for="up-files">
+        <input type="file" id="up-files" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,application/pdf,image/*">
+        <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M12 6h18l8 8v28H12z"/><path d="M30 6v8h8M24 34V20M18 26l6-6 6 6"/></svg>
+        <b>Upload your documents</b>
+        <span class="hint">Invoice, packing list, shipping bill or bill of lading. PDF or photo, up to 10 MB each.</span>
+      </label>
+      <ul class="up-list" id="up-list"></ul>
+      <div class="actions"><button type="button" class="btn" id="up-go" disabled>Read documents</button><span class="hint" id="up-msg" role="status"></span></div>
+    </div>
+    <p class="hint" style="margin:16px 0 12px">Or type the values in yourself:</p>
+    <form class="panel" id="mm-form" autocomplete="off" novalidate>
+      <div class="mgrid" id="mm-grid"></div>
+      <div class="actions" style="margin-top:20px"><button class="btn" type="submit">Check documents</button></div>
+    </form>
+    <div id="mm-out" aria-live="polite"><p class="empty">Results show up here once two documents share a field.</p></div>
+  </section>
+
+  <footer>
+    <form class="apiset" id="api-form" onsubmit="return false" aria-label="Data source">
+      <label for="api-mode">Data</label>
+      <select id="api-mode"><option value="demo">Demo data</option><option value="live">Live API</option></select>
+      <label for="api-base">API address</label>
+      <input id="api-base" inputmode="url" spellcheck="false" placeholder="http://localhost:8000">
+      <button type="button" class="btn ghost sm" id="api-test">Test connection</button>
+      <span id="api-msg" role="status"></span>
+    </form>
+    ExportPilot demo. Guidance only, not legal or customs advice. Rules reflect the linked sources as read on 11 Dec 2026; confirm rates and dates on the official pages before you file.
+  </footer>
+</div>
+
+<section class="login" id="login" aria-labelledby="login-h" hidden>
+  <div class="login-art">
+  </div>
+  <div class="login-main">
+  <div class="login-top"><a class="logo" href="#">ExportPilot</a><a class="btn ghost sm" href="#checker">Back to the checker</a></div>
+  <div class="login-card">
+    <h1 id="login-h">Log in</h1>
+    <p class="sub" id="login-sub">Pick up your saved shipments and reports.</p>
+    <form id="login-form" novalidate>
+      <div class="f signup-only"><label for="lg-name">Your name</label><input id="lg-name" type="text" autocomplete="name"></div>
+      <div class="f signup-only"><label for="lg-co">Company</label><input id="lg-co" type="text" autocomplete="organization" placeholder="As on your IEC"></div>
+      <div class="f"><label for="lg-email">Work email</label><input id="lg-email" type="email" autocomplete="email" placeholder="you@company.in"></div>
+      <div class="f"><div class="lrow"><label for="lg-pw">Password</label><a href="#" class="lk" id="lg-forgot">Forgot password?</a></div><div class="pw"><input id="lg-pw" type="password" autocomplete="current-password"><button type="button" class="lk" id="lg-show" aria-pressed="false">Show</button></div></div>
+      <label class="check"><input type="checkbox" id="lg-keep" checked><span>Keep me logged in on this device</span></label>
+      <p class="err" id="lg-err" role="alert"></p>
+      <button class="btn" type="submit" id="lg-go">Log in</button>
+      <p class="hint" style="margin:0;text-align:center">Demo: any email and a password of 8 or more characters logs you in on this device.</p>
+    </form>
+    <p class="swap"><span id="lg-swap-t">New to ExportPilot?</span> <a href="#signup" class="lk" id="lg-swap">Create an account</a></p>
+  </div>
+  </div>
+</section>
+<script id="login-js">
+{
+const $=(id)=>document.getElementById(id), L=$('login'), KEY='exportready-user';
+const sc=document.querySelector('.hero .scene');
+if(sc){ const c=sc.cloneNode(true); c.removeAttribute('class'); const d=c.querySelector('defs'); if(d) d.remove(); L.querySelector('.login-art').prepend(c); }
+let mode='login', user=null;
+try{ user=JSON.parse(localStorage.getItem(KEY)||sessionStorage.getItem(KEY)||'null'); }catch(e){}
+function syncNav(){ const a=$('nav-login'); if(user){ a.textContent='Log out'; a.href='#'; a.title='Logged in as '+user.email; } else { a.textContent='Log in'; a.href='#login'; a.removeAttribute('title'); } }
+$('nav-login').addEventListener('click',(e)=>{ if(!user) return; e.preventDefault(); user=null; try{ localStorage.removeItem(KEY); sessionStorage.removeItem(KEY); }catch(err){} syncNav(); });
+function setMode(m){
+  mode=m; const up=m==='signup'; L.classList.toggle('signup',up);
+  $('login-h').textContent=up?'Create your account':'Log in';
+  $('login-sub').textContent=up?'Save shipments, reports and the rates you enter, in one place.':'Pick up your saved shipments and reports.';
+  $('lg-go').textContent=up?'Create account':'Log in';
+  $('lg-swap-t').textContent=up?'Already have an account?':'New to ExportPilot?';
+  $('lg-swap').textContent=up?'Log in':'Create an account';
+  $('lg-swap').href=up?'#login':'#signup';
+  $('lg-pw').autocomplete=up?'new-password':'current-password';
+  $('lg-forgot').hidden=up; $('lg-err').textContent='';
+}
+function route(){
+  const on=location.hash==='#login'||location.hash==='#signup';
+  L.hidden=!on; document.documentElement.style.overflow=on?'hidden':'';
+  if(on){ setMode(location.hash==='#signup'?'signup':'login'); setTimeout(()=>$(mode==='signup'?'lg-name':'lg-email').focus(),50); }
+}
+addEventListener('hashchange',route);
+addEventListener('keydown',(e)=>{ if(e.key==='Escape'&&!L.hidden) location.hash='#'; });
+$('lg-show').addEventListener('click',(e)=>{ const p=$('lg-pw'), show=p.type==='password'; p.type=show?'text':'password'; e.target.textContent=show?'Hide':'Show'; e.target.setAttribute('aria-pressed',show); });
+$('lg-forgot').addEventListener('click',(e)=>{ e.preventDefault(); const em=$('lg-email').value.trim();
+  $('lg-err').textContent=em?'Password reset needs the live API. Switch to it at the bottom of the checker page.':'Enter your work email first, then choose Forgot password.'; });
+$('login-form').addEventListener('submit',(e)=>{
+  e.preventDefault();
+  const em=$('lg-email').value.trim(), pw=$('lg-pw').value, nm=$('lg-name').value.trim();
+  const err=mode==='signup'&&!nm?'Enter your name.':!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)?'Enter your work email, like you@company.in.':pw.length<8?'Your password needs at least 8 characters.':'';
+  $('lg-err').textContent=err; if(err) return;
+  user={email:em,name:nm||null};
+  try{ ($('lg-keep').checked?localStorage:sessionStorage).setItem(KEY,JSON.stringify(user)); }catch(err2){}
+  syncNav(); $('login-form').reset(); location.hash=''; scrollTo(0,0);
+});
+syncNav(); route();
+}
+</script>
+
+<script>
+{
+const S = {
+  dgftRodtep:{t:'DGFT, RoDTEP scheme page (Appendix 4R and 4RE rates)',u:'https://www.dgft.gov.in/CP/?opt=RoDTEP'},
+  rodtepExt:{t:'DGFT Notification 41/2026-27, 30 Sep 2026: RoDTEP continues to 31 Dec 2026 for DTA, AA, SEZ and EOU exports',u:'https://taxguru.in/dgft/rodtep-scheme-extended-december-31-2026-dta-aa-sez-eou-exports.html',sec:1},
+  rodtepCap:{t:'DGFT Notification 60/2025-26, 23 Feb 2026: RoDTEP rates and value caps limited to 50%, except HS chapters 1 to 24',u:'https://www.ey.com/en_in/technical/alerts-hub/2026/02/dgft-restricts-rodtep-benefits-to-50pc-of-notified-rates-and-value-caps-on-exported-products',sec:1},
+  ftp4:{t:'Foreign Trade Policy 2023, Chapter 4 (Advance Authorisation, RoDTEP), revised 2026',u:'https://content.dgft.gov.in/Website/Chapter_4_Revised_FTP_2026.pdf'},
+  ftp5:{t:'Foreign Trade Policy 2023, Chapter 5 (EPCG)',u:'https://content.dgft.gov.in/Website/Chapter_5_Revised_FTP_v1.2.2.pdf'},
+  hbp2:{t:'DGFT Handbook of Procedures, Chapter 2 (IEC, RCMC, certificates of origin)',u:'https://content.dgft.gov.in/Website/dgftprod/2b4c8553-1d0b-409c-a806-f5b0bc976827/HBP%20Chapter%202.pdf'},
+  rosctl:{t:'Ministry of Textiles F. No. 12015/12/2026-TTP, 30 Sep 2026: RoSCTL for apparel and made-ups continues to 31 Dec 2026',u:'https://a2ztaxcorp.net/government-extends-rosctl-scheme-for-apparel-garments-and-made-ups-till-december-31-2026/',sec:1},
+  dbk:{t:'CBIC Notification 77/2023-Customs (N.T.), 20 Oct 2023: All Industry Rates of duty drawback, as amended',u:'https://taxguru.in/custom-duty/drawback-rates-revised-select-tariff-items.html',sec:1},
+  gst96a:{t:'CGST Rules, Rule 96A: export under bond or Letter of Undertaking',u:'https://taxinformation.cbic.gov.in/content/html/tax_repository/gst/rules/cgst_rules/active/chapter10/rule96a_v1.00.html'},
+  gstMer:{t:'CBIC Notification 40/2017-Central Tax (Rate): 0.1% GST on supplies to merchant exporters'},
+  apedaRice:{t:'APEDA, Requirements for export of rice (RCMC, RCAC, phytosanitary, EIC inspection for the EU)',u:'https://apeda.gov.in/node/6866'},
+  apedaRcac:{t:'APEDA, FAQs on RCAC issuance for rice exports',u:'https://apeda.gov.in/node/6903'},
+  fssai:{t:'FSSAI, How to apply for a licence as an exporter',u:'https://foscos.fssai.gov.in/assets/docs/fbo/Howtoapplylicenseforexporters.pdf'},
+  spices:{t:'Spices Board, Registration and guidelines for CRES',u:'https://indianspices.com/sites/default/files/Circular%20on%20Registration%20and%20Guidelines%20for%20CRES%202021-24%20dt%2027%20Feb%202021-24%201%20Mar%202021%20updated%20on%2022%20Mar.pdf'},
+  scomet:{t:'SCOMET List 2025 (Appendix 3 to Schedule 2 of ITC(HS))',u:'https://www.mea.gov.in/Images/CPV/SCOMET-List-2025.pdf'},
+  hbp10:{t:'DGFT Handbook of Procedures, Chapter 10 (SCOMET authorisation)',u:'https://content.dgft.gov.in/Website/HBP_07_2026_Chapter_10.pdf'},
+  ecoo:{t:'DGFT eCoO 2.0 platform for certificates of origin',u:'https://www.india-briefing.com/news/india-simplifies-export-certification-processes-with-ecoo-2-0-system-35976.html/',sec:1},
+  uae:{t:'Abu Dhabi Customs, conditions for India-UAE CEPA benefits',u:'https://www.adcustoms.gov.ae/en/International-Agreements/Bilateral-Customs-Agreements/UAE---India'},
+  ukIn:{t:'All India Radio: India-UK CETA in force from 15 Jul 2026',u:'https://newsonair.gov.in/india-uk-comprehensive-economic-and-trade-agreement-comes-into-force-tomorrow/'},
+  ukCoo:{t:'DGFT Public Notice 09/2026-27, 11 May 2026: CETA origin by certificate or exporter self-declaration',u:'https://taxguru.in/dgft/dgft-permit-self-declaration-india-uk-ceta-certificates-origin.html',sec:1},
+  ukOd:{t:'GOV.UK, UK-India CETA origin declaration',u:'https://www.gov.uk/government/publications/uk-india-ceta-origin-declaration'},
+  euFta:{t:'Department of Commerce: India-EU FTA concluded, 27 Jan 2026',u:'https://www.commerce.gov.in/files/2026-02/India%E2%80%93EU%20Free%20Trade%20Agreement%20Concluded%20dated%2027.01.2026.pdf'},
+  eudr:{t:'European Commission, Access2Markets: EUDR applies from 30 Dec 2026',u:'https://trade.ec.europa.eu/access-to-markets/en/news/delay-until-december-2026-and-other-developments-implementation-eudr-regulation'},
+  cbam:{t:'European Commission, Access2Markets: start of the CBAM definitive period, 1 Jan 2026',u:'https://trade.ec.europa.eu/access-to-markets/en/news/start-definitive-period-cbam-eu'},
+  sch2:{t:'DGFT ITC(HS) Schedule 2, export policy'},
+  euWhen:{t:'Business Today, 10 Oct 2026: EU ambassador expects the FTA in force in 2027',u:'https://www.businesstoday.in/india/story/fta-with-india-to-enter-into-force-in-2027-says-eu-ambassador-jean-eric-paquet-560820-2026-10-10',sec:1}
+};
+
+const HS = [
+  {c:'10063020',d:'Basmati rice, semi-milled or wholly milled',k:'basmati rice chawal 1121 sella',p:'Free, subject to APEDA contract registration'},
+  {c:'10063090',d:'Other rice, semi-milled or wholly milled (non-basmati)',k:'rice non-basmati sona masoori ponni parboiled white'},
+  {c:'100640',d:'Broken rice',k:'broken rice'},
+  {c:'090411',d:'Pepper, neither crushed nor ground',k:'black pepper whole spice spices'},
+  {c:'091030',d:'Turmeric (curcuma)',k:'turmeric haldi spice spices'},
+  {c:'090111',d:'Coffee, not roasted, not decaffeinated (green coffee beans)',k:'coffee green beans arabica robusta unroasted',p:'Free'},
+  {c:'090121',d:'Coffee, roasted, not decaffeinated',k:'coffee roasted beans ground'},
+  {c:'731815',d:'Screws and bolts of iron or steel',k:'bolts bolt screws screw fasteners steel iron'},
+  {c:'760410',d:'Aluminium bars, rods and profiles (not alloyed)',k:'aluminium aluminum bars rods profiles extrusions'},
+  {c:'400129',d:'Natural rubber in other forms (e.g. RSS sheets)',k:'natural rubber sheets rss latex'},
+  {c:'080450',d:'Guavas, mangoes and mangosteens, fresh or dried',k:'mango mangoes alphonso guava fresh fruit'},
+  {c:'070310',d:'Onions and shallots, fresh or chilled',k:'onion onions shallots vegetable'},
+  {c:'61091000',d:'T-shirts, singlets and vests, of cotton, knitted',k:'t-shirt t-shirts tshirt tshirts tee tees cotton knitted vest garment garments apparel',p:'Free'},
+  {c:'610990',d:'T-shirts, singlets and vests, of other textiles, knitted',k:'t-shirt t-shirts tshirt tshirts polyester synthetic knitted garment garments apparel'},
+  {c:'620520',d:"Men's or boys' shirts, of cotton",k:'shirt shirts cotton men woven garment garments apparel'},
+  {c:'620342',d:"Men's or boys' trousers and shorts, of cotton",k:'trousers pants jeans shorts denim cotton men garment garments apparel'},
+  {c:'620442',d:"Women's or girls' dresses, of cotton",k:'dress dresses kurti women cotton garment garments apparel'},
+  {c:'630260',d:'Toilet and kitchen linen, of cotton terry towelling',k:'towel towels terry made-ups home textile cotton'},
+  {c:'87083000',d:'Brakes and servo-brakes, and parts (e.g. brake pads)',k:'brake brakes pads pad disc auto parts automotive car vehicle',p:'Free'},
+  {c:'870840',d:'Gear boxes and parts, for motor vehicles',k:'gearbox gear box transmission auto parts automotive car'},
+  {c:'870893',d:'Clutches and parts, for motor vehicles',k:'clutch plate auto parts automotive car'},
+  {c:'870870',d:'Road wheels and parts and accessories',k:'wheel wheels rim alloy auto parts automotive car'},
+  {c:'851110',d:'Sparking plugs',k:'spark plug plugs ignition auto parts automotive'},
+  {c:'401110',d:'New pneumatic rubber tyres, for motor cars',k:'tyre tyres tire tires car auto parts'}
+];
+
+const C = {
+  AE:{n:'United Arab Emirates',a:['uae','emirates','dubai','abu dhabi'],fta:{name:'India-UAE CEPA',state:'in',since:'1 May 2022',src:['uae','ecoo']}},
+  GB:{n:'United Kingdom',a:['uk','united kingdom','britain','england','london'],fta:{name:'India-UK CETA',state:'in',since:'15 Jul 2026',src:['ukIn','ukCoo','ukOd']}},
+  DE:{n:'Germany',a:['germany','deutschland','hamburg'],eu:1},
+  NL:{n:'Netherlands',a:['netherlands','holland','rotterdam'],eu:1},
+  FR:{n:'France',a:['france'],eu:1},
+  US:{n:'United States',a:['usa','united states','america','us'],fta:null},
+  SA:{n:'Saudi Arabia',a:['saudi','saudi arabia','ksa'],fta:null}
+};
+for(const k in C) if(C[k].eu) C[k].fta={name:'India-EU FTA',state:'concluded',src:['euFta','euWhen']};
+
+const THUMB = {
+  rice:'<path d="M6 18c2-5 6-7 8-6s-2 6-8 6zM12 10c3-4 7-5 8-3s-4 5-8 3zM14 20c3-3 7-3 7-1s-4 4-7 1zM5 10c1-3 4-4 5-3s-2 4-5 3z"/>',
+  tee:'<path d="M9 4l-6 4 2 5 3-1v9h12v-9l3 1 2-5-6-4c-1 2-2 3-5 3s-4-1-5-3z"/>',
+  coffee:'<ellipse cx="13" cy="13" rx="7" ry="9" transform="rotate(30 13 13)"/><path d="M9 7c4 3 4 9 8 12"/>',
+  brake:'<circle cx="13" cy="13" r="9"/><circle cx="13" cy="13" r="3"/><path d="M13 4a9 9 0 0 1 8 5l-4 2a5 5 0 0 0-4-3z"/>'
+};
+const DEMOS = [
+  {t:'rice',label:'Basmati rice to UAE',product:'Basmati rice, 1121 sella, 20 kg bags',hs:'10063020',dest:'AE',value:4200000,mode:'sea',etype:'mer'},
+  {t:'tee',label:'Cotton T-shirts to UK',product:'Cotton T-shirts, knitted, men',hs:'61091000',dest:'GB',value:1850000,mode:'sea',etype:'mfr'},
+  {t:'brake',label:'Brake pads to Germany',product:'Brake pads for passenger cars',hs:'87083000',dest:'DE',value:960000,mode:'air',etype:'mfr'},
+  {t:'coffee',label:'Green coffee to Germany',product:'Green coffee beans, robusta cherry',hs:'090111',dest:'DE',value:2600000,mode:'sea',etype:'mer'}
+];
+
+const $ = (id)=>document.getElementById(id);
+const esc = (s)=>String(s).replace(/[&<>"']/g,(m)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const fmtHS = (c)=>c.length===8?c.slice(0,4)+' '+c.slice(4,6)+' '+c.slice(6):c.length===6?c.slice(0,4)+' '+c.slice(4):c;
+const inr = (n)=>'₹'+Math.round(n).toLocaleString('en-IN');
+const digits = (s)=>String(s).replace(/\D/g,'');
+const tokens = (s)=>s.toLowerCase().replace(/[^a-z0-9\- ]/g,' ').split(/\s+/).filter(w=>w.length>1);
+
+function findHS(text){
+  const q = tokens(text);
+  if(!q.length) return [];
+  return HS.map(h=>{
+    const words = (h.k+' '+h.d.toLowerCase().replace(/[^a-z0-9\- ]/g,' ')).split(/\s+/);
+    let s=0; const hit=[]; for(const w of q){ if(words.includes(w)){ s+=2; hit.push(w); } else if(w.length>3 && words.some(x=>x.startsWith(w))){ s+=1; hit.push(w); } }
+    return {h,s,hit};
+  }).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,3).map((x,i,arr)=>{
+    const lead = i===0 && (arr.length===1 || x.s>=arr[1].s+2);
+    x.h.conf = lead && x.hit.length>1 ? 'High match' : i===0 ? 'Likely' : 'Possible';
+    x.h.why = 'matched “'+[...new Set(x.hit)].slice(0,3).join('”, “')+'”';
+    return x.h; });
+}
+
+const dest = $('dest');
+dest.innerHTML = '<option value="">Choose a country</option>'+Object.entries(C).map(([k,v])=>`<option value="${k}">${esc(v.n)}</option>`).join('');
+$('demos').insertAdjacentHTML('beforeend',DEMOS.map((d,i)=>`<button type="button" class="btn ghost" data-demo="${i}"><svg class="thumb" viewBox="0 0 26 26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round">${THUMB[d.t]||''}</svg>${esc(d.label)}</button>`).join('')+'<span class="hint">Sample values for the demo.</span>');
+
+let picked = '';
+function showCands(list){
+  $('cands').innerHTML = list.map(h=>`<button type="button" class="cand${h.c===picked?' on':''}" data-hs="${h.c}" aria-pressed="${h.c===picked}"><code>${fmtHS(h.c)}</code><span style="flex:1">${esc(h.d)}<br><span class="hint">${esc(h.conf||'')}${h.why?' · '+esc(h.why):''}</span></span></button>`).join('');
+}
+const refreshCands = ()=>showCands(findHS($('product').value));
+function updateHint(){
+  const c = digits($('hs').value), h = HS.find(x=>x.c===c);
+  $('hs-hint').textContent = !c ? 'Suggestions appear as you type the product. You confirm the code.'
+    : h ? (c.length<8 ? 'Picked: '+h.d+'. Add the 8-digit ITC(HS) code from the DGFT schedule before filing.' : 'Picked: '+h.d+'.')
+    : c.length<4 ? 'Enter at least 4 digits.' : 'Not in this demo’s code list. Chapter '+c.slice(0,2)+' rules still apply.';
+}
+function pickHS(code){ picked = code; $('hs').value = fmtHS(code); refreshCands(); updateHint(); }
+$('product').addEventListener('input',refreshCands);
+$('hs').addEventListener('input',()=>{ picked = digits($('hs').value); refreshCands(); updateHint(); });
+$('cands').addEventListener('click',(e)=>{ const b=e.target.closest('[data-hs]'); if(b) pickHS(b.dataset.hs); });
+$('value').addEventListener('blur',()=>{ const v=digits($('value').value); if(v) $('value').value=Number(v).toLocaleString('en-IN'); });
+
+const setRadio = (name,val)=>{ document.querySelector(`input[name=${name}][value=${val}]`).checked=true; };
+function loadDemo(d){
+  $('product').value=d.product; dest.value=d.dest; $('value').value=d.value.toLocaleString('en-IN');
+  setRadio('mode',d.mode); setRadio('etype',d.etype); $('dual').checked=false;
+  pickHS(d.hs); run();
+}
+$('demos').addEventListener('click',(e)=>{ const b=e.target.closest('[data-demo]'); if(b) loadDemo(DEMOS[+b.dataset.demo]); });
+
+document.querySelector('.tools')?.addEventListener('click',(e)=>{
+  const a=e.target.closest('[data-go]'); if(!a) return;
+  const t=$(a.dataset.go)||$('checker'); e.preventDefault(); t.scrollIntoView(); if(a.dataset.go==='hs-field') setTimeout(()=>$('product').focus({preventScroll:true}),400);
+});
+
+$('quick').addEventListener('submit',(e)=>{
+  e.preventDefault();
+  const q = $('q').value.trim() || $('q').placeholder;
+  const low = ' '+q.toLowerCase().replace(/[^a-z ]/g,' ').replace(/\s+/g,' ')+' ';
+  let cc=''; for(const [k,v] of Object.entries(C)) if(v.a.some(a=>low.includes(' '+a+' '))){cc=k;break;}
+  setRadio('mode',/ (air|flight|airway) /.test(low)?'air':'sea');
+  const prod = q.split(/\s+to\s+/i)[0].trim();
+  $('product').value = prod; dest.value = cc;
+  const c = findHS(prod); picked = c[0]?c[0].c:''; $('hs').value = picked?fmtHS(picked):''; showCands(c); updateHint();
+  $('results').innerHTML='<p class="empty">Confirm the details, then press Check shipment.</p>';
+  $('err').textContent = picked ? 'Top HS candidate picked for you. Confirm it, add the value and exporter type, then check.' : 'No HS match found. Type the code, add the value, then check.';
+  $('checker').scrollIntoView();
+  $('value').focus({preventScroll:true});
+});
+
+const country0=(x)=>C[x.dest]||{};
+function evaluate(x){
+  const ch = +x.hs.slice(0,2), h4 = +x.hs.slice(0,4);
+  const food = ch>=1 && ch<=24, plant = ch>=6 && ch<=14, rice = h4===1006;
+  const spice = h4>=904 && h4<=910, apparel = ch===61||ch===62, madeups = ch===63;
+  const apeda = [7,8,10,20].includes(ch);
+  const eudr = !!country0(x).eu && ([901,1801,1511,1201,4001].includes(h4) || ch===44);
+  const cbam = !!country0(x).eu && ([72,73,76].includes(ch) || h4===2523);
+  const coffee = h4===901;
+  const country = C[x.dest], fta = country.fta, ftaIn = !!(fta && fta.state==='in');
+  const mer = x.etype==='mer';
+  const scometProne = [28,29,38,84,85,88,90,93].includes(ch);
+  const epc = coffee ? 'the Coffee Board' : apeda ? 'APEDA' : spice ? 'the Spices Board' : apparel ? 'AEPC' : madeups ? 'TEXPROCIL' : [84,85,87].includes(ch) ? 'EEPC India' : 'your Export Promotion Council';
+
+  const D = {std:[],cond:[],no:[]};
+  D.std.push({t:'Commercial invoice',s:'Required',w:'Seller, buyer, Incoterm, HS code, description, quantity and FOB value. It must match the shipping bill line by line.',c:['hbp2']});
+  D.std.push({t:'Packing list',s:'Required',w:'Package count, marks, net and gross weights. Customs checks it against the invoice at examination.',c:['hbp2']});
+  D.std.push({t:'Shipping bill',s:'Required',w:'Filed on ICEGATE by you or your customs broker. Declare RoDTEP, RoSCTL or drawback here, or the claim is lost.',c:['dgftRodtep','dbk']});
+  D.std.push(x.mode==='sea'
+    ? {t:'Bill of lading',s:'Required',w:'Issued by the shipping line once goods are on board. You chose sea, so no air waybill.',c:['hbp2']}
+    : {t:'Air waybill',s:'Required',w:'Issued by the airline or forwarder. You chose air, so no bill of lading.',c:['hbp2']});
+  D.std.push({t:'IEC and RCMC',s:'Required',w:`Import Export Code from DGFT. An RCMC from ${epc} is needed to claim FTP benefits${apeda?', and APEDA registration is mandatory for this product':''}.`,c:apeda?['hbp2','apedaRice']:['hbp2']});
+
+  if(ftaIn){
+    const uk = x.dest==='GB';
+    D.cond.push({t:'Preferential certificate of origin',s:'Needed for FTA duty',w:`${fta.name} is in force since ${fta.since}. The buyer gets the lower duty only with proof of Indian origin.`+(uk?' Under CETA you can use a certificate or an exporter self-declaration.':' Apply on the DGFT eCoO platform.'),c:fta.src});
+  } else {
+    D.cond.push({t:'Non-preferential certificate of origin',s:'If buyer asks',w:fta?`${fta.name} is concluded but not in force, so there is no preferential certificate yet. Buyers and banks often still ask for a non-preferential one.`:`India has no FTA in force with ${country.n}. Provide one only if the buyer, bank or destination customs asks.`,c:fta?['ecoo',...fta.src]:['ecoo']});
+  }
+  (plant ? D.cond : D.no).push({t:'Phytosanitary certificate',s:plant?'Required':'Not needed',w:plant?'Plant product (HS chapters 6 to 14). DPPQS issues it after inspection, before shipment.':'Not a plant or plant product.',c:['apedaRice']});
+  (food ? D.cond : D.no).push({t:'FSSAI licence',s:food?'Required':'Not needed',w:food?'Food product (HS chapters 1 to 24). Food exporters need an FSSAI Central Licence.':'Not a food product.',c:['fssai']});
+  if(apeda) D.cond.push({t:'APEDA registration (RCMC)',s:'Required',w:'APEDA-scheduled product. Register on the DGFT portal before shipping.',c:['apedaRice']});
+  if(rice) D.cond.push({t:'APEDA RCAC for the contract',s:'Required',w:'Each rice export contract needs a Registration-cum-Allocation Certificate from APEDA.',c:['apedaRice','apedaRcac']});
+  if(rice && country.eu) D.cond.push({t:'EIC certificate of inspection',s:'Required',w:'Rice to the EU needs a certificate of inspection from the Export Inspection Council or Agency.',c:['apedaRice']});
+  (spice ? D.cond : D.no).push({t:'Spices Board registration (CRES)',s:spice?'Required':'Not needed',w:spice?'Spice under HS 0904 to 0910.':'Not a spice.',c:['spices']});
+  if(eudr) D.cond.push({t:'EUDR due-diligence data',s:'Required by buyer',w:'Coffee, rubber, wood, cocoa, palm oil and soy entering the EU need deforestation-free proof from 30 Dec 2026. Your EU buyer will ask for the geolocation of the farms or plots and a harvest date range.',c:['eudr']});
+  if(cbam) D.cond.push({t:'CBAM emissions data',s:'Required by buyer',w:'Iron, steel, aluminium and cement entering the EU are in the CBAM definitive period since 1 Jan 2026. Your EU importer must report embedded emissions, so they will ask for your plant\u2019s emissions data.',c:['cbam']});
+  if(x.dual||scometProne) D.cond.push({t:'SCOMET screening',s:'Check',w:x.dual?'You marked possible dual use. If the item is on the SCOMET list, you need a DGFT export authorisation before shipping.':`HS chapter ${ch} includes some SCOMET-listed items. Check the exact specification against the list.`,c:['scomet','hbp10']});
+  else D.no.push({t:'SCOMET authorisation',s:'Not indicated',w:`Chapter ${ch} is not a usual SCOMET category and you did not mark dual use. Confirm against the list if unsure.`,c:['scomet']});
+
+  const I = {yes:[],maybe:[],no:[]};
+  const end = 'Valid for shipments up to 31 Dec 2026. Check for a further extension after that.';
+  if(apparel||madeups){
+    I.yes.push({t:'RoSCTL',s:'Likely',w:'Covers apparel (HS 61, 62) and made-ups (HS 63). These goods claim RoSCTL, not RoDTEP.',l:['Declare RoSCTL in the shipping bill','Credit comes as a transferable e-scrip on ICEGATE','Rate and per-unit cap come from the RoSCTL schedule for your tariff line',end],c:['rosctl'],est:'rosctl'});
+    I.no.push({t:'RoDTEP',s:'Not eligible',w:'Products covered by RoSCTL are left out of RoDTEP.',c:['dgftRodtep','rosctl']});
+  } else {
+    I.yes.push({t:'RoDTEP',s:'Likely',w:food?'Available if your 8-digit line is in Appendix 4R. Chapters 1 to 24 keep the full notified rate.':'Available if your 8-digit line is in Appendix 4R. Since Feb 2026 the rate and any value cap are halved outside chapters 1 to 24.',l:['Declare the RoDTEP claim in the shipping bill','Credit comes as a transferable e-scrip on ICEGATE',mer?'Merchant exporters can claim it':'Manufacturers and merchants can both claim it',end],c:['dgftRodtep','rodtepExt','rodtepCap'],est:food?'rodtep':'rodtep50'});
+  }
+  I.yes.push({t:'Duty drawback (All Industry Rate)',s:'Likely',w:'Refunds customs duty paid on inputs at a fixed rate per tariff item. It can be claimed alongside RoDTEP or RoSCTL.',l:['Opt for drawback in the shipping bill','Rate and per-unit cap come from the AIR schedule for your tariff item','Some lines carry no AIR; check yours'],c:['dbk'],est:'dbk'});
+  I.yes.push({t:'GST: export under LUT, or IGST refund',s:'Likely',w:'Exports are zero-rated. File a Letter of Undertaking and ship without IGST, then claim back unused input tax credit. Or pay IGST and get it refunded against the shipping bill.',l:['File the LUT once a financial year, before the first export','Realise export proceeds in foreign exchange within the allowed time',mer?'As a merchant you can buy from your supplier at 0.1% GST if you export within 90 days':'Shipping bill and GST return details must match for the refund'],c:mer?['gst96a','gstMer']:['gst96a']});
+  I.maybe.push({t:'Advance Authorisation',s:food?'Unlikely':'If you import inputs',w:food?'Only useful if you import inputs that go into the product, which is uncommon for farm goods.':'Duty-free import of inputs that physically go into the export product.',l:['Export obligation must be met within the authorisation period',mer?'As a merchant, the authorisation must name a supporting manufacturer':'Issued against standard input-output norms (SION) or ad hoc norms','Inputs imported under it cannot also earn drawback'],c:['ftp4']});
+  I.maybe.push({t:'EPCG',s:mer?'Only with a supporting manufacturer':'If you buy machinery',w:'Zero-duty import of capital goods used to make export products.',l:['Export obligation: 6 times the duty saved, within 6 years',mer?'Merchant exporters must be tied to a supporting manufacturer':'The machinery is installed in your own factory'],c:['ftp5']});
+  if(ftaIn) I.yes.push({t:'FTA benefit: '+fta.name,s:'Likely',w:`Your buyer in ${country.n} may pay a lower or zero import duty. In force since ${fta.since}.`,l:['Goods must meet the product-specific rule of origin','Send proof of origin with the shipment (see documents)','Check your tariff line in the partner’s schedule'],c:fta.src});
+  else if(fta) I.no.push({t:'FTA benefit: '+fta.name,s:'Not yet',w:'Concluded on 27 Jan 2026 but not in force. Entry into force is expected in 2027.',c:fta.src});
+  else I.no.push({t:'FTA benefit',s:'None',w:`India has no FTA in force with ${country.n}.`,c:[]});
+  return {D,I};
+}
+
+/* ---------- API layer: one base URL, mock until the backend is live ---------- */
+const API = (()=>{
+  const KEY='exportready-api';
+  const cfg={base:'http://localhost:8000',live:false};
+  try{ Object.assign(cfg, JSON.parse(localStorage.getItem(KEY)||'{}')); }catch(e){}
+  const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(cfg)); }catch(e){} };
+  async function req(path,{method='GET',body,form}={}){
+    const ctl=new AbortController(), t=setTimeout(()=>ctl.abort(),20000);
+    try{
+      const r=await fetch(cfg.base.replace(/\/+$/,'')+path,{method,signal:ctl.signal,headers:form||!body?undefined:{'Content-Type':'application/json'},body:form||(body?JSON.stringify(body):undefined)});
+      if(!r.ok){ let m=''; try{ const j=await r.json(); m=typeof j.detail==='string'?j.detail:''; }catch(e){} throw new Error('The server answered '+r.status+(m?': '+m:'')+'.'); }
+      return await r.json();
+    }catch(e){
+      if(e.name==='AbortError') throw new Error('The server took more than 20 seconds to answer.');
+      if(e instanceof TypeError) throw new Error('Could not reach '+cfg.base+'. Is the backend running, and does it allow this page (CORS)?');
+      throw e;
+    }finally{ clearTimeout(t); }
+  }
+  const pick=(live,mock)=>cfg.live?live():mock();
+  return {
+    get live(){ return cfg.live; }, get base(){ return cfg.base; },
+    set(p){ Object.assign(cfg,p); save(); },
+    health:()=>req('/api/health'),
+    hsSearch:(q)=>pick(()=>req('/api/hs/search?q='+encodeURIComponent(q)),()=>MOCK.hsSearch(q)),
+    check:(b)=>pick(()=>req('/api/shipment/check',{method:'POST',body:b}),()=>MOCK.check(b)),
+    estimate:(b)=>pick(()=>req('/api/incentives/estimate',{method:'POST',body:b}),()=>MOCK.estimate(b)),
+    ask:(b)=>pick(()=>req('/api/ask',{method:'POST',body:b}),()=>MOCK.ask(b)),
+    upload:(form)=>pick(()=>req('/api/documents/upload',{method:'POST',form}),()=>MOCK.upload(form))
+  };
+})();
+window.ExportReadyAPI = API;
+
+const wait=(ms)=>new Promise(r=>setTimeout(r,ms));
+const ETYPE={mfr:'manufacturer',mer:'merchant'};
+const MOCK = {
+  async hsSearch(q){
+    await wait(120);
+    const conf={'High match':.86,'Likely':.62,'Possible':.34};
+    return {query:q,candidates:findHS(q).map(h=>({code:h.c,description:h.d,confidence:conf[h.conf]||.3,reason:h.why}))};
+  },
+  async check(b){
+    await wait(350);
+    const x={product:b.product,hs:b.hs_code,dest:b.destination,value:b.fob_inr,mode:b.mode,etype:b.exporter_type==='merchant'?'mer':'mfr',dual:!!b.dual_use};
+    const {D,I}=evaluate(x);
+    const used=new Set(['sch2']);
+    const toItem=(o,group)=>{ o.c.forEach(c=>used.add(c)); return {name:o.t,group,status:o.s,reason:o.w,conditions:o.l||[],citations:o.c,
+      estimate:o.est?{scheme:o.est.replace('50',''),multiplier:o.est==='rodtep50'?0.5:1}:null}; };
+    const documents=[...D.std.map(o=>toItem(o,'standard')),...D.cond.map(o=>toItem(o,'conditional')),...D.no.map(o=>toItem(o,'not_needed'))];
+    const incentives=[...I.yes.map(o=>toItem(o,'likely')),...I.maybe.map(o=>toItem(o,'depends')),...I.no.map(o=>toItem(o,'not_available'))];
+    const h=HS.find(z=>z.c===x.hs);
+    const left=Math.round((new Date(2026,11,31)-new Date(new Date().setHours(0,0,0,0)))/864e5);
+    const alerts=[];
+    if(incentives.some(i=>i.group==='likely'&&/^(RoDTEP|RoSCTL)$/.test(i.name)) && left>=0)
+      alerts.push({type:'deadline',message:`RoDTEP and RoSCTL run only until 31 Dec 2026, which is ${left===0?'today':left+' day'+(left===1?'':'s')+' away'}. Shipments after that need a fresh extension notice.`});
+    if(x.hs.length<8) alerts.push({type:'hs_digits',message:'This is not an 8-digit code. RoDTEP, RoSCTL and drawback rates are set per 8-digit ITC(HS) line, so confirm the full code before filing.'});
+    const sources={}; used.forEach(id=>{ sources[id]={title:S[id].t,url:S[id].u||null,secondary:!!S[id].sec}; });
+    return {shipment:b,hs_description:h?h.d:null,
+      export_policy:{status:h&&h.p?h.p:'Check ITC(HS) Schedule 2 for this code',citations:['sch2']},
+      documents,incentives,alerts,sources,engine:'demo'};
+  },
+  async estimate(b){
+    await wait(80);
+    const items=Object.entries(b.rates||{}).filter(([,r])=>r>0).map(([scheme,r])=>{
+      const m=(lastResp&&lastResp.incentives.find(i=>i.estimate&&i.estimate.scheme===scheme)||{estimate:{multiplier:1}}).estimate.multiplier;
+      return {scheme,rate_pct:r,effective_rate_pct:r*m,amount_inr:Math.round(b.fob_inr*r*m/100),note:m<1?'50% of the notified rate':null};
+    });
+    return {items,total_inr:items.reduce((a,i)=>a+i.amount_inr,0),caveat:'Before any per-unit value cap.'};
+  },
+  async ask(b){
+    await wait(450);
+    const r=lastResp; if(!r) return {answer:'Run a shipment check first, then ask about it.',citations:[],grounded:false};
+    const STOP=new Set('do i need a an the for to of is it my this what which how can will be my on in and or with are does'.split(' '));
+    const q=tokens(b.question).filter(w=>!STOP.has(w));
+    const all=[...r.documents,...r.incentives];
+    const scored=all.map(it=>{ const hay=(it.name+' '+it.reason+' '+it.conditions.join(' ')).toLowerCase(); return {it,s:q.reduce((a,w)=>a+(hay.includes(w)?(it.name.toLowerCase().includes(w)?3:1):0),0)}; })
+      .filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,2).map(x=>x.it);
+    if(!scored.length) return {answer:'I couldn’t find that in the notices for this shipment. Try asking about a document or an incentive listed above.',citations:[],grounded:false};
+    const ids=[...new Set(scored.flatMap(i=>i.citations))];
+    return {answer:scored.map(i=>`${i.name} (${i.status.toLowerCase()}): ${i.reason}`).join(' '),
+      citations:ids.map(id=>({id,title:r.sources[id].title,url:r.sources[id].url,quote:null})),grounded:true};
+  },
+  async upload(form){
+    await wait(900);
+    const types=form.getAll('doc_types');
+    if(!types.length) throw new Error('Add at least one document.');
+    return window.__mmMockUpload(types);
+  }
+};
+
+/* ---------- Rendering from the API response ---------- */
+let order=[], lastValue=0, lastPack=null, lastResp=null, lastShip=null, srcMap={}, lastEst={items:[],total_inr:0};
+const cite = (ids)=>(ids||[]).filter(id=>srcMap[id]).map(id=>{ let n=order.indexOf(id); if(n<0){order.push(id); n=order.length-1;} return `<a class="cite" href="#src-${esc(id)}" aria-label="Source ${n+1}">${n+1}</a>`; }).join('');
+const pillCls = (s,off)=>/check|if |only|unlikely|asks/i.test(s)?'check':off?'no':'';
+const est = (k)=>`<div class="est"><label for="r-${k}">Rate from schedule, %</label><input id="r-${k}" data-est="${k}" inputmode="decimal" placeholder="e.g. 1.5"><output id="o-${k}" for="r-${k}">Enter the rate for your line to estimate</output></div>`;
+const item = (o,off)=>`<li class="item${off?' off':''}"><div class="row"><span class="t">${esc(o.name)}</span><span class="pill ${pillCls(o.status,off)}">${esc(o.status)}</span></div><p>${esc(o.reason)}${cite(o.citations)}</p>${o.conditions&&o.conditions.length?'<ul>'+o.conditions.map(li=>`<li>${esc(li)}</li>`).join('')+'</ul>':''}${o.estimate?est(esc(o.estimate.scheme)):''}</li>`;
+const grp = (list,g)=>list.filter(i=>i.group===g);
+const ASK_SUGGEST=['Do I need a certificate of origin?','Can I claim drawback and RoDTEP together?','Which documents go to my CHA?'];
+
+function readForm(){
+  return {product:$('product').value.trim(),hs:digits($('hs').value),dest:dest.value,value:+digits($('value').value),mode:document.querySelector('input[name=mode]:checked').value,etype:document.querySelector('input[name=etype]:checked').value,dual:$('dual').checked};
+}
+async function run(){
+  const x=readForm();
+  const miss=[]; if(!x.product)miss.push('product'); if(x.hs.length<4)miss.push('HS code (at least 4 digits)'); if(!x.dest)miss.push('destination'); if(!x.value)miss.push('shipment value');
+  if(miss.length){ $('err').textContent='Add the '+miss.join(', ').replace(/, ([^,]*)$/,' and $1')+' to run the check.'; return; }
+  $('err').textContent='';
+  const btn=$('form').querySelector('button[type=submit]'); btn.disabled=true; btn.textContent='Checking…';
+  $('results').innerHTML='<p class="empty">Checking your shipment against the rules…</p>';
+  try{
+    const resp=await API.check({product:x.product,hs_code:x.hs,destination:x.dest,destination_name:C[x.dest].n,fob_inr:x.value,mode:x.mode,exporter_type:ETYPE[x.etype],dual_use:x.dual});
+    render(resp,x);
+  }catch(e){
+    $('results').innerHTML='';
+    const p=document.createElement('p'); p.className='note'; p.textContent='We couldn’t check this shipment. '+e.message+' You can switch to demo data at the bottom of the page.'; $('results').appendChild(p);
+  }finally{ btn.disabled=false; btn.textContent='Check shipment'; }
+}
+function render(resp,x){
+  lastResp=resp; lastShip=x; lastValue=x.value; order=[]; srcMap=resp.sources||{}; lastEst={items:[],total_inr:0};
+  const D=resp.documents||[], I=resp.incentives||[];
+  const toPrep=grp(D,'standard').length+grp(D,'conditional').length;
+  const flags=grp(D,'conditional').filter(o=>/check|buyer/i.test(o.status)).length;
+  const policyCite=cite(resp.export_policy&&resp.export_policy.citations);
+  const docs = `<h3 id="out-docs">Document checklist</h3><p class="sub">${toPrep} items to prepare</p>
+    <p class="group">Standard set</p><ul class="items">${grp(D,'standard').map(o=>item(o)).join('')}</ul>
+    <p class="group">For this product and destination</p><ul class="items">${grp(D,'conditional').map(o=>item(o)).join('')}</ul>
+    ${grp(D,'not_needed').length?`<p class="group">Checked, not needed</p><ul class="items">${grp(D,'not_needed').map(o=>item(o,1)).join('')}</ul>`:''}`;
+  const inc = `<h3 id="out-inc">Incentives</h3><p class="sub">Estimates use your FOB value of ${inr(x.value)} and the rate you enter from the official schedule.</p>
+    <p class="group">You may qualify</p><ul class="items">${grp(I,'likely').map(o=>item(o)).join('')}</ul>
+    ${grp(I,'depends').length?`<p class="group">Depends on how you produce</p><ul class="items">${grp(I,'depends').map(o=>item(o)).join('')}</ul>`:''}
+    ${grp(I,'not_available').length?`<p class="group">Not available for this shipment</p><ul class="items">${grp(I,'not_available').map(o=>item(o,1)).join('')}</ul>`:''}`;
+  const ask = `<div class="ask panel"><h3>Ask about this shipment</h3><p class="sub" style="margin-bottom:12px">Answers come from the indexed notices, with the source for each one.</p>
+    <form class="search askf" id="ask-form" autocomplete="off"><input id="ask-q" aria-label="Your question" placeholder="e.g. Do I need a certificate of origin?"><button class="btn" type="submit">Ask</button></form>
+    <div class="demos" style="margin:12px 0 0">${ASK_SUGGEST.map(q=>`<button type="button" class="btn ghost sm" data-ask="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+    <div id="ask-out" aria-live="polite"></div></div>`;
+  const policy=resp.export_policy?resp.export_policy.status:'Not returned';
+  $('results').innerHTML = `<div class="ready">
+      <div><span class="hint">Export policy</span><b>${esc(policy)}${policyCite}</b></div>
+      <div><span class="hint">Documents to prepare</span><b>${toPrep}</b></div>
+      <div><span class="hint">Things to double-check</span><b>${flags}</b></div>
+      <div><span class="hint">₹ you could claim</span><b id="money">Add rates below</b></div>
+    </div>
+    ${(resp.alerts||[]).map(a=>`<p class="note">${a.type==='deadline'?'Heads up: ':''}${esc(a.message)}</p>`).join('')}
+    <div class="summary"><b>${esc(x.product)}</b><span>HS ${esc(fmtHS(x.hs))}${resp.hs_description?' · '+esc(resp.hs_description):''}</span><span>${esc(C[x.dest].n)} by ${esc(x.mode)}</span><span>${x.etype==='mfr'?'Manufacturer':'Merchant'} exporter</span><span>${inr(x.value)} FOB</span></div>
+    <div class="cols"><div>${docs}</div><div>${inc}</div></div>${ask}<div class="sources" id="sources"></div>
+    <div class="demos" style="margin-top:24px"><span>Send to your CHA or forwarder:</span><button type="button" class="btn" id="dl-pdf">Download report (PDF)</button><button type="button" class="btn ghost" id="copy-text">Copy as text</button><button type="button" class="btn ghost" id="copy-json">Copy as JSON</button><span class="hint" id="copy-msg" role="status"></span></div>`;
+  renderSources();
+  lastPack = {product:x.product,hs:x.hs,destination:C[x.dest].n,mode:x.mode,exporter:ETYPE[x.etype],fob_inr:x.value,export_policy:policy,
+    documents:D.filter(o=>o.group!=='not_needed').map(o=>({name:o.name,status:o.status})),incentives:I.filter(o=>o.group!=='not_available').map(o=>({name:o.name,status:o.status})),sources:[]};
+  $('results').scrollIntoView();
+}
+function renderSources(){
+  const el=$('sources'); if(!el) return;
+  el.innerHTML=`<h3>Sources</h3><ol>${order.map(id=>{ const s=srcMap[id]; const ok=s.url&&/^https:\/\//.test(s.url);
+    return `<li id="src-${esc(id)}">${ok?`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>`:esc(s.title)}${s.secondary?' <span class="sec">(summary of the official notice)</span>':''}</li>`; }).join('')}</ol>`;
+  if(lastPack) lastPack.sources=order.map(id=>({title:srcMap[id].title,url:srcMap[id].url||null}));
+}
+$('form').addEventListener('submit',(e)=>{ e.preventDefault(); run(); });
+
+/* Estimates go through the API, debounced */
+let estTimer=0;
+$('results').addEventListener('input',(e)=>{
+  const k=e.target.dataset.est; if(!k) return;
+  clearTimeout(estTimer);
+  estTimer=setTimeout(async()=>{
+    const rates={}; $('results').querySelectorAll('[data-est]').forEach(i=>{ const r=parseFloat(i.value); if(r>0) rates[i.dataset.est]=r; });
+    try{
+      lastEst=await API.estimate({hs_code:lastShip.hs,destination:lastShip.dest,fob_inr:lastValue,rates});
+      $('results').querySelectorAll('[data-est]').forEach(i=>{
+        const it=lastEst.items.find(z=>z.scheme===i.dataset.est), o=$('o-'+i.dataset.est);
+        o.textContent = it ? '≈ '+inr(it.amount_inr)+(it.note?' ('+it.note+')':'')+', before any per-unit cap' : 'Enter the rate for your line to estimate';
+        $('results').dispatchEvent(new CustomEvent('est-updated',{detail:{key:i.dataset.est}}));
+      });
+      const m=$('money'); if(m) m.textContent = lastEst.total_inr>0 ? '≈ '+inr(lastEst.total_inr) : 'Add rates below';
+    }catch(err){ const o=$('o-'+k); if(o) o.textContent='Estimate failed: '+err.message; }
+  },250);
+});
+
+/* RAG questions */
+async function ask(question){
+  const out=$('ask-out'); if(!out||!question.trim()) return;
+  out.innerHTML='<p class="hint" style="margin-top:14px">Looking through the notices…</p>';
+  try{
+    const r=await API.ask({question,shipment:{product:lastShip.product,hs_code:lastShip.hs,destination:lastShip.dest,mode:lastShip.mode,exporter_type:ETYPE[lastShip.etype]}});
+    (r.citations||[]).forEach(c=>{ if(c.id&&!srcMap[c.id]) srcMap[c.id]={title:c.title,url:c.url||null}; });
+    const nums=cite((r.citations||[]).map(c=>c.id));
+    renderSources();
+    out.innerHTML=`<div class="answer"><p class="aq">${esc(question)}</p><p>${esc(r.answer)}${nums}</p>${(r.citations||[]).filter(c=>c.quote).map(c=>`<blockquote>${esc(c.quote)}</blockquote>`).join('')}${r.grounded===false?'':`<p class="hint">${API.live?'Answer from the RAG service.':'Demo answer, built from the rules above. The live answer comes from the RAG service.'}</p>`}</div>`;
+  }catch(e){ out.innerHTML=''; const p=document.createElement('p'); p.className='note'; p.style.marginTop='14px'; p.textContent='No answer this time. '+e.message; out.appendChild(p); }
+}
+$('results').addEventListener('submit',(e)=>{ if(e.target.id!=='ask-form') return; e.preventDefault(); ask($('ask-q').value); });
+$('results').addEventListener('click',(e)=>{ const b=e.target.closest('[data-ask]'); if(!b) return; $('ask-q').value=b.dataset.ask; ask(b.dataset.ask); });
+
+/* Copy pack */
+$('results').addEventListener('click',async(e)=>{
+  const b=e.target.closest('#copy-text,#copy-json'); if(!b||!lastPack) return;
+  const P=lastPack;
+  const txt = b.id==='copy-json' ? JSON.stringify(P,null,2)
+    : `Shipment: ${P.product}\nHS: ${P.hs} | ${P.destination} by ${P.mode} | ${P.exporter} exporter | FOB ₹${P.fob_inr.toLocaleString('en-IN')}\nExport policy: ${P.export_policy}\n\nDocuments:\n${P.documents.map(d=>'- '+d.name+' ('+d.status+')').join('\n')}\n\nIncentives to claim:\n${P.incentives.map(d=>'- '+d.name+' ('+d.status+')').join('\n')}\n\nSources:\n${P.sources.map((s,i)=>(i+1)+'. '+s.title+(s.url?' '+s.url:'')).join('\n')}`;
+  try{ await navigator.clipboard.writeText(txt); $('copy-msg').textContent='Copied. Paste it into your email or WhatsApp.'; }
+  catch(err){ $('copy-msg').textContent='Your browser blocked copying here.'; }
+});
+
+/* ---------- Report PDF ---------- */
+function loadJsPDF(){
+  if(window.jspdf) return Promise.resolve(window.jspdf.jsPDF);
+  return new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+    s.onload=()=>res(window.jspdf.jsPDF); s.onerror=()=>rej(new Error('The PDF library did not load.')); document.head.appendChild(s); });
+}
+const pdfText=(s)=>String(s).replace(/₹\s?/g,'INR ').replace(/≈\s?/g,'approx. ').replace(/[^\x00-\xFF‘’“”–—•…€]/g,'');
+function buildReport(jsPDF){
+  const r=lastResp, x=lastShip;
+  const doc=new jsPDF({unit:'pt',format:'a4'}); const W=595.28, H=841.89, M=48, CW=W-2*M;
+  const INK=[16,33,31], TEAL=[11,122,110], TEALI=[7,94,85], HI=[214,235,230], RULE=[205,214,212], MUT=[95,104,102], BG=[246,248,247];
+  let y=0;
+  const color=(c)=>doc.setTextColor(...c);
+  const ensure=(h)=>{ if(y+h>H-64){ doc.addPage(); y=M; } };
+  const wrap=(t,size,w)=>{ doc.setFontSize(size); return doc.splitTextToSize(pdfText(t),w); };
+  const nums=(ids)=>(ids||[]).filter(id=>srcMap[id]).map(id=>{ let n=order.indexOf(id); if(n<0){order.push(id);n=order.length-1;} return '['+(n+1)+']'; }).join('');
+  // header band
+  doc.setFillColor(...BG); doc.rect(0,0,W,128,'F');
+  doc.setFont('helvetica','bold'); doc.setFontSize(13); color(INK); doc.text('ExportPilot',M,40);
+  doc.setFont('helvetica','normal'); doc.setFontSize(9); color(MUT);
+  doc.text('Shipment report · '+new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}),W-M,40,{align:'right'});
+  doc.setDrawColor(...TEAL); doc.setLineWidth(1); doc.lines([[170,-12,330,14,CW,-4]],M,124);
+  doc.setFontSize(22); color(INK); doc.text(wrap(x.product,22,CW)[0],M,78);
+  doc.setFontSize(10); color(MUT);
+  doc.text(pdfText(`HS ${fmtHS(x.hs)}${r.hs_description?' · '+r.hs_description:''}`),M,96);
+  doc.text(pdfText(`${C[x.dest].n} by ${x.mode} · ${x.etype==='mfr'?'Manufacturer':'Merchant'} exporter · ${inr(x.value)} FOB`),M,110);
+  y=150;
+  // readiness boxes
+  const boxes=[['Export policy',r.export_policy?r.export_policy.status:'-'],['Documents to prepare',String(grp(r.documents,'standard').length+grp(r.documents,'conditional').length)],['Things to double-check',String(grp(r.documents,'conditional').filter(o=>/check|buyer/i.test(o.status)).length)],['You could claim',lastEst.total_inr>0?'approx. '+inr(lastEst.total_inr):'Add rates in the app']];
+  const bw=(CW-18)/4;
+  boxes.forEach((b,i)=>{ const bx=M+i*(bw+6); doc.setDrawColor(...RULE); doc.setFillColor(255,255,255); doc.roundedRect(bx,y,bw,64,6,6,'FD');
+    doc.setFontSize(8); color(MUT); doc.text(b[0],bx+10,y+16); doc.setFontSize(10.5); color(INK); doc.text(wrap(b[1],10.5,bw-20).slice(0,3),bx+10,y+32); });
+  y+=82;
+  (r.alerts||[]).forEach(a=>{ const lines=wrap(a.message,9,CW-24); const h=lines.length*12+16; ensure(h+8);
+    doc.setDrawColor(...TEAL); doc.setFillColor(255,255,255); doc.roundedRect(M,y,CW,h,6,6,'FD'); doc.setFontSize(9); color(INK); doc.text(lines,M+12,y+16); y+=h+8; });
+  const section=(title)=>{ ensure(40); y+=10; doc.setFont('helvetica','normal'); doc.setFontSize(16); color(INK); doc.text(title,M,y+14); y+=26; };
+  const sub=(t)=>{ ensure(90); doc.setFontSize(9); color(MUT); doc.text(t,M,y+10); y+=18; };
+  const row=(o,off)=>{
+    const reason=wrap(o.reason+' '+nums(o.citations),9,CW-24);
+    const conds=(o.conditions||[]).flatMap(c=>wrap('• '+c,8.5,CW-36));
+    const e=o.estimate&&lastEst.items.find(z=>z.scheme===o.estimate.scheme);
+    const h=22+reason.length*11.5+(conds.length?conds.length*11+4:0)+(e?14:0)+8;
+    ensure(h+6);
+    doc.setDrawColor(...RULE); doc.setFillColor(...(off?BG:[255,255,255])); doc.roundedRect(M,y,CW,h,6,6,'FD');
+    doc.setFont('helvetica','bold'); doc.setFontSize(10.5); color(INK); doc.text(pdfText(o.name),M+12,y+17);
+    doc.setFont('helvetica','normal'); doc.setFontSize(8); const st=pdfText(o.status), sw=doc.getTextWidth(st)+14;
+    doc.setFillColor(...(off?[255,255,255]:HI)); doc.roundedRect(M+CW-12-sw,y+7,sw,14,7,7,'F'); color(off?MUT:INK); doc.text(st,M+CW-12-sw/2,y+17,{align:'center'});
+    let yy=y+32; doc.setFontSize(9); color(INK); doc.text(reason,M+12,yy); yy+=reason.length*11.5;
+    if(conds.length){ doc.setFontSize(8.5); color(MUT); doc.text(conds,M+18,yy+2); yy+=conds.length*11+4; }
+    if(e){ doc.setFontSize(9); color(TEALI); doc.text(pdfText(`Estimate: ${inr(e.amount_inr)} at ${e.rate_pct}%${e.note?' ('+e.note+')':''}, before any per-unit cap`),M+12,yy+4); }
+    y+=h+6;
+  };
+  section('Document checklist');
+  [['standard','Standard set'],['conditional','For this product and destination'],['not_needed','Checked, not needed']].forEach(([g,t])=>{ const L=grp(r.documents,g); if(!L.length) return; sub(t); L.forEach(o=>row(o,g==='not_needed')); });
+  section('Incentives');
+  [['likely','You may qualify'],['depends','Depends on how you produce'],['not_available','Not available for this shipment']].forEach(([g,t])=>{ const L=grp(r.incentives,g); if(!L.length) return; sub(t); L.forEach(o=>row(o,g==='not_available')); });
+  section('Sources');
+  order.forEach((id,i)=>{ const s=srcMap[id]; const lines=wrap((i+1)+'. '+s.title,9,CW); const h=lines.length*11.5+(s.url?11:0)+6; ensure(h);
+    doc.setFontSize(9); color(INK); doc.text(lines,M,y+10); y+=lines.length*11.5;
+    if(s.url&&/^https:\/\//.test(s.url)){ doc.setFontSize(7.5); color(TEALI); const u=s.url.length>110?s.url.slice(0,107)+'...':s.url; doc.textWithLink(u,M+10,y+8,{url:s.url}); y+=11; }
+    y+=6; });
+  const pages=doc.getNumberOfPages();
+  for(let p=1;p<=pages;p++){ doc.setPage(p); doc.setDrawColor(...RULE); doc.line(M,H-44,W-M,H-44); doc.setFontSize(7.5); color(MUT);
+    doc.text('Guidance only, not legal or customs advice. Confirm rates and dates on the linked official pages before you file.',M,H-30);
+    doc.text(p+' / '+pages,W-M,H-30,{align:'right'}); }
+  return doc;
+}
+let dlNs=null;
+if(window.claude&&window.claude.use) window.claude.use('downloads').then(ns=>{ dlNs=ns; }).catch(()=>{});
+$('results').addEventListener('click',async(e)=>{
+  const b=e.target.closest('#dl-pdf'); if(!b||!lastResp) return;
+  const msg=$('copy-msg'); b.disabled=true; msg.textContent='Preparing your PDF…';
+  try{
+    const jsPDF=await loadJsPDF(); const doc=buildReport(jsPDF); renderSources();
+    const name='ExportPilot-'+lastShip.product.replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').slice(0,40)+'.pdf';
+    window.__lastReport=doc.output('datauristring');
+    if(dlNs){ await dlNs.save({filename:name,data:doc.output('arraybuffer')}); msg.textContent='Report saved.'; }
+    else { doc.save(name); msg.textContent='Report downloaded.'; }
+  }catch(err){ msg.textContent = err&&err.code==='declined' ? 'Download cancelled.' : 'Could not create the PDF. '+(err.message||''); }
+  finally{ b.disabled=false; }
+});
+
+/* HS suggestions through the API */
+let hsTimer=0, hsSeq=0;
+function refreshCandsAPI(){
+  clearTimeout(hsTimer);
+  const q=$('product').value.trim();
+  if(!q){ showCands([]); return; }
+  hsTimer=setTimeout(async()=>{
+    const seq=++hsSeq;
+    try{
+      const r=await API.hsSearch(q); if(seq!==hsSeq) return;
+      showCands((r.candidates||[]).slice(0,3).map(c=>({c:String(c.code).replace(/\D/g,''),d:c.description,conf:c.confidence>=.75?'High match':c.confidence>=.5?'Likely':'Possible',why:c.reason||''})));
+    }catch(e){ if(seq===hsSeq){ showCands([]); $('hs-hint').textContent='Code suggestions are unavailable: '+e.message; } }
+  },200);
+}
+$('product').removeEventListener('input',refreshCands);
+$('product').addEventListener('input',refreshCandsAPI);
+
+/* Data source switch */
+const modeSel=$('api-mode'), baseIn=$('api-base'), apiMsg=$('api-msg');
+function syncApiUI(){ modeSel.value=API.live?'live':'demo'; baseIn.value=API.base; baseIn.disabled=!API.live; $('api-test').disabled=!API.live;
+  $('src-mode').textContent=API.live?'Using the live API at '+API.base+'.':'Using demo data. Switch to the live API at the bottom of the page.'; }
+modeSel.addEventListener('change',()=>{ API.set({live:modeSel.value==='live'}); syncApiUI(); apiMsg.textContent=''; });
+baseIn.addEventListener('change',()=>{ const v=baseIn.value.trim(); if(/^https?:\/\/\S+$/.test(v)){ API.set({base:v}); syncApiUI(); apiMsg.textContent='Saved.'; } else apiMsg.textContent='Use a full address, like http://localhost:8000'; });
+$('api-test').addEventListener('click',async()=>{ apiMsg.textContent='Checking…'; try{ const r=await API.health(); apiMsg.textContent='Connected'+(r&&r.version?' (version '+r.version+')':'')+'.'; }catch(e){ apiMsg.textContent=e.message; } });
+syncApiUI();
+
+}
+</script>
+<script id="mismatch-js">
+{
+const $=(id)=>document.getElementById(id);
+const esc=(s)=>String(s).replace(/[&<>"']/g,(m)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const DOCS=[['inv','Invoice','invoice'],['pl','Packing list','packing_list'],['sb','Shipping bill','shipping_bill'],['bl','Bill of lading / AWB','bill_of_lading']];
+const F=[
+  {k:'cons',api:'consignee',n:'Consignee',t:'text',in:['inv','pl','sb','bl']},
+  {k:'hs',api:'hs_code',n:'HS code',t:'code',in:['inv','sb']},
+  {k:'desc',api:'description',n:'Description',t:'text',in:['inv','pl','sb','bl']},
+  {k:'qty',api:'quantity',n:'Quantity',t:'num',in:['inv','pl','sb']},
+  {k:'pkgs',api:'packages',n:'Packages',t:'num',in:['pl','sb','bl']},
+  {k:'net',api:'net_weight_kg',n:'Net weight, kg',t:'num',in:['pl','sb']},
+  {k:'gross',api:'gross_weight_kg',n:'Gross weight, kg',t:'num',in:['pl','sb','bl']},
+  {k:'fob',api:'fob_inr',n:'FOB value, ₹',t:'num',in:['inv','sb']},
+  {k:'inco',api:'incoterm',n:'Incoterm',t:'text',in:['inv','sb']}
+];
+const D2API=Object.fromEntries(DOCS.map(d=>[d[0],d[2]])), API2D=Object.fromEntries(DOCS.map(d=>[d[2],d[0]])), DN=Object.fromEntries(DOCS.map(d=>[d[2],d[1]]));
+const id=(f,d)=>'mm-'+f+'-'+d;
+$('mm-grid').innerHTML='<span class="hd"></span>'+DOCS.map(d=>`<span class="hd">${d[1]}</span>`).join('')+F.map(f=>`<span class="lb">${esc(f.n)}</span>`+DOCS.map(([d,dn])=>f.in.includes(d)?`<input id="${id(f.k,d)}" aria-label="${esc(f.n+', '+dn)}" placeholder="${esc(dn)}"${f.t!=='text'?' inputmode="decimal"':''}>`:'<span class="na" aria-hidden="true"></span>').join('')).join('');
+const norm=(v,t)=>{v=String(v).trim(); if(!v) return ''; if(t==='num'){const n=parseFloat(v.replace(/,/g,'')); return isNaN(n)?v.toLowerCase():String(n);} if(t==='code') return v.replace(/\D/g,''); return v.toLowerCase().replace(/[.,]/g,' ').replace(/\s+/g,' ').trim();};
+const SAMPLE={cons:['Al Noor Foodstuff LLC, Dubai','Al Noor Foodstuff LLC, Dubai','Al Noor Foodstuff LLC Dubai','Al Noor Foodstuff LLC, Dubai'],hs:['10063020',null,'10063090',null],desc:['Basmati rice 1121 sella','Basmati rice 1121 sella','Basmati rice 1121 sella','Basmati rice'],qty:['20000','20000','20000',null],pkgs:[null,'1000','1000','1000'],net:[null,'20000','20000',null],gross:[null,'20150','20150','20510'],fob:['4200000',null,'4020000',null],inco:['FOB','',"FOB",'']};
+const DIX={inv:0,pl:1,sb:2,bl:3};
+function fill(data){ for(const f of F) for(const d of f.in){ const v=data[f.k]&&data[f.k][DIX[d]]; $(id(f.k,d)).value=v==null?'':v; $(id(f.k,d)).classList.remove('bad'); } }
+/* Fill the grid from an API upload response: documents[{doc_type, fields{...}}] */
+function fillFromDocs(docs){
+  fill({});
+  for(const doc of docs||[]){ const d=API2D[doc.doc_type]; if(!d) continue;
+    for(const f of F){ const v=doc.fields&&doc.fields[f.api]; if(v!=null && f.in.includes(d)) $(id(f.k,d)).value=String(v); } }
+}
+/* Compare the grid. Returns the same report shape the upload endpoint returns. */
+function compare(){
+  const report={mismatches:[],checks:[],matched:[]};
+  for(const f of F){
+    const vals=f.in.map(d=>({d,raw:$(id(f.k,d)).value.trim(),n:norm($(id(f.k,d)).value,f.t)}));
+    const given=vals.filter(v=>v.n);
+    if(given.length<2) continue;
+    const counts={}; given.forEach(v=>counts[v.n]=(counts[v.n]||0)+1);
+    const ranked=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+    const tie=ranked.length>1&&ranked[0][1]===ranked[1][1];
+    const off=tie?given:given.filter(v=>v.n!==ranked[0][0]);
+    if(off.length) report.mismatches.push({field:f.api,label:f.n,values:given.map(v=>({doc_type:D2API[v.d],value:v.raw,flagged:off.includes(v)}))});
+    else report.matched.push({field:f.api,label:f.n});
+  }
+  for(const d of ['pl','sb']){
+    const n=parseFloat($(id('net',d)).value.replace(/,/g,'')), g=parseFloat($(id('gross',d)).value.replace(/,/g,''));
+    if(n>0&&g>0&&g<n) report.checks.push({message:`Gross weight is below net weight on the ${d==='pl'?'packing list':'shipping bill'}.`});
+  }
+  const hsv=($(id('hs','sb')).value||'').replace(/\D/g,'');
+  if(hsv && hsv.length!==8) report.checks.push({message:'The shipping bill needs the full 8-digit ITC(HS) code.'});
+  return report;
+}
+function renderReport(report,note){
+  for(const f of F) for(const d of f.in) $(id(f.k,d)).classList.remove('bad');
+  for(const m of report.mismatches||[]){ const f=F.find(z=>z.api===m.field); if(!f) continue;
+    for(const v of m.values||[]){ const d=API2D[v.doc_type]; if(d&&(v.flagged!==false)&&f.in.includes(d)) $(id(f.k,d)).classList.add('bad'); } }
+  const item=(t,s,body,off)=>`<li class="item${off?' off':''}"><div class="row"><span class="t">${esc(t)}</span><span class="pill${s==='Mismatch'?' bad':''}">${esc(s)}</span></div>${body}</li>`;
+  const mm=report.mismatches||[], ck=report.checks||[], ok=report.matched||[];
+  const total=mm.length+ck.length;
+  $('mm-out').innerHTML = (!total&&!ok.length) ? '<p class="note">Enter a value from at least two documents for a field to compare it.</p>'
+   : `<div class="summary"><b>${total?total+' issue'+(total>1?'s':'')+' to fix':'No mismatches found'}</b><span>${ok.length} field${ok.length===1?'':'s'} match across documents</span>${note?`<span class="hint">${esc(note)}</span>`:''}</div>
+     <ul class="items">${mm.map(b=>item(b.label||b.field,'Mismatch','<ul>'+(b.values||[]).map(v=>`<li>${esc(DN[v.doc_type]||v.doc_type)}: ${esc(v.value)}</li>`).join('')+'</ul>')).join('')}
+     ${ck.map(x=>item('Check','Mismatch',`<p>${esc(x.message)}</p>`)).join('')}
+     ${ok.map(f=>item(f.label||f.field,'Matches','',1)).join('')}</ul>`;
+}
+const check=()=>renderReport(compare());
+$('mm-sample').addEventListener('click',()=>{ fill(SAMPLE); check(); });
+$('mm-clear').addEventListener('click',()=>{ fill({}); $('mm-out').innerHTML='<p class="empty">Results show up here once two documents share a field.</p>'; });
+$('mm-pull').addEventListener('click',()=>{
+  const hs=$('hs').value.replace(/\D/g,''), val=$('value').value.replace(/\D/g,''), prod=$('product').value.trim();
+  if(hs){ $(id('hs','inv')).value=hs; $(id('hs','sb')).value=hs; }
+  if(val){ $(id('fob','inv')).value=val; $(id('fob','sb')).value=val; }
+  if(prod) for(const d of ['inv','pl','sb','bl']) if(!$(id('desc',d)).value) $(id('desc',d)).value=prod;
+  if(!(hs||val)) $('mm-out').innerHTML='<p class="note">Fill in the shipment checker above first, then pull its values here.</p>';
+});
+$('mm-form').addEventListener('submit',(e)=>{e.preventDefault();check();});
+
+/* Mock extraction: returns the sample's fields for the uploaded document types */
+window.__mmMockUpload=(types)=>{
+  const documents=[...new Set(types)].map(t=>{ const d=API2D[t]; const fields={};
+    for(const f of F){ const v=SAMPLE[f.k]&&SAMPLE[f.k][DIX[d]]; if(v!=null&&v!=='') fields[f.api]=/^(qty|pkgs|net|gross|fob)$/.test(f.k)?Number(v):v; }
+    return {doc_type:t,fields,confidence:0.9}; });
+  fillFromDocs(documents); const report=compare();
+  return {documents,...report,engine:'demo'};
+};
+
+/* ---------- Upload ---------- */
+const files=[]; const list=$('up-list'), go=$('up-go'), msg=$('up-msg'), drop=$('up-drop');
+const guess=(n)=>{ n=n.toLowerCase(); return /pack/.test(n)?'packing_list':/shipping|\bsb\b/.test(n)?'shipping_bill':/lading|\bbl\b|awb|airway/.test(n)?'bill_of_lading':'invoice'; };
+function drawList(){
+  list.innerHTML=files.map((f,i)=>`<li><span class="fn">${esc(f.file.name)}</span><span class="hint">${Math.max(1,Math.round(f.file.size/1024))} KB</span>
+    <select data-i="${i}" aria-label="Document type for ${esc(f.file.name)}">${DOCS.map(d=>`<option value="${d[2]}"${d[2]===f.type?' selected':''}>${esc(d[1])}</option>`).join('')}</select>
+    <button type="button" class="btn ghost sm" data-rm="${i}" aria-label="Remove ${esc(f.file.name)}">Remove</button></li>`).join('');
+  go.disabled=!files.length;
+}
+function addFiles(fl){
+  for(const file of fl){
+    if(!/pdf|image\//.test(file.type)&&!/\.(pdf|png|jpe?g|webp)$/i.test(file.name)){ msg.textContent=file.name+' is not a PDF or image, so it was skipped.'; continue; }
+    if(file.size>10*1024*1024){ msg.textContent=file.name+' is over 10 MB, so it was skipped.'; continue; }
+    if(files.length>=8){ msg.textContent='Up to 8 documents at a time.'; break; }
+    files.push({file,type:guess(file.name)});
+  }
+  drawList();
+}
+$('up-files').addEventListener('change',(e)=>{ msg.textContent=''; addFiles(e.target.files); e.target.value=''; });
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,(e)=>{ e.preventDefault(); drop.classList.add('over'); }));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,(e)=>{ e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop',(e)=>{ msg.textContent=''; addFiles(e.dataTransfer.files); });
+list.addEventListener('change',(e)=>{ const s=e.target.closest('select[data-i]'); if(s) files[+s.dataset.i].type=s.value; });
+list.addEventListener('click',(e)=>{ const b=e.target.closest('[data-rm]'); if(b){ files.splice(+b.dataset.rm,1); drawList(); } });
+go.addEventListener('click',async()=>{
+  const API=window.ExportReadyAPI; if(!files.length) return;
+  const form=new FormData(); files.forEach(f=>{ form.append('files',f.file,f.file.name); form.append('doc_types',f.type); });
+  go.disabled=true; go.textContent='Reading documents…'; msg.textContent='';
+  try{
+    const r=await API.upload(form);
+    fillFromDocs(r.documents);
+    renderReport(r, r.engine==='demo'?'Demo extraction: sample values stand in for what OCR will read.':'Read by the document service.');
+    $('mismatch').scrollIntoView();
+  }catch(e){ msg.textContent='Upload failed. '+e.message; }
+  finally{ go.textContent='Read documents'; go.disabled=!files.length; }
+});
+}
+
+</script>
+<script id="motion-js">
+{
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(!reduce && document.body.animate){
+  const ease='cubic-bezier(.2,.8,.2,1)';
+  const rise=(el,delay=0,dist=18,dur=700)=>el&&el.animate([{opacity:0,transform:`translateY(${dist}px)`},{opacity:1,transform:'none'}],{duration:dur,delay,easing:ease,fill:'backwards'});
+
+  /* Entrance */
+  rise(document.querySelector('nav'),0,-12,600);
+  const h1=document.querySelector('.hero h1');
+  if(h1){ h1.animate([{opacity:0,transform:'translateY(28px)',filter:'blur(6px)'},{opacity:1,transform:'none',filter:'blur(0)'}],{duration:900,delay:120,easing:ease,fill:'backwards'}); }
+  rise(document.querySelector('.lede'),320);
+  rise(document.querySelector('.search'),440,22);
+  document.querySelectorAll('.chips li').forEach((li,i)=>li.animate([{opacity:0,transform:'translateY(12px) scale(.94)'},{opacity:1,transform:'none'}],{duration:500,delay:600+i*80,easing:ease,fill:'backwards'}));
+  document.querySelectorAll('.route path').forEach((p,i)=>{
+    const L=p.getTotalLength();
+    p.animate([{strokeDasharray:L,strokeDashoffset:L},{strokeDasharray:L,strokeDashoffset:0}],{duration:1800,delay:700+i*250,easing:'cubic-bezier(.65,0,.35,1)',fill:'backwards'});
+  });
+  rise(document.querySelector('.tools'),850,26,750);
+  document.querySelectorAll('.tools a').forEach((a,i)=>{ [...a.children].forEach((c,j)=>rise(c,1000+i*110+j*80,14,600)); });
+
+  /* Placeholder typing in the hero search */
+  const q=document.getElementById('q');
+  if(q){
+    const full=q.placeholder; let n=0; q.placeholder='';
+    const tick=()=>{ if(document.activeElement===q||q.value){q.placeholder=full;return;} q.placeholder=full.slice(0,++n); if(n<full.length) setTimeout(tick,38); };
+    setTimeout(tick,900);
+  }
+
+  /* Reveal on scroll */
+  const io=new IntersectionObserver((es)=>es.forEach(e=>{ if(!e.isIntersecting) return; io.unobserve(e.target); const d=+e.target.dataset.md||0; rise(e.target,d,24,700); }),{threshold:.12});
+  const below=(el)=>el.getBoundingClientRect().top>innerHeight;
+  [['.checker h2',0],['.checker .sub',80],['.demos',160],['#form',220],['footer',0]].forEach(([sel,d])=>{ const el=document.querySelector(sel); if(el&&below(el)){ el.dataset.md=d; io.observe(el); } });
+
+  /* HS candidates slide in */
+  const cands=document.getElementById('cands');
+  if(cands) new MutationObserver(()=>{ cands.querySelectorAll('.cand:not([data-m])').forEach((c,i)=>{ c.dataset.m=1; c.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:320,delay:i*60,easing:ease,fill:'backwards'}); }); }).observe(cands,{childList:true});
+
+  /* Results reveal */
+  const res=document.getElementById('results');
+  if(res) new MutationObserver(()=>{
+    if(!res.firstElementChild) return;
+    rise(res.querySelector('.summary'),0,12,500);
+    rise(res.querySelector('.note'),80,12,500);
+    res.querySelectorAll('.cols>div').forEach(col=>{
+      col.querySelectorAll('h3,.sub,.group,.item').forEach((el,i)=>rise(el,120+i*45,16,520));
+    });
+    res.querySelectorAll('.sources h3,.sources li').forEach((el,i)=>el.animate([{opacity:0},{opacity:1}],{duration:400,delay:500+i*25,fill:'backwards'}));
+  }).observe(res,{childList:true});
+
+  /* Estimate count-up */
+  const last={};
+  res&&res.addEventListener('est-updated',(e)=>{
+    const k=e.detail&&e.detail.key; if(!k) return;
+    const o=document.getElementById('o-'+k); if(!o) return;
+    const txt=o.textContent, m=txt.match(/₹(\d(?:[\d,]*\d)?)/);
+    if(!m){ last[k]=0; return; }
+    const to=+m[1].replace(/,/g,''), from=last[k]||0; last[k]=to;
+    const t0=performance.now(), dur=600;
+    const step=(t)=>{ const p=Math.min(1,(t-t0)/dur), v=from+(to-from)*(1-Math.pow(1-p,3));
+      o.textContent=txt.replace(m[0],'₹'+Math.round(v).toLocaleString('en-IN')); if(p<1&&o.dataset.t==String(t0)) requestAnimationFrame(step); };
+    o.dataset.t=String(t0); requestAnimationFrame(step);
+  });
+
+  /* Button ripple feedback */
+  document.addEventListener('pointerdown',(e)=>{
+    const b=e.target.closest('.btn'); if(!b) return;
+    const r=b.getBoundingClientRect(), d=Math.max(r.width,r.height)*2;
+    const s=document.createElement('span');
+    s.style.cssText=`position:absolute;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px;width:${d}px;height:${d}px;border-radius:50%;background:currentColor;opacity:.18;pointer-events:none`;
+    if(getComputedStyle(b).position==='static') b.style.position='relative';
+    b.style.overflow='hidden'; b.appendChild(s);
+    s.animate([{transform:'scale(0)',opacity:.22},{transform:'scale(1)',opacity:0}],{duration:600,easing:'ease-out'}).onfinish=()=>s.remove();
+  });
+}
+}
+</script>
+</body>
+</html>
