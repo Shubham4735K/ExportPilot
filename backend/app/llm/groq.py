@@ -16,15 +16,17 @@ class GroqProvider:
         self.model = model
         self.client = client or httpx.Client(timeout=timeout)
 
-    def generate(self, *, system: str, prompt: str, images: list[bytes] | None = None) -> str:
+    def generate(self, *, system: str, prompt: str, images: list[bytes] | None = None, json_mode: bool = True) -> str:
         if images:
             raise ProviderError("groq: text-only, cannot take images", provider=self.name)
-        body = {
+        body: dict = {
             "model": self.model,
             "temperature": 0,
-            "response_format": {"type": "json_object"},
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}],
         }
+        if json_mode:
+            # OpenAI-style JSON mode; free-text explanations (json_mode=False) must not force a JSON object.
+            body["response_format"] = {"type": "json_object"}
         try:
             resp = self.client.post(
                 "https://api.groq.com/openai/v1/chat/completions",

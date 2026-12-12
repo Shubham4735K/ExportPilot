@@ -53,3 +53,8 @@ ERROR_RESPONSES: dict[int | str, dict[str, Any]] = {
     404: {"model": ErrorResponse, "description": "Not found"},
     422: {"model": ErrorResponse, "description": "Validation error"},
 }
+
+# Only the document upload can return 413, so it is attached to that route, not to the whole router.
+UPLOAD_ERROR_RESPONSES: dict[int | str, dict[str, Any]] = {
+    413: {"model": ErrorResponse, "description": "File too large"},
+}

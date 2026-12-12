@@ -249,7 +249,7 @@
     "warnings": 0
   },
   "engine_version": "engine-369461b49fda",
-  "inputs_hash": "e2b9537ae7d598604c4e3a7e8b48969f748beb4cd8c8ba93673bf64fbf77f94c",
+  "inputs_hash": "example-inputs-hash",
   "rate_date": "2026-11-16",
   "evaluated_at": "2026-12-12T00:00:00Z"
 }

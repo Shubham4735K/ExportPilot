@@ -28,7 +28,8 @@ class _ChainExplainAdapter:
         errors: list[str] = []
         for provider in self._chain.providers:
             try:
-                return provider.generate(system=SYSTEM_PROMPT, prompt=prompt)
+                # Explanations are prose with [c:<id>] citations, so the provider must not force JSON output.
+                return provider.generate(system=SYSTEM_PROMPT, prompt=prompt, json_mode=False)
             except ProviderError as exc:
                 errors.append(str(exc))
         raise LLMError("; ".join(errors) or "no LLM provider available")

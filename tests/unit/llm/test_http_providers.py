@@ -62,3 +62,21 @@ def test_groq_rejects_images():
         GroqProvider("k", "m", client=_client(lambda r: httpx.Response(200))).generate(
             system="s", prompt="p", images=[b"x"]
         )
+
+
+def test_json_mode_off_sends_no_json_constraint():
+    """Explanations are prose with [c:id] citations: json_mode=False must not force a JSON reply."""
+    bodies = []
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        bodies.append(json.loads(req.content))
+        if "generationConfig" in bodies[-1]:
+            return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": "prose"}]}}]})
+        return httpx.Response(200, json={"choices": [{"message": {"content": "prose"}}]})
+
+    assert (
+        GeminiProvider("k", "m", client=_client(handler)).generate(system="s", prompt="p", json_mode=False) == "prose"
+    )
+    assert GroqProvider("k", "m", client=_client(handler)).generate(system="s", prompt="p", json_mode=False) == "prose"
+    assert "responseMimeType" not in bodies[0]["generationConfig"]
+    assert "response_format" not in bodies[1]

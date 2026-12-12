@@ -191,3 +191,15 @@ def test_every_eligible_line_cites_the_corpus(make_case, repo):
         if line.status == "eligible":
             assert line.citations and all(c.source and c.page and c.quote for c in line.citations)
             assert all(c.provenance.verified_by for c in line.components)
+
+
+def test_dotted_canonical_hs_is_not_a_conflict(make_case, repo):
+    """The canonical HS is normalised like the per-document values: dots alone never raise HS_CONFLICT."""
+    base = make_case("T4")
+    plain = lines(base, repo)
+    dotted = base.model_copy(deep=True)
+    hs = dotted.items[0].hs_code.value
+    dotted.items[0].hs_code.value = f"{hs[:4]}.{hs[4:6]}.{hs[6:]}"
+    out = lines(dotted, repo)
+    assert all("HS_CONFLICT" not in i.reason_codes for i in out.values())
+    assert {s: (i.status, i.amount) for s, i in out.items()} == {s: (i.status, i.amount) for s, i in plain.items()}

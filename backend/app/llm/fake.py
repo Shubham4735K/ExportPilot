@@ -22,8 +22,8 @@ class FakeProvider:
         self.responses = responses
         self.calls: list[dict[str, Any]] = []
 
-    def generate(self, *, system: str, prompt: str, images: list[bytes] | None = None) -> str:
-        self.calls.append({"system": system, "prompt": prompt, "images": images})
+    def generate(self, *, system: str, prompt: str, images: list[bytes] | None = None, json_mode: bool = True) -> str:
+        self.calls.append({"system": system, "prompt": prompt, "images": images, "json_mode": json_mode})
         r = self.responses
         if r is None:
             return "{}"

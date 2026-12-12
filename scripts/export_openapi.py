@@ -55,6 +55,8 @@ def main() -> int:
     # Shipment ids from manual create are random: normalise so the examples are stable in git.
     text = json.dumps(ex).replace(sid, "example-shipment-id")
     ex = json.loads(text)
+    # inputs_hash covers the whole shipment, random id included, so it would change on every export too.
+    ex["evaluate_t1_manual"]["inputs_hash"] = "example-inputs-hash"
     for name, data in ex.items():
         for key in ("evaluated_at", "updated_at"):
             if isinstance(data, dict) and key in data:

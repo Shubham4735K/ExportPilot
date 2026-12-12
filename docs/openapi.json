@@ -514,6 +514,16 @@
                 }
               }
             }
+          },
+          "413": {
+            "description": "File too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -868,6 +878,8 @@
         "properties": {
           "question": {
             "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
             "title": "Question"
           },
           "shipment_id": {

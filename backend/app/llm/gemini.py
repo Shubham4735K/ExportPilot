@@ -18,15 +18,17 @@ class GeminiProvider:
         self.model = model
         self.client = client or httpx.Client(timeout=timeout)
 
-    def generate(self, *, system: str, prompt: str, images: list[bytes] | None = None) -> str:
+    def generate(self, *, system: str, prompt: str, images: list[bytes] | None = None, json_mode: bool = True) -> str:
         parts: list[dict] = [{"text": prompt}]
         for img in images or []:
             parts.append({"inline_data": {"mime_type": "image/png", "data": base64.b64encode(img).decode("ascii")}})
-        body = {
+        body: dict = {
             "systemInstruction": {"parts": [{"text": system}]},
             "contents": [{"role": "user", "parts": parts}],
-            "generationConfig": {"temperature": 0, "responseMimeType": "application/json"},
+            "generationConfig": {"temperature": 0},
         }
+        if json_mode:
+            body["generationConfig"]["responseMimeType"] = "application/json"
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent"
         try:
             resp = self.client.post(url, json=body, headers={"x-goog-api-key": self.api_key})

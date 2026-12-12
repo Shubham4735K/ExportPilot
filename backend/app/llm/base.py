@@ -43,13 +43,15 @@ class ExtractionResult:
 
 @runtime_checkable
 class Provider(Protocol):
-    """A raw text-in / JSON-text-out backend. No validation or caching here."""
+    """A raw text-in / text-out backend (JSON mode by default). No validation or caching here."""
 
     name: str
     model: str
     supports_images: bool
 
-    def generate(self, *, system: str, prompt: str, images: list[bytes] | None = None) -> str: ...
+    def generate(
+        self, *, system: str, prompt: str, images: list[bytes] | None = None, json_mode: bool = True
+    ) -> str: ...
 
 
 @runtime_checkable

@@ -71,7 +71,9 @@ def _base_values(fx: dict[str, Any]) -> dict[str, str | None]:
     items = fx["items"]
     invoice_value = _total([i.get("amount_fc") for i in items])
     fob_inr = _total([i.get("fob_inr") for i in items])
-    freight, insurance = Decimal(fx.get("freight_fc") or "0"), Decimal(fx.get("insurance_fc") or "0")
+    # str() first: a JSON number would otherwise reach Decimal as a binary float (CLAUDE.md rule 3)
+    freight = Decimal(str(fx.get("freight_fc") or "0"))
+    insurance = Decimal(str(fx.get("insurance_fc") or "0"))
     fob_fc = None
     if invoice_value is not None:
         fob_fc = invoice_value if fx["incoterm"].upper() == "FOB" else invoice_value - freight - insurance

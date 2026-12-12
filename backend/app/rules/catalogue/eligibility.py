@@ -64,14 +64,17 @@ class LineContext:
 
 def line_context(s: Shipment, item: LineItem, rate_date: date | None) -> LineContext:
     n = item.line_no
-    seen = {item.hs_code.value} if item.hs_code.value else set()
+    # Normalise the canonical HS the same way as the per-document values, so "6109.10.00" on the shipment and
+    # "61091000" on a document are not reported as a conflict.
+    hs = normalise_hs(item.hs_code.value)
+    seen = {hs} if hs else set()
     for doc in ("invoice", "packing_list", "shipping_bill"):
         f = s.per_document.get(doc, {}).get(f"items[{n}].hs_code")
         if f is not None and f.value:
             seen.add(normalise_hs(f.value))
     return LineContext(
         item=item,
-        hs=item.hs_code.value,
+        hs=hs,
         hs_candidates=frozenset(h for h in seen if h),
         rate_date=rate_date,
         fob=item.fob_inr.value,

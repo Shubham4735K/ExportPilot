@@ -231,3 +231,50 @@ def test_openapi_snapshot_is_current(client):
     """docs/openapi.json is what the frontend codes against. Regenerate: python scripts/export_openapi.py"""
     committed = json.loads((ROOT / "docs" / "openapi.json").read_text(encoding="utf-8"))
     assert client.get("/openapi.json").json() == committed
+
+
+@pytest.mark.parametrize("field", ["label", "authorisations", "is_reexport"])
+def test_patch_null_on_required_field_is_422_not_500(client, field):
+    sid = client.post(f"{API}/shipments", json=T_SHIRTS).json()["id"]
+    r = client.patch(f"{API}/shipments/{sid}", json={field: None})
+    assert r.status_code == 422 and r.json()["error"]["code"] == "VALIDATION"
+
+
+def test_patch_null_on_optional_field_clears_it(client):
+    sid = client.post(f"{API}/shipments", json=T_SHIRTS).json()["id"]
+    r = client.patch(f"{API}/shipments/{sid}", json={"lut_ref": None})
+    assert r.status_code == 200
+
+
+@pytest.mark.parametrize("question", ["", "x" * 2001])
+def test_ask_rejects_empty_or_oversized_question(client, question):
+    r = client.post(f"{API}/ask", json={"question": question})
+    assert r.status_code == 422
+
+
+def test_upload_non_pdf_bytes_fails_cleanly(client):
+    sid = client.post(f"{API}/shipments", json=T_SHIRTS).json()["id"]
+    app.dependency_overrides[get_extraction_client] = lambda: ProviderChain([FakeProvider()])
+    r = client.post(f"{API}/shipments/{sid}/documents", data={"doc_type": "invoice"},
+                    files={"file": ("notes.pdf", b"this is not a pdf", "application/pdf")})  # fmt: skip
+    assert r.status_code in (200, 201, 202) and r.json()["status"] == "failed"
+
+
+def test_openapi_documents_413_on_upload_only(client):
+    paths = client.get("/openapi.json").json()["paths"]
+    upload = paths[f"{API}/shipments/{{shipment_id}}/documents"]["post"]["responses"]
+    assert "413" in upload
+    assert upload["413"]["content"]["application/json"]["schema"]["$ref"].endswith("/ErrorResponse")
+    assert "413" not in paths[f"{API}/shipments"]["post"]["responses"]
+
+
+def test_upload_one_byte_over_20_mib_is_413_too_large(client):
+    sid = client.post(f"{API}/shipments", json=T_SHIRTS).json()["id"]
+    provider = FakeProvider()
+    app.dependency_overrides[get_extraction_client] = lambda: ProviderChain([provider])
+    too_big = b"%PDF-1.4\n".ljust(20 * 1024 * 1024 + 1, b"0")
+    r = client.post(f"{API}/shipments/{sid}/documents", data={"doc_type": "invoice"},
+                    files={"file": ("big.pdf", too_big, "application/pdf")})  # fmt: skip
+    assert r.status_code == 413
+    assert r.json()["error"]["code"] == "TOO_LARGE"
+    assert provider.calls == []  # rejected before extraction

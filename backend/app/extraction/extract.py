@@ -42,7 +42,9 @@ def _failed(doc: Document, message: str) -> Document:
 def _is_image_bytes(data: bytes, filename: str = "") -> bool:
     if Path(filename).suffix.lower() in _IMAGE_EXTS:
         return True
-    return data.startswith((b"\x89PNG\r\n\x1a\n", b"\xff\xd8\xff", b"RIFF", b"BM", b"II*\x00", b"MM\x00*"))
+    if data.startswith(b"RIFF"):
+        return data[8:12] == b"WEBP"  # RIFF is also WAV/AVI: only WEBP is an image
+    return data.startswith((b"\x89PNG\r\n\x1a\n", b"\xff\xd8\xff", b"BM", b"II*\x00", b"MM\x00*"))
 
 
 def _vision_field(out: FieldOut, *, doc_id: str | None) -> ExtractedField[str]:
@@ -215,7 +217,23 @@ def extract(
             reason_warning="Lower confidence: extracted from image/phone photo via vision (no digital text layer).",
         )
 
-    pdf = read_pdf(doc_bytes)
+    try:
+        pdf = read_pdf(doc_bytes)
+    except Exception as exc:  # corrupt, encrypted or not a PDF at all: PyMuPDF raises its own error types
+        doc = Document(
+            id=doc_id,
+            shipment_id=shipment_id,
+            doc_type=doc_type,
+            filename=name,
+            sha256=sha,
+            pages=0,
+            input_mode="pdf_text",
+            status="extracted",
+            fields={},
+            warnings=[],
+            uploaded_at=ts,
+        )
+        return _failed(doc, f"Could not open the file as a PDF ({type(exc).__name__}); upload a PDF or a photo.")
     doc = Document(
         id=doc_id,
         shipment_id=shipment_id,

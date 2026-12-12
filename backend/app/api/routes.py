@@ -12,7 +12,8 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, File, Form, Query, UploadFile
 from fastapi.responses import FileResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+from starlette.concurrency import run_in_threadpool
 
 from app.config import VALIDITY_HORIZON, get_settings
 from app.explain import ExplainLLMClient, Explanation, explain
@@ -40,10 +41,15 @@ from app.rules.engine import evaluate
 from app.rules.registry import all_rules, engine_version
 
 from .deps import get_extraction_client, get_llm_client, get_rates, get_retriever, get_store, today
-from .errors import ERROR_RESPONSES, ApiError
+from .errors import ERROR_RESPONSES, UPLOAD_ERROR_RESPONSES, ApiError
 from .store import Store
 
 router = APIRouter(prefix="/api/v1", responses=ERROR_RESPONSES)
+
+MAX_UPLOAD_BYTES = 20 * 1024 * 1024  # shipping documents are a few pages; refuse anything far larger
+MAX_QUESTION_CHARS = 2000
+# ShipmentPatch fields whose Shipment counterpart cannot be None (null would otherwise surface as a 500).
+_NON_NULLABLE_PATCH = frozenset({"label", "authorisations", "is_reexport"})
 
 StoreDep = Annotated[Store, Depends(get_store)]
 RatesDep = Annotated[CsvRateRepository, Depends(get_rates)]
@@ -123,6 +129,9 @@ def get_shipment(shipment_id: str, store: StoreDep) -> Shipment:
 def patch_shipment(shipment_id: str, patch: ShipmentPatch, store: StoreDep) -> Shipment:
     s = _record(store, shipment_id).shipment.model_copy(deep=True)
     changes = patch.model_dump(exclude_unset=True)
+    null_required = sorted(n for n in _NON_NULLABLE_PATCH if n in changes and changes[n] is None)
+    if null_required:
+        raise ApiError(422, "VALIDATION", f"field(s) cannot be null: {', '.join(null_required)}")
     if "label" in changes:
         s.label = changes["label"]
     for name in ("sb_date", "igst_payment", "lut_ref", "schemes_declared"):
@@ -181,7 +190,7 @@ def _rebuild_from_docs(store: Store, shipment_id: str) -> None:
 
 
 @router.post("/shipments/{shipment_id}/documents", response_model=DocumentAccepted, status_code=202,
-             tags=["documents"])  # fmt: skip
+             tags=["documents"], responses=UPLOAD_ERROR_RESPONSES)  # fmt: skip
 async def upload_document(
     shipment_id: str,
     store: StoreDep,
@@ -190,16 +199,21 @@ async def upload_document(
     doc_type: Annotated[DocType, Form()],
 ) -> DocumentAccepted:
     _record(store, shipment_id)
-    data = await file.read()
+    data = await file.read(MAX_UPLOAD_BYTES + 1)
     if not data:
         raise ApiError(422, "VALIDATION", "empty file")
+    if len(data) > MAX_UPLOAD_BYTES:
+        raise ApiError(413, "TOO_LARGE", f"file exceeds {MAX_UPLOAD_BYTES // (1024 * 1024)} MiB")
     doc_id = uuid.uuid4().hex[:12]
     folder = get_settings().uploads_dir / shipment_id
     folder.mkdir(parents=True, exist_ok=True)
     name = _SAFE.sub("_", file.filename or f"{doc_type}.pdf")
     (folder / f"{doc_id}_{name}").write_bytes(data)
     try:
-        doc = extract(data, doc_type, doc_id, client=llm_client, filename=name, shipment_id=shipment_id)
+        # extract() is synchronous (PDF parsing, OCR subprocess, blocking LLM HTTP): keep it off the event loop.
+        doc = await run_in_threadpool(
+            extract, data, doc_type, doc_id, client=llm_client, filename=name, shipment_id=shipment_id
+        )
     except Exception as exc:
         doc = Document(id=doc_id, shipment_id=shipment_id, doc_type=doc_type, filename=name,
                        sha256=hashlib.sha256(data).hexdigest(), status="failed",
@@ -246,7 +260,7 @@ def get_document_file(doc_id: str, store: StoreDep) -> FileResponse:
 
 # ---------------------------------------------------------------------------------------------- ask
 class AskRequest(BaseModel):
-    question: str
+    question: str = Field(min_length=1, max_length=MAX_QUESTION_CHARS)
     shipment_id: str | None = None
 
 
