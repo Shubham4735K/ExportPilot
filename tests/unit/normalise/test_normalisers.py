@@ -6,7 +6,6 @@ from datetime import date, datetime
 from decimal import Decimal
 
 import pytest
-
 from app.normalise.normalisers import (
     hs_chapter,
     hs_match_level,
@@ -31,7 +30,7 @@ from app.normalise.normalisers import (
         ("12,34,56,789.00", Decimal("123456789.00")),  # Indian crore grouping
         ("123,456.50", Decimal("123456.50")),  # Western grouping
         ("₹ 1,23,456.50", Decimal("123456.50")),
-        ("Rs. 1,23,456/-", Decimal("123456")),
+        ("Rs. 1,23,456/-", Decimal(123456)),
         ("INR 45,000.75", Decimal("45000.75")),
         ("$1,250.00", Decimal("1250.00")),
         ("USD 1,250.00", Decimal("1250.00")),
@@ -44,8 +43,8 @@ from app.normalise.normalisers import (
         ("+1,000.5", Decimal("1000.5")),
         (".50", Decimal("0.50")),
         ("(0.00)", Decimal("0.00")),
-        (0, Decimal("0")),
-        (42, Decimal("42")),
+        (0, Decimal(0)),
+        (42, Decimal(42)),
         (Decimal("99.95"), Decimal("99.95")),
     ],
 )
