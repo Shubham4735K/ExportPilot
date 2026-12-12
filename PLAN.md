@@ -21,7 +21,8 @@ There are no other changes.
   - B4: `CsvRateRepository` plus `migrations/001_init.sql`.
   - B5: registry and engine.
   - B6: 7 mismatch rules, 5 compliance rules and the checklist.
-  - B9: `POST /api/v1/ask` wired to hybrid retrieval + grounded `explain()` (templated fallback when no `LLMClient` is configured).
+  - B8: `POST /shipments/{id}/documents` and `PATCH /documents/{id}/fields` wired to `extract()` + `build_shipment()`, with `T1` 4-PDF API test green.
+  - B9: `POST /api/v1/ask` wired to hybrid retrieval + grounded `explain()` (uses configured `LLMClient` when non-fake, else deterministic template).
   - S5/S6: `rules/catalogue/eligibility.py`.
 - **Tests:** `pytest -q` → 229 pass, including all 13 golden cases with exact `Decimal` amounts.
 - **For Amar:** code against `docs/openapi.json`; mock data is in `data/api_examples/` (regenerate with `python scripts/export_openapi.py`). Money is a JSON **string**.
@@ -34,7 +35,7 @@ There are no other changes.
   - Checks run only on document-mode shipments. Manual mode goes straight to incentives.
 - **Harsh:** validators H3 are in `app/normalise/validators.py` (HS, UQC aliases, decimals, name normalisation; no IEC/GSTIN format checks, gap G16). Extend them there. `normalise/build.py::shipment_from_fixture` shows the `per_document` shape that extraction must produce.
 - **Blocked on others:**
-  - B8: uploads are stored but marked `failed` with a "enter manually" warning until Harsh's extractor (H4/H5) lands.
+  - A4: `GET /shipments/{id}/report.pdf` returns 501 until PDF report generation lands.
 
 ## Status update, 2026-12-12: corpus work done (Shubham's S1–S8 inputs)
 

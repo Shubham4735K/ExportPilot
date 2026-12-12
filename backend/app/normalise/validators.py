@@ -82,8 +82,11 @@ def normalise_code(value: str | None) -> str | None:
     return None if value is None else re.sub(r"\s", "", value).upper() or None
 
 
-# --- Structured format validators (PLAN H3) ---
+# --- Structured format validators (PLAN H3; standalone helpers, not called by compliance rules per G16) ---
 
+_GSTIN_CHARS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+_GSTIN_RE = re.compile(r"^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$")
+_IEC_RE = re.compile(r"^[A-Z0-9]{10}$")
 _PAN_RE = re.compile(r"^[A-Z]{5}\d{4}[A-Z]$")
 _CURRENCY_RE = re.compile(r"^[A-Z]{3}$")
 _HS_STRIP_RE = re.compile(r"[.\s-]+")
@@ -111,9 +114,7 @@ def gstin_checksum_char(gstin: str) -> str:
     """Compute the 15th base-36 checksum character for a 14-char GSTIN prefix (or 15-char GSTIN)."""
     cleaned = gstin.strip().upper()
     if len(cleaned) not in (14, 15):
-        raise ValueError(
-            f"Expected 14 or 15 characters for GSTIN checksum, got {len(cleaned)}."
-        )
+        raise ValueError(f"Expected 14 or 15 characters for GSTIN checksum, got {len(cleaned)}.")
 
     prefix = cleaned[:14]
     total = 0
@@ -220,15 +221,11 @@ def validate_gstin(gstin: str | None) -> ValidationResult:
 def validate_hs_code(hs_code: str | None) -> ValidationResult:
     """Validate an 8-digit ITC-HS code after stripping dots, spaces, and hyphens."""
     if hs_code is None:
-        return ValidationResult(
-            ok=False, reason="MISSING", message="HS code is missing."
-        )
+        return ValidationResult(ok=False, reason="MISSING", message="HS code is missing.")
 
     cleaned = _HS_STRIP_RE.sub("", hs_code)
     if not cleaned:
-        return ValidationResult(
-            ok=False, reason="MISSING", message="HS code is missing."
-        )
+        return ValidationResult(ok=False, reason="MISSING", message="HS code is missing.")
     if not cleaned.isascii() or not cleaned.isdigit():
         return ValidationResult(
             ok=False,
@@ -247,18 +244,14 @@ def validate_hs_code(hs_code: str | None) -> ValidationResult:
 def validate_ad_code(ad_code: str | None) -> ValidationResult:
     """Validate Authorised Dealer (AD) code presence."""
     if ad_code is None or not ad_code.strip():
-        return ValidationResult(
-            ok=False, reason="MISSING", message="AD code is missing."
-        )
+        return ValidationResult(ok=False, reason="MISSING", message="AD code is missing.")
     return ValidationResult(ok=True)
 
 
 def validate_currency(currency: str | None) -> ValidationResult:
     """Validate a 3-letter ISO-style currency code."""
     if currency is None or not currency.strip():
-        return ValidationResult(
-            ok=False, reason="MISSING", message="Currency code is missing."
-        )
+        return ValidationResult(ok=False, reason="MISSING", message="Currency code is missing.")
 
     cleaned = currency.strip().upper()
     if len(cleaned) != 3:
@@ -279,9 +272,7 @@ def validate_currency(currency: str | None) -> ValidationResult:
 def validate_incoterm(incoterm: str | None) -> ValidationResult:
     """Validate against the 11 official Incoterms 2020 codes."""
     if incoterm is None or not incoterm.strip():
-        return ValidationResult(
-            ok=False, reason="MISSING", message="Incoterm is missing."
-        )
+        return ValidationResult(ok=False, reason="MISSING", message="Incoterm is missing.")
 
     cleaned = incoterm.strip().upper()
     if cleaned not in INCOTERMS_2020:
@@ -293,9 +284,7 @@ def validate_incoterm(incoterm: str | None) -> ValidationResult:
     return ValidationResult(ok=True)
 
 
-def validate_lut_igst(
-    igst_payment: str | None, lut_ref: str | None = None
-) -> ValidationResult:
+def validate_lut_igst(igst_payment: str | None, lut_ref: str | None = None) -> ValidationResult:
     """Validate IGST payment mode (LUT or IGST_PAID) and LUT reference presence when LUT is used."""
     if igst_payment is None or not igst_payment.strip():
         return ValidationResult(

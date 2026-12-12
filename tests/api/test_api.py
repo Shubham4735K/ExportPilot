@@ -8,8 +8,11 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from app.api.deps import get_retriever, get_store
+from app.api.deps import get_extraction_client, get_retriever, get_store
+from app.extraction import SPECS
+from app.llm import FakeProvider, ProviderChain
 from app.main import app
+from app.models import DOC_TYPES
 from app.retrieval import Chunk, HashedNgramEmbedder, InMemoryHybridRetriever
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -126,6 +129,67 @@ def test_document_upload_flow(client):
     assert client.get(f"{API}/documents/{doc_id}/file").content == b"%PDF-1.4 synthetic"
     status = {c["doc_type"]: c["status"] for c in client.get(f"{API}/shipments/{sid}/checklist").json()}
     assert status["invoice"] == "uploaded"
+
+
+def _oracle_extraction_client() -> ProviderChain:
+    titles = {spec.title: doc_type for doc_type, spec in SPECS.items()}
+
+    def oracle(system: str, prompt: str) -> str:
+        text = prompt.split("Document text:\n", 1)[1]
+        lines = [ln for ln in text.splitlines() if ln and not ln.startswith("[page")]
+        doc_type = next(titles[ln] for ln in lines if ln in titles)
+        spec = SPECS[doc_type]
+        blocks: list[list[str]] = [[]]
+        for ln in lines:
+            if ln.startswith("Item "):
+                blocks.append([])
+            else:
+                blocks[-1].append(ln)
+
+        def pick(block: list[str], label: str) -> dict:
+            for ln in block:
+                if ln.startswith(f"{label}: "):
+                    return {"value": ln.split(": ", 1)[1], "snippet": ln, "confidence": 0.95}
+            return {"value": None, "snippet": None, "confidence": 0.0}
+
+        return json.dumps(
+            {
+                "header": {spec.attr(k): pick(blocks[0], label) for k, label in spec.header.items()},
+                "items": [{spec.attr(k): pick(b, label) for k, label in spec.item.items()} for b in blocks[1:]],
+            }
+        )
+
+    return ProviderChain([FakeProvider(oracle)])
+
+
+def test_t1_documents_end_to_end_b8(client):
+    app.dependency_overrides[get_extraction_client] = _oracle_extraction_client
+    sid = client.post(f"{API}/shipments", json=T_SHIRTS).json()["id"]
+    doc_ids = {}
+    for doc_type in DOC_TYPES:
+        pdf_bytes = (ROOT / "data" / "testset" / "T1" / "docs" / f"{doc_type}.pdf").read_bytes()
+        r = client.post(
+            f"{API}/shipments/{sid}/documents",
+            data={"doc_type": doc_type},
+            files={"file": (f"{doc_type}.pdf", pdf_bytes, "application/pdf")},
+        )
+        assert r.status_code == 202 and r.json()["status"] == "extracted"
+        doc_ids[doc_type] = r.json()["document_id"]
+
+    checklist_status = {c["doc_type"]: c["status"] for c in client.get(f"{API}/shipments/{sid}/checklist").json()}
+    for doc_type in DOC_TYPES:
+        assert checklist_status[doc_type] == "extracted"
+
+    ev = client.post(f"{API}/shipments/{sid}/evaluate").json()
+    expected = json.loads((ROOT / "data" / "testset" / "T1" / "expected.json").read_text(encoding="utf-8"))
+    assert ev["totals"]["total"] == expected["totals"]["total"]
+    assert [f["rule_id"] for f in ev["findings"]] == [f["rule_id"] for f in expected["findings"]]
+
+    # User edit via PATCH /documents/{id}/fields updates the rebuilt shipment on re-evaluation
+    patched = client.patch(f"{API}/documents/{doc_ids['packing_list']}/fields", json={"items[0].quantity": "4800"})
+    assert patched.status_code == 200
+    ev2 = client.post(f"{API}/shipments/{sid}/evaluate").json()
+    assert any(f["rule_id"] == "MM-QTY-001" for f in ev2["findings"])
 
 
 def test_ask_grounded_and_general(ask_client):

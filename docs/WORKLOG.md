@@ -83,7 +83,7 @@ Newest entries go at the bottom. Each entry: **what**, **why**, **files**, **dec
 
 ## Open items
 
-- [ ] B8: wire document upload → extraction → `Shipment` (waiting on Harsh H4/H5)
+- [x] B8: wire document upload → extraction → `Shipment` (done after merging Harsh H1–H4 + Shivam H5–H6)
 - [x] B9: wire `/ask` to retrieval + grounded explanation (done after merging Shivam's V1–V6)
 - [x] ~~Decide: SPEC.md provenance for non-corpus rules~~ No: corpus only (see 2026-12-12 entry "Corpus-only citations")
 - [ ] Decide: remove the redundant `Write(./data/corpus/**)` deny rule in `.claude/settings.json`
@@ -108,3 +108,12 @@ Newest entries go at the bottom. Each entry: **what**, **why**, **files**, **dec
   - Wired `POST /api/v1/ask` in `backend/app/api/routes.py` + `deps.py` (`get_retriever`, `get_llm_client`), enriching retrieval queries with active shipment `reason_codes`/`trace`/citations while keeping `explain()` strictly grounded in `EvaluationResult` + retrieved chunks.
   - Updated `docs/openapi.json` and `tests/api/test_api.py`.
 - **Open:** `B8` (waiting on Harsh H5), `A4` (`report.pdf`), optional `LLMClient` hookup into `get_llm_client()` once Harsh's `app/llm/` lands.
+
+## 2026-12-12 — Merged Harsh H1–H4 + Shivam H5–H6 + wired `B8`
+
+- **What:**
+  - Merged `origin/harsh-feature-ocr` (`7327184`: `app/llm/`, `app/extraction/`, `normalisers.py`, rendered `data/testset/*/docs/*.pdf`) and `origin/shivam-feature-h5` (`90d1b84`: `build_shipment()` + OCR/vision fallback).
+  - Reconciled `backend/app/normalise/validators.py` (restored `_GSTIN_CHARS`/`_GSTIN_RE`/`_IEC_RE` for H3 standalone helpers while keeping `compliance.py` free of format checks per G16), added `pymupdf>=1.24` to `pyproject.toml`, and re-rendered `data/testset/E5/docs/*.pdf` to match `E5/shipment.json`.
+  - Wired `B8` in `backend/app/api/routes.py` + `deps.py`: `upload_document` runs `extract()` (failing gracefully to `status="failed"` on unreadable files) and rebuilds `Shipment` via `build_shipment()`; `patch_document_fields` also rebuilds `Shipment`; `get_llm_client()` adapts `ProviderChain` to `ExplainLLMClient` when `LLM_PROVIDER != "fake"`.
+  - Added end-to-end 4-PDF `T1` test in `tests/api/test_api.py`.
+- **Open:** Amar's `frontend/` merge (`origin/amar_main`), `A4` (`report.pdf`), Postgres repository if Docker is used.

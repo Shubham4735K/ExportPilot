@@ -6,6 +6,7 @@ from datetime import date, datetime
 from decimal import Decimal
 
 import pytest
+
 from app.normalise.normalisers import (
     hs_chapter,
     hs_match_level,

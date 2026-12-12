@@ -16,6 +16,8 @@ from pydantic import BaseModel
 
 from app.config import VALIDITY_HORIZON, get_settings
 from app.explain import ExplainLLMClient, Explanation, explain
+from app.extraction import extract
+from app.llm import LLMClient
 from app.models import (
     ChecklistItem,
     DocType,
@@ -29,7 +31,7 @@ from app.models import (
     ShipmentSummary,
     manual,
 )
-from app.normalise.build import shipment_from_fixture, shipment_from_manual
+from app.normalise.build import build_shipment, shipment_from_fixture, shipment_from_manual
 from app.normalise.validators import is_hs8, normalise_hs
 from app.rates import CsvRateRepository
 from app.retrieval import Retriever
@@ -37,7 +39,7 @@ from app.rules.catalogue import checklist
 from app.rules.engine import evaluate
 from app.rules.registry import all_rules, engine_version
 
-from .deps import get_llm_client, get_rates, get_retriever, get_store, today
+from .deps import get_extraction_client, get_llm_client, get_rates, get_retriever, get_store, today
 from .errors import ERROR_RESPONSES, ApiError
 from .store import Store
 
@@ -47,6 +49,7 @@ StoreDep = Annotated[Store, Depends(get_store)]
 RatesDep = Annotated[CsvRateRepository, Depends(get_rates)]
 RetrieverDep = Annotated[Retriever, Depends(get_retriever)]
 ExplainLLMDep = Annotated[ExplainLLMClient | None, Depends(get_llm_client)]
+ExtractLLMDep = Annotated[LLMClient, Depends(get_extraction_client)]
 
 
 def _record(store: Store, shipment_id: str):
@@ -168,10 +171,23 @@ class DocumentAccepted(BaseModel):
 _SAFE = re.compile(r"[^A-Za-z0-9._-]")
 
 
+def _rebuild_from_docs(store: Store, shipment_id: str) -> None:
+    rec = store.get(shipment_id)
+    if rec is None:
+        return
+    active = [d for d in rec.documents.values() if d.status == "extracted" or d.fields]
+    if active:
+        store.put(build_shipment(rec.shipment, active, shipment_id=shipment_id))
+
+
 @router.post("/shipments/{shipment_id}/documents", response_model=DocumentAccepted, status_code=202,
              tags=["documents"])  # fmt: skip
 async def upload_document(
-    shipment_id: str, store: StoreDep, file: Annotated[UploadFile, File()], doc_type: Annotated[DocType, Form()]
+    shipment_id: str,
+    store: StoreDep,
+    llm_client: ExtractLLMDep,
+    file: Annotated[UploadFile, File()],
+    doc_type: Annotated[DocType, Form()],
 ) -> DocumentAccepted:
     _record(store, shipment_id)
     data = await file.read()
@@ -182,12 +198,16 @@ async def upload_document(
     folder.mkdir(parents=True, exist_ok=True)
     name = _SAFE.sub("_", file.filename or f"{doc_type}.pdf")
     (folder / f"{doc_id}_{name}").write_bytes(data)
-    # Extraction is not wired yet (Harsh, PLAN H4). Fail visibly so the UI offers manual entry (SPEC §10).
-    doc = Document(id=doc_id, shipment_id=shipment_id, doc_type=doc_type, filename=name,
-                   sha256=hashlib.sha256(data).hexdigest(), status="failed",
-                   warnings=["Extraction is not available yet; enter the fields manually."],
-                   uploaded_at=datetime.now(UTC))  # fmt: skip
+    try:
+        doc = extract(data, doc_type, doc_id, client=llm_client, filename=name, shipment_id=shipment_id)
+    except Exception as exc:
+        doc = Document(id=doc_id, shipment_id=shipment_id, doc_type=doc_type, filename=name,
+                       sha256=hashlib.sha256(data).hexdigest(), status="failed",
+                       warnings=[f"Extraction failed ({type(exc).__name__}); enter the fields manually."],
+                       uploaded_at=datetime.now(UTC))  # fmt: skip
     store.add_document(doc)
+    if doc.status == "extracted":
+        _rebuild_from_docs(store, shipment_id)
     return DocumentAccepted(document_id=doc_id, status=doc.status)
 
 
@@ -211,6 +231,7 @@ def patch_document_fields(doc_id: str, edits: dict[str, str | None], store: Stor
         f.user_edited = True
         doc.fields[path] = f
     store.add_document(doc)
+    _rebuild_from_docs(store, doc.shipment_id)
     return doc
 
 

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import pytest
+
 from app.normalise.validators import (
     INCOTERMS_2020,
     ValidationResult,
