@@ -122,7 +122,9 @@ def test_validate_gstin_state_code_00_invalid() -> None:
         ("27ABCDE1234F1A5", "INVALID_FORMAT"),  # 14th char must be 'Z'
     ],
 )
-def test_validate_gstin_invalid_structure(gstin: str | None, expected_reason: str) -> None:
+def test_validate_gstin_invalid_structure(
+    gstin: str | None, expected_reason: str
+) -> None:
     res = validate_gstin(gstin)
     assert res.ok is False
     assert res.reason == expected_reason

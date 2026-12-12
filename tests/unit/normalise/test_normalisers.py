@@ -196,7 +196,10 @@ def test_normalise_uqc_none_and_no_conversion() -> None:
 
 
 def test_normalise_text() -> None:
-    assert normalise_text("  Cotton\u00a0T\u2013Shirts \n\t Size  M ") == "cotton t-shirts size m"
+    assert (
+        normalise_text("  Cotton\u00a0T\u2013Shirts \n\t Size  M ")
+        == "cotton t-shirts size m"
+    )
     assert normalise_text("\u201cQuoted\u201d \ufb01le") == '"quoted" file'
     assert normalise_text(None) == ""
     assert normalise_text("") == ""
