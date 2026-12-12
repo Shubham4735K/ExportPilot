@@ -30,10 +30,11 @@ def main(cases: list[str]) -> int:
         for doc_type in DOC_TYPES:
             spec = SPECS[doc_type]
             doc = extract_document(client, ROOT / "data/testset" / case / "docs" / f"{doc_type}.pdf", doc_type)
+            keys = [k for k in expected[doc_type] if k in spec.header or k.split(".", 1)[-1] in spec.item]
             if doc.status != "extracted":
+                total += len(keys)
                 print(f"{case}/{doc_type}: FAILED {doc.warnings}")
                 continue
-            keys = [k for k in expected[doc_type] if k in spec.header or k.split(".", 1)[-1] in spec.item]
             bad = []
             for k in keys:
                 want = expected[doc_type][k].value or None
