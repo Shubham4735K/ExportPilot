@@ -1,0 +1,174 @@
+{
+  "shipment_id": "demo-e1",
+  "findings": [],
+  "incentives": [
+    {
+      "scheme": "RoDTEP",
+      "line_no": 0,
+      "hs_code": "73029010",
+      "status": "eligible",
+      "reason_codes": [],
+      "basis": "4R",
+      "fob_inr": "6000000",
+      "quantity": "20000",
+      "components": [
+        {
+          "name": "rate",
+          "rate_row_id": "4R-7188",
+          "rate_pct": "1.5",
+          "cap_per_unit": "3.6",
+          "uqc": "Kg",
+          "amount_by_rate": "90000.000",
+          "amount_by_cap": "72000.0",
+          "amount": "72000.0",
+          "binding": "cap",
+          "provenance": {
+            "source": "RoDTEP/Appendix+4R+wef+10th+October+2024.pdf",
+            "page": 167,
+            "effective_from": "2024-10-10",
+            "effective_to": null,
+            "verified_by": "claude-opus-5-5",
+            "verified_on": "2026-12-12",
+            "notification_ref": "Appendix 4R w.e.f. 10.10.2024 (Notification No. 32 dated 30.09.2024)"
+          }
+        }
+      ],
+      "amount_by_rate": "90000.000",
+      "amount_by_cap": "72000.0",
+      "amount": "72000.0",
+      "binding": "cap",
+      "validity_window": "RODTEP-W3",
+      "citations": [
+        {
+          "key": "RODTEP-VALIDITY",
+          "source": "RoDTEP/RODTEP NOTIFICATION 30.09.2025-ENGLISH.pdf",
+          "page": 1,
+          "quote": "the RoDTEP Scheme shall remain in force and be applicable to exports made from Domestic Tariff Area (DTA) units, Advance Authorisation (AA) holders, Special Economic Zone (SEZ) units, and Export Oriented Units (EOUs) up to 31.03.2026.",
+          "chunk_id": null
+        },
+        {
+          "key": "RODTEP-VALIDITY",
+          "source": "RoDTEP/41_Notification_2026_27.pdf",
+          "page": 1,
+          "quote": "the Remission of Duties and Taxes on Exported Products (RoDTEP) Scheme shall continue up to 31st December 2026",
+          "chunk_id": null
+        },
+        {
+          "key": "RODTEP-BASIS",
+          "source": "RoDTEP/RODTEP NOTIFICATION 30.09.2025-ENGLISH.pdf",
+          "page": 1,
+          "quote": "is available in Appendix 4R (for DTA units) and Appendix 4RE (for AA/SEZ/EOU units)",
+          "chunk_id": null
+        },
+        {
+          "key": "RODTEP-BASIS",
+          "source": "RoDTEP/41_Notification_2026_27.pdf",
+          "page": 1,
+          "quote": "The existing RoDTEP rates and value caps, as notified in Appendix 4R and Appendix 4RE, as applicable on September 30, 2026, shall continue unchanged during the aforesaid period.",
+          "chunk_id": null
+        },
+        {
+          "key": "RODTEP-AMOUNT",
+          "source": "Foreign Trade Policy/FTP2023_Chapter04.pdf",
+          "page": 15,
+          "quote": "a rebate would be granted to eligible exporters at a notified rate as a percentage of FOB value with a value cap per unit of the exported product, wherever required, on export of items which are categorized under the notified 8 digit HS Code.",
+          "chunk_id": null
+        }
+      ],
+      "trace": [
+        "window RODTEP-W3 (DGFT 41/2026-27 dated 30.09.2026) contains 2026-11-12",
+        "basis Appendix 4R (DTA export)",
+        "4R-7188: 1.5% x 6000000 = 90000.000; cap 3.6 x 20000 Kg = 72000.0 -> 72000.0 (cap binds)"
+      ],
+      "warnings": []
+    },
+    {
+      "scheme": "Drawback",
+      "line_no": 0,
+      "hs_code": "73029010",
+      "status": "eligible",
+      "reason_codes": [],
+      "basis": null,
+      "fob_inr": "6000000",
+      "quantity": "20000",
+      "components": [
+        {
+          "name": "rate",
+          "rate_row_id": "DBK-7302",
+          "rate_pct": "1.5",
+          "cap_per_unit": null,
+          "uqc": null,
+          "amount_by_rate": "90000.000",
+          "amount_by_cap": null,
+          "amount": "90000.000",
+          "binding": "rate",
+          "provenance": {
+            "source": "Duty Drawback/csnt77-2023.pdf",
+            "page": 103,
+            "effective_from": "2023-10-30",
+            "effective_to": null,
+            "verified_by": "claude-opus-5-5",
+            "verified_on": "2026-12-12",
+            "notification_ref": "77/2023-Customs (N.T.)"
+          }
+        }
+      ],
+      "amount_by_rate": "90000.000",
+      "amount_by_cap": null,
+      "amount": "90000.000",
+      "binding": "rate",
+      "validity_window": "DBK-W1",
+      "citations": [
+        {
+          "key": "DBK-NOT-APPLICABLE",
+          "source": "Duty Drawback/csnt77-2023.pdf",
+          "page": 2,
+          "quote": "(ii) manufactured or exported in discharge of export obligation against an Advance Authorisation or Duty-Free Import Authorisation issued under the Duty Exemption Scheme of the relevant Foreign Trade Policy",
+          "chunk_id": null
+        },
+        {
+          "key": "DBK-NOT-APPLICABLE",
+          "source": "Duty Drawback/csnt77-2023.pdf",
+          "page": 2,
+          "quote": "(iii) manufactured or exported by a unit licensed as hundred per cent Export Oriented Unit in terms of the provisions of the relevant Foreign Trade Policy;",
+          "chunk_id": null
+        },
+        {
+          "key": "DBK-AMOUNT",
+          "source": "Duty Drawback/csnt77-2023.pdf",
+          "page": 1,
+          "quote": "The figures shown in column (4) in the said Schedule refer to the rate of drawback expressed as a percentage of the free on board value or the rate per unit quantity of the export goods, as the case may be.",
+          "chunk_id": null
+        },
+        {
+          "key": "DBK-AMOUNT",
+          "source": "Duty Drawback/csnt77-2023.pdf",
+          "page": 4,
+          "quote": "Tariff Item | Description of goods | Unit | Drawback Rate | Drawback cap per unit in Rs.",
+          "chunk_id": null
+        }
+      ],
+      "trace": [
+        "window DBK-W1 (77/2023-Customs (N.T.) dated 20.10.2023) contains 2026-11-12",
+        "HS 73029010 -> AIR item 7302 (Heading-level entry; no sub-item in the schedule); single rate column (77/2023)",
+        "DBK-7302: 1.5% x 6000000 = 90000.000; no cap -> 90000.000 (rate binds)"
+      ],
+      "warnings": []
+    }
+  ],
+  "totals": {
+    "RoDTEP": "72000.0",
+    "RoSCTL": "0",
+    "Drawback": "90000.000",
+    "total": "162000.000"
+  },
+  "totals_partial": false,
+  "summary": {
+    "blockers": 0,
+    "warnings": 0
+  },
+  "engine_version": "engine-bab6e00f9237",
+  "inputs_hash": "03ad4114bdd4cc3903297ae4f15e1022bc4ace2fc55397284d59ae2230dc8ae8",
+  "rate_date": "2026-11-12",
+  "evaluated_at": "2026-12-12T00:00:00Z"
+}

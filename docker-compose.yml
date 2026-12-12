@@ -1,0 +1,34 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: exportpilot
+      POSTGRES_PASSWORD: exportpilot
+      POSTGRES_DB: exportpilot
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./backend/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U exportpilot"]
+      interval: 5s
+      retries: 10
+
+  api:
+    image: python:3.11-slim
+    working_dir: /app
+    command: sh -c "pip install -q fastapi uvicorn pydantic python-multipart && uvicorn app.main:app --host 0.0.0.0 --port 8000 --app-dir backend"
+    volumes:
+      - ./:/app
+    ports:
+      - "8000:8000"
+    environment:
+      LLM_PROVIDER: ${LLM_PROVIDER:-fake}
+      DATABASE_URL: postgresql://exportpilot:exportpilot@db:5432/exportpilot
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

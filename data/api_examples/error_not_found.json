@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "NOT_FOUND",
+    "message": "shipment missing not found",
+    "details": null
+  }
+}

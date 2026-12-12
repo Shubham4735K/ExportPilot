@@ -1,0 +1,3162 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ExportPilot API",
+    "description": "Export compliance & incentive assistant. Rules decide; the LLM extracts and explains. Estimates are based on the notifications loaded in data/corpus. Not legal advice.",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "tags": [
+          "meta"
+        ],
+        "summary": "Health",
+        "operationId": "health_api_v1_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/rules": {
+      "get": {
+        "tags": [
+          "meta"
+        ],
+        "summary": "Rules",
+        "operationId": "rules_api_v1_rules_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RuleOut"
+                  },
+                  "type": "array",
+                  "title": "Response Rules Api V1 Rules Get"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/shipments": {
+      "get": {
+        "tags": [
+          "shipments"
+        ],
+        "summary": "List Shipments",
+        "operationId": "list_shipments_api_v1_shipments_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ShipmentSummary"
+                  },
+                  "type": "array",
+                  "title": "Response List Shipments Api V1 Shipments Get"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "shipments"
+        ],
+        "summary": "Create Shipment",
+        "operationId": "create_shipment_api_v1_shipments_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShipmentCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/shipments/{shipment_id}": {
+      "get": {
+        "tags": [
+          "shipments"
+        ],
+        "summary": "Get Shipment",
+        "operationId": "get_shipment_api_v1_shipments__shipment_id__get",
+        "parameters": [
+          {
+            "name": "shipment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Shipment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "shipments"
+        ],
+        "summary": "Patch Shipment",
+        "operationId": "patch_shipment_api_v1_shipments__shipment_id__patch",
+        "parameters": [
+          {
+            "name": "shipment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Shipment Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShipmentPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/shipments/{shipment_id}/checklist": {
+      "get": {
+        "tags": [
+          "shipments"
+        ],
+        "summary": "Get Checklist",
+        "operationId": "get_checklist_api_v1_shipments__shipment_id__checklist_get",
+        "parameters": [
+          {
+            "name": "shipment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Shipment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ChecklistItem"
+                  },
+                  "title": "Response Get Checklist Api V1 Shipments  Shipment Id  Checklist Get"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/shipments/{shipment_id}/evaluate": {
+      "post": {
+        "tags": [
+          "evaluation"
+        ],
+        "summary": "Evaluate Shipment",
+        "operationId": "evaluate_shipment_api_v1_shipments__shipment_id__evaluate_post",
+        "parameters": [
+          {
+            "name": "shipment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Shipment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvaluationResult"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/shipments/{shipment_id}/report.pdf": {
+      "get": {
+        "tags": [
+          "evaluation"
+        ],
+        "summary": "Report",
+        "operationId": "report_api_v1_shipments__shipment_id__report_pdf_get",
+        "parameters": [
+          {
+            "name": "shipment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Shipment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/shipments/{shipment_id}/documents": {
+      "post": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Upload Document",
+        "operationId": "upload_document_api_v1_shipments__shipment_id__documents_post",
+        "parameters": [
+          {
+            "name": "shipment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Shipment Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_document_api_v1_shipments__shipment_id__documents_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentAccepted"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/documents/{doc_id}": {
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Get Document",
+        "operationId": "get_document_api_v1_documents__doc_id__get",
+        "parameters": [
+          {
+            "name": "doc_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Doc Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Document"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/documents/{doc_id}/fields": {
+      "patch": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Patch Document Fields",
+        "operationId": "patch_document_fields_api_v1_documents__doc_id__fields_patch",
+        "parameters": [
+          {
+            "name": "doc_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Doc Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "title": "Edits"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Document"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/documents/{doc_id}/file": {
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Get Document File",
+        "operationId": "get_document_file_api_v1_documents__doc_id__file_get",
+        "parameters": [
+          {
+            "name": "doc_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Doc Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ask": {
+      "post": {
+        "tags": [
+          "ask"
+        ],
+        "summary": "Ask",
+        "operationId": "ask_api_v1_ask_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AskRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/rates/lookup": {
+      "get": {
+        "tags": [
+          "rates"
+        ],
+        "summary": "Rates Lookup",
+        "operationId": "rates_lookup_api_v1_rates_lookup_get",
+        "parameters": [
+          {
+            "name": "hs",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "8-digit ITC-HS",
+              "title": "Hs"
+            },
+            "description": "8-digit ITC-HS"
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RatesLookup"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/demo/testset/{case_id}": {
+      "post": {
+        "tags": [
+          "demo"
+        ],
+        "summary": "Load Testset Case",
+        "description": "Load a golden case (data/testset/<case_id>) as a document-based shipment, for demos and UI work.",
+        "operationId": "load_testset_case_api_v1_demo_testset__case_id__post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shipment"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AskRequest": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "shipment_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shipment Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "question"
+        ],
+        "title": "AskRequest"
+      },
+      "Body_upload_document_api_v1_shipments__shipment_id__documents_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          },
+          "doc_type": {
+            "type": "string",
+            "enum": [
+              "invoice",
+              "packing_list",
+              "shipping_bill",
+              "purchase_order"
+            ],
+            "title": "Doc Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file",
+          "doc_type"
+        ],
+        "title": "Body_upload_document_api_v1_shipments__shipment_id__documents_post"
+      },
+      "ChecklistItem": {
+        "properties": {
+          "doc_type": {
+            "type": "string",
+            "title": "Doc Type"
+          },
+          "required": {
+            "type": "boolean",
+            "title": "Required"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "missing",
+              "uploaded",
+              "extracted"
+            ],
+            "title": "Status",
+            "default": "missing"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "doc_type",
+          "required",
+          "reason"
+        ],
+        "title": "ChecklistItem"
+      },
+      "Citation": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "quote": {
+            "type": "string",
+            "title": "Quote"
+          },
+          "chunk_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chunk Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "key",
+          "source",
+          "page",
+          "quote"
+        ],
+        "title": "Citation"
+      },
+      "Document": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "shipment_id": {
+            "type": "string",
+            "title": "Shipment Id"
+          },
+          "doc_type": {
+            "type": "string",
+            "enum": [
+              "invoice",
+              "packing_list",
+              "shipping_bill",
+              "purchase_order"
+            ],
+            "title": "Doc Type"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "sha256": {
+            "type": "string",
+            "title": "Sha256"
+          },
+          "pages": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pages"
+          },
+          "input_mode": {
+            "type": "string",
+            "enum": [
+              "pdf_text",
+              "ocr",
+              "vision"
+            ],
+            "title": "Input Mode",
+            "default": "pdf_text"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "processing",
+              "extracted",
+              "failed"
+            ],
+            "title": "Status"
+          },
+          "fields": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ExtractedField"
+            },
+            "type": "object",
+            "title": "Fields"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "uploaded_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Uploaded At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "shipment_id",
+          "doc_type",
+          "filename",
+          "sha256",
+          "status",
+          "uploaded_at"
+        ],
+        "title": "Document"
+      },
+      "DocumentAccepted": {
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "title": "Document Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "processing",
+              "extracted",
+              "failed"
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "document_id",
+          "status"
+        ],
+        "title": "DocumentAccepted"
+      },
+      "ErrorBody": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "details": {
+            "title": "Details"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ErrorBody"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorBody"
+          }
+        },
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "title": "ErrorResponse"
+      },
+      "EvaluationResult": {
+        "properties": {
+          "shipment_id": {
+            "type": "string",
+            "title": "Shipment Id"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationFinding"
+            },
+            "type": "array",
+            "title": "Findings"
+          },
+          "incentives": {
+            "items": {
+              "$ref": "#/components/schemas/IncentiveResult"
+            },
+            "type": "array",
+            "title": "Incentives"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/Totals"
+          },
+          "totals_partial": {
+            "type": "boolean",
+            "title": "Totals Partial"
+          },
+          "summary": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "propertyNames": {
+              "enum": [
+                "blockers",
+                "warnings"
+              ]
+            },
+            "type": "object",
+            "title": "Summary"
+          },
+          "engine_version": {
+            "type": "string",
+            "title": "Engine Version"
+          },
+          "inputs_hash": {
+            "type": "string",
+            "title": "Inputs Hash"
+          },
+          "rate_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate Date"
+          },
+          "evaluated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Evaluated At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "shipment_id",
+          "findings",
+          "incentives",
+          "totals",
+          "totals_partial",
+          "summary",
+          "engine_version",
+          "inputs_hash",
+          "rate_date",
+          "evaluated_at"
+        ],
+        "title": "EvaluationResult"
+      },
+      "ExtractedField": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "raw_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raw Text"
+          },
+          "confidence": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence",
+            "default": 1.0
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "manual",
+              "pdf_text",
+              "docling",
+              "ocr",
+              "vision"
+            ],
+            "title": "Source",
+            "default": "manual"
+          },
+          "doc_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doc Id"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          },
+          "snippet": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snippet"
+          },
+          "verified_in_source": {
+            "type": "boolean",
+            "title": "Verified In Source",
+            "default": false
+          },
+          "user_edited": {
+            "type": "boolean",
+            "title": "User Edited",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ExtractedField"
+      },
+      "ExtractedField_Annotated_Decimal__BeforeValidator__": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "raw_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raw Text"
+          },
+          "confidence": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence",
+            "default": 1.0
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "manual",
+              "pdf_text",
+              "docling",
+              "ocr",
+              "vision"
+            ],
+            "title": "Source",
+            "default": "manual"
+          },
+          "doc_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doc Id"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          },
+          "snippet": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snippet"
+          },
+          "verified_in_source": {
+            "type": "boolean",
+            "title": "Verified In Source",
+            "default": false
+          },
+          "user_edited": {
+            "type": "boolean",
+            "title": "User Edited",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ExtractedField[Annotated[Decimal, BeforeValidator]]"
+      },
+      "ExtractedField_Literal__LUT____IGST_PAID___": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "LUT",
+                  "IGST_PAID"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "raw_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raw Text"
+          },
+          "confidence": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence",
+            "default": 1.0
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "manual",
+              "pdf_text",
+              "docling",
+              "ocr",
+              "vision"
+            ],
+            "title": "Source",
+            "default": "manual"
+          },
+          "doc_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doc Id"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          },
+          "snippet": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snippet"
+          },
+          "verified_in_source": {
+            "type": "boolean",
+            "title": "Verified In Source",
+            "default": false
+          },
+          "user_edited": {
+            "type": "boolean",
+            "title": "User Edited",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ExtractedField[Literal['LUT', 'IGST_PAID']]"
+      },
+      "ExtractedField_date_": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "raw_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raw Text"
+          },
+          "confidence": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence",
+            "default": 1.0
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "manual",
+              "pdf_text",
+              "docling",
+              "ocr",
+              "vision"
+            ],
+            "title": "Source",
+            "default": "manual"
+          },
+          "doc_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doc Id"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          },
+          "snippet": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snippet"
+          },
+          "verified_in_source": {
+            "type": "boolean",
+            "title": "Verified In Source",
+            "default": false
+          },
+          "user_edited": {
+            "type": "boolean",
+            "title": "User Edited",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ExtractedField[date]"
+      },
+      "ExtractedField_list_Literal__RoDTEP____RoSCTL____Drawback____": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "RoDTEP",
+                    "RoSCTL",
+                    "Drawback"
+                  ]
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "raw_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raw Text"
+          },
+          "confidence": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence",
+            "default": 1.0
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "manual",
+              "pdf_text",
+              "docling",
+              "ocr",
+              "vision"
+            ],
+            "title": "Source",
+            "default": "manual"
+          },
+          "doc_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doc Id"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          },
+          "snippet": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snippet"
+          },
+          "verified_in_source": {
+            "type": "boolean",
+            "title": "Verified In Source",
+            "default": false
+          },
+          "user_edited": {
+            "type": "boolean",
+            "title": "User Edited",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ExtractedField[list[Literal['RoDTEP', 'RoSCTL', 'Drawback']]]"
+      },
+      "ExtractedField_str_": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "raw_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raw Text"
+          },
+          "confidence": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence",
+            "default": 1.0
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "manual",
+              "pdf_text",
+              "docling",
+              "ocr",
+              "vision"
+            ],
+            "title": "Source",
+            "default": "manual"
+          },
+          "doc_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doc Id"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          },
+          "snippet": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snippet"
+          },
+          "verified_in_source": {
+            "type": "boolean",
+            "title": "Verified In Source",
+            "default": false
+          },
+          "user_edited": {
+            "type": "boolean",
+            "title": "User Edited",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ExtractedField[str]"
+      },
+      "FieldRef": {
+        "properties": {
+          "doc_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "invoice",
+                  "packing_list",
+                  "shipping_bill",
+                  "purchase_order"
+                ]
+              },
+              {
+                "type": "string",
+                "const": "manual"
+              }
+            ],
+            "title": "Doc Type"
+          },
+          "field_path": {
+            "type": "string",
+            "title": "Field Path"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          },
+          "snippet": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snippet"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "doc_type",
+          "field_path",
+          "value"
+        ],
+        "title": "FieldRef"
+      },
+      "Health": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok",
+            "title": "Status"
+          },
+          "engine_version": {
+            "type": "string",
+            "title": "Engine Version"
+          },
+          "rules": {
+            "type": "integer",
+            "title": "Rules"
+          },
+          "rate_store": {
+            "type": "string",
+            "enum": [
+              "csv",
+              "postgres"
+            ],
+            "title": "Rate Store"
+          },
+          "database": {
+            "type": "string",
+            "enum": [
+              "not configured",
+              "configured (unused in v1)"
+            ],
+            "title": "Database"
+          },
+          "llm_provider": {
+            "type": "string",
+            "title": "Llm Provider"
+          },
+          "validity_horizon": {
+            "type": "string",
+            "format": "date",
+            "title": "Validity Horizon"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "engine_version",
+          "rules",
+          "rate_store",
+          "database",
+          "llm_provider",
+          "validity_horizon"
+        ],
+        "title": "Health"
+      },
+      "IncentiveComponent": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "rate_row_id": {
+            "type": "string",
+            "title": "Rate Row Id"
+          },
+          "rate_pct": {
+            "type": "string",
+            "title": "Rate Pct"
+          },
+          "cap_per_unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cap Per Unit"
+          },
+          "uqc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uqc"
+          },
+          "amount_by_rate": {
+            "type": "string",
+            "title": "Amount By Rate"
+          },
+          "amount_by_cap": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount By Cap"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "binding": {
+            "type": "string",
+            "enum": [
+              "rate",
+              "cap",
+              "none"
+            ],
+            "title": "Binding"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "rate_row_id",
+          "rate_pct",
+          "cap_per_unit",
+          "uqc",
+          "amount_by_rate",
+          "amount_by_cap",
+          "amount",
+          "binding",
+          "provenance"
+        ],
+        "title": "IncentiveComponent",
+        "description": "One rate row applied to one line (RoSCTL has a state and a central component)."
+      },
+      "IncentiveResult": {
+        "properties": {
+          "scheme": {
+            "type": "string",
+            "enum": [
+              "RoDTEP",
+              "RoSCTL",
+              "Drawback"
+            ],
+            "title": "Scheme"
+          },
+          "line_no": {
+            "type": "integer",
+            "title": "Line No"
+          },
+          "hs_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hs Code"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "eligible",
+              "ineligible",
+              "validity must be confirmed",
+              "no rate found",
+              "needs input"
+            ],
+            "title": "Status"
+          },
+          "reason_codes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reason Codes"
+          },
+          "basis": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "4R",
+                  "4RE"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Basis"
+          },
+          "fob_inr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fob Inr"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity"
+          },
+          "components": {
+            "items": {
+              "$ref": "#/components/schemas/IncentiveComponent"
+            },
+            "type": "array",
+            "title": "Components"
+          },
+          "amount_by_rate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount By Rate"
+          },
+          "amount_by_cap": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount By Cap"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "binding": {
+            "type": "string",
+            "enum": [
+              "rate",
+              "cap",
+              "none",
+              "per component"
+            ],
+            "title": "Binding",
+            "default": "none"
+          },
+          "validity_window": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Validity Window"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/Citation"
+            },
+            "type": "array",
+            "title": "Citations"
+          },
+          "trace": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Trace"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "scheme",
+          "line_no",
+          "hs_code",
+          "status"
+        ],
+        "title": "IncentiveResult"
+      },
+      "LineItem": {
+        "properties": {
+          "line_no": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Line No"
+          },
+          "description": {
+            "$ref": "#/components/schemas/ExtractedField_str_"
+          },
+          "hs_code": {
+            "$ref": "#/components/schemas/ExtractedField_str_"
+          },
+          "quantity": {
+            "$ref": "#/components/schemas/ExtractedField_Annotated_Decimal__BeforeValidator__"
+          },
+          "uqc": {
+            "$ref": "#/components/schemas/ExtractedField_str_"
+          },
+          "unit_price": {
+            "$ref": "#/components/schemas/ExtractedField_Annotated_Decimal__BeforeValidator__"
+          },
+          "amount": {
+            "$ref": "#/components/schemas/ExtractedField_Annotated_Decimal__BeforeValidator__"
+          },
+          "fob_inr": {
+            "$ref": "#/components/schemas/ExtractedField_Annotated_Decimal__BeforeValidator__"
+          },
+          "net_weight_kg": {
+            "$ref": "#/components/schemas/ExtractedField_Annotated_Decimal__BeforeValidator__"
+          },
+          "gross_weight_kg": {
+            "$ref": "#/components/schemas/ExtractedField_Annotated_Decimal__BeforeValidator__"
+          },
+          "fibre": {
+            "$ref": "#/components/schemas/ExtractedField_str_"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "line_no"
+        ],
+        "title": "LineItem"
+      },
+      "Party": {
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/ExtractedField_str_"
+          },
+          "address": {
+            "$ref": "#/components/schemas/ExtractedField_str_"
+          },
+          "country": {
+            "$ref": "#/components/schemas/ExtractedField_str_"
+          },
+          "iec": {
+            "$ref": "#/components/schemas/ExtractedField_str_"
+          },
+          "gstin": {
+            "$ref": "#/components/schemas/ExtractedField_str_"
+          },
+          "ad_code": {
+            "$ref": "#/components/schemas/ExtractedField_str_"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Party"
+      },
+      "Provenance": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Source",
+            "description": "Corpus file (path under data/corpus) or project document"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Page"
+          },
+          "effective_from": {
+            "type": "string",
+            "format": "date",
+            "title": "Effective From"
+          },
+          "effective_to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective To",
+            "description": "None = open-ended"
+          },
+          "verified_by": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Verified By"
+          },
+          "verified_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Verified On"
+          },
+          "notification_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notification Ref"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source",
+          "page",
+          "effective_from",
+          "effective_to",
+          "verified_by",
+          "verified_on"
+        ],
+        "title": "Provenance",
+        "description": "CLAUDE.md rule 4: all six fields are required for every rule and rate row."
+      },
+      "RateOut": {
+        "properties": {
+          "row_id": {
+            "type": "string",
+            "title": "Row Id"
+          },
+          "scheme": {
+            "type": "string",
+            "enum": [
+              "RoDTEP",
+              "RoSCTL",
+              "Drawback"
+            ],
+            "title": "Scheme"
+          },
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "basis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Basis"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "uqc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uqc"
+          },
+          "rate_pct": {
+            "type": "string",
+            "title": "Rate Pct"
+          },
+          "cap_per_unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cap Per Unit"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          }
+        },
+        "type": "object",
+        "required": [
+          "row_id",
+          "scheme",
+          "key",
+          "basis",
+          "description",
+          "uqc",
+          "rate_pct",
+          "cap_per_unit",
+          "provenance"
+        ],
+        "title": "RateOut"
+      },
+      "RatesLookup": {
+        "properties": {
+          "hs_code": {
+            "type": "string",
+            "title": "Hs Code"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "after_horizon": {
+            "type": "boolean",
+            "title": "After Horizon"
+          },
+          "windows": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/WindowOut"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Windows"
+          },
+          "air_items": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Air Items"
+          },
+          "rates": {
+            "items": {
+              "$ref": "#/components/schemas/RateOut"
+            },
+            "type": "array",
+            "title": "Rates"
+          }
+        },
+        "type": "object",
+        "required": [
+          "hs_code",
+          "date",
+          "after_horizon",
+          "windows",
+          "air_items",
+          "rates"
+        ],
+        "title": "RatesLookup"
+      },
+      "RuleOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "area": {
+            "type": "string",
+            "title": "Area"
+          },
+          "severity": {
+            "type": "string",
+            "title": "Severity"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "citations": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Citations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "area",
+          "severity",
+          "title",
+          "version",
+          "provenance",
+          "citations"
+        ],
+        "title": "RuleOut"
+      },
+      "Shipment": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "mode_of_input": {
+            "type": "string",
+            "enum": [
+              "manual",
+              "documents"
+            ],
+            "title": "Mode Of Input",
+            "default": "manual"
+          },
+          "exporter": {
+            "$ref": "#/components/schemas/Party"
+          },
+          "consignee": {
+            "$ref": "#/components/schemas/Party"
+          },
+          "destination_country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destination Country"
+          },
+          "transport_mode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "sea",
+                  "air",
+                  "road",
+                  "rail"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transport Mode"
+          },
+          "incoterm": {
+            "$ref": "#/components/schemas/ExtractedField_str_"
+          },
+          "currency": {
+            "$ref": "#/components/schemas/ExtractedField_str_"
+          },
+          "invoice_value": {
+            "$ref": "#/components/schemas/ExtractedField_Annotated_Decimal__BeforeValidator__"
+          },
+          "freight": {
+            "$ref": "#/components/schemas/ExtractedField_Annotated_Decimal__BeforeValidator__"
+          },
+          "insurance": {
+            "$ref": "#/components/schemas/ExtractedField_Annotated_Decimal__BeforeValidator__"
+          },
+          "fob_inr": {
+            "$ref": "#/components/schemas/ExtractedField_Annotated_Decimal__BeforeValidator__"
+          },
+          "sb_number": {
+            "$ref": "#/components/schemas/ExtractedField_str_"
+          },
+          "sb_date": {
+            "$ref": "#/components/schemas/ExtractedField_date_"
+          },
+          "igst_payment": {
+            "$ref": "#/components/schemas/ExtractedField_Literal__LUT____IGST_PAID___"
+          },
+          "lut_ref": {
+            "$ref": "#/components/schemas/ExtractedField_str_"
+          },
+          "schemes_declared": {
+            "$ref": "#/components/schemas/ExtractedField_list_Literal__RoDTEP____RoSCTL____Drawback____"
+          },
+          "authorisations": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "AA",
+                "EPCG",
+                "EOU",
+                "SEZ",
+                "DFIA"
+              ]
+            },
+            "type": "array",
+            "title": "Authorisations"
+          },
+          "cenvat_itc_availed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cenvat Itc Availed"
+          },
+          "is_reexport": {
+            "type": "boolean",
+            "title": "Is Reexport",
+            "default": false
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LineItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "per_document": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "$ref": "#/components/schemas/ExtractedField_str_"
+              },
+              "type": "object"
+            },
+            "propertyNames": {
+              "enum": [
+                "invoice",
+                "packing_list",
+                "shipping_bill",
+                "purchase_order"
+              ]
+            },
+            "type": "object",
+            "title": "Per Document"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "label"
+        ],
+        "title": "Shipment"
+      },
+      "ShipmentCreate": {
+        "properties": {
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "product_desc": {
+            "type": "string",
+            "title": "Product Desc"
+          },
+          "hs_code": {
+            "type": "string",
+            "pattern": "^\\d{4}\\.?\\d{2}\\.?\\d{2}$",
+            "title": "Hs Code"
+          },
+          "destination_country": {
+            "type": "string",
+            "maxLength": 2,
+            "minLength": 2,
+            "title": "Destination Country",
+            "description": "ISO 3166-1 alpha-2"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "sea",
+              "air",
+              "road",
+              "rail"
+            ],
+            "title": "Mode"
+          },
+          "incoterm": {
+            "type": "string",
+            "title": "Incoterm"
+          },
+          "fob_inr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fob Inr"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity"
+          },
+          "uqc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uqc"
+          },
+          "sb_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sb Date"
+          },
+          "authorisations": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "AA",
+                "EPCG",
+                "EOU",
+                "SEZ",
+                "DFIA"
+              ]
+            },
+            "type": "array",
+            "title": "Authorisations"
+          },
+          "cenvat_itc_availed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cenvat Itc Availed"
+          },
+          "is_reexport": {
+            "type": "boolean",
+            "title": "Is Reexport",
+            "default": false
+          },
+          "igst_payment": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "LUT",
+                  "IGST_PAID"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Igst Payment"
+          },
+          "lut_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lut Ref"
+          },
+          "schemes_declared": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "RoDTEP",
+                "RoSCTL",
+                "Drawback"
+              ]
+            },
+            "type": "array",
+            "title": "Schemes Declared"
+          },
+          "fibre": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fibre"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "product_desc",
+          "hs_code",
+          "destination_country",
+          "mode",
+          "incoterm"
+        ],
+        "title": "ShipmentCreate",
+        "description": "Manual setup (SPEC §7 POST /shipments): one line item, before any document exists."
+      },
+      "ShipmentPatch": {
+        "properties": {
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "fob_inr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fob Inr"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity"
+          },
+          "uqc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uqc"
+          },
+          "sb_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sb Date"
+          },
+          "authorisations": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "AA",
+                    "EPCG",
+                    "EOU",
+                    "SEZ",
+                    "DFIA"
+                  ]
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Authorisations"
+          },
+          "cenvat_itc_availed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cenvat Itc Availed"
+          },
+          "is_reexport": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Reexport"
+          },
+          "igst_payment": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "LUT",
+                  "IGST_PAID"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Igst Payment"
+          },
+          "lut_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lut Ref"
+          },
+          "schemes_declared": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "RoDTEP",
+                    "RoSCTL",
+                    "Drawback"
+                  ]
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Schemes Declared"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ShipmentPatch",
+        "description": "Editable manual fields; omitted fields are unchanged."
+      },
+      "ShipmentSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "new",
+              "evaluated"
+            ],
+            "title": "Status"
+          },
+          "blockers": {
+            "type": "integer",
+            "title": "Blockers"
+          },
+          "est_total_inr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Est Total Inr"
+          },
+          "updated_at": {
+            "type": "string",
+            "title": "Updated At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "status",
+          "blockers",
+          "est_total_inr",
+          "updated_at"
+        ],
+        "title": "ShipmentSummary"
+      },
+      "Totals": {
+        "properties": {
+          "RoDTEP": {
+            "type": "string",
+            "title": "Rodtep"
+          },
+          "RoSCTL": {
+            "type": "string",
+            "title": "Rosctl"
+          },
+          "Drawback": {
+            "type": "string",
+            "title": "Drawback"
+          },
+          "total": {
+            "type": "string",
+            "title": "Total"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "RoDTEP",
+          "RoSCTL",
+          "Drawback",
+          "total"
+        ],
+        "title": "Totals"
+      },
+      "ValidationFinding": {
+        "properties": {
+          "rule_id": {
+            "type": "string",
+            "title": "Rule Id"
+          },
+          "rule_version": {
+            "type": "string",
+            "title": "Rule Version"
+          },
+          "area": {
+            "type": "string",
+            "enum": [
+              "checklist",
+              "mismatch",
+              "compliance",
+              "eligibility"
+            ],
+            "title": "Area"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "blocker",
+              "warning",
+              "info"
+            ],
+            "title": "Severity"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          },
+          "line_no": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line No"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/FieldRef"
+            },
+            "type": "array",
+            "title": "Evidence"
+          },
+          "suggested_fix": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggested Fix"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/Citation"
+            },
+            "type": "array",
+            "title": "Citations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rule_id",
+          "rule_version",
+          "area",
+          "severity",
+          "title",
+          "detail"
+        ],
+        "title": "ValidationFinding"
+      },
+      "WindowOut": {
+        "properties": {
+          "window_id": {
+            "type": "string",
+            "title": "Window Id"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          }
+        },
+        "type": "object",
+        "required": [
+          "window_id",
+          "provenance"
+        ],
+        "title": "WindowOut"
+      }
+    }
+  }
+}

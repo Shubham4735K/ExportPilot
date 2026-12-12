@@ -11,6 +11,29 @@ There are no other changes.
 
 ---
 
+## Status update, 2026-12-12 (later): backend B1–B7 and S5/S6 done (Shubham)
+
+- **Run it:** `uvicorn app.main:app --reload --app-dir backend` → http://localhost:8000/docs. `POST /api/v1/demo/testset/T1` loads a golden case, then `POST /api/v1/shipments/demo-t1/evaluate`.
+- **Done:**
+  - B1: skeleton, compose, `.env.example`.
+  - B2: models; `docs/openapi.json` snapshot test.
+  - B3/B7: every SPEC §7 endpoint is live. `/ask` and `report.pdf` return 501 `NOT_IMPLEMENTED`.
+  - B4: `CsvRateRepository` plus `migrations/001_init.sql`.
+  - B5: registry and engine.
+  - B6: 7 mismatch rules, 5 compliance rules and the checklist.
+  - S5/S6: `rules/catalogue/eligibility.py`.
+- **Tests:** `pytest -q` → 223 pass, including all 13 golden cases with exact `Decimal` amounts.
+- **For Amar:** code against `docs/openapi.json`; mock data is in `data/api_examples/` (regenerate with `python scripts/export_openapi.py`). Money is a JSON **string**.
+- **Choices to review:**
+  - **No Docker on this machine.** The API reads the CSVs and keeps shipments in memory. The SQL schema exists but is unused.
+  - Mismatch and compliance rules are not in the corpus, so they carry `source: SPEC.md` provenance. Eligibility and amount rules cite the corpus.
+  - Q9: a cap that cannot be applied (no quantity, or a UQC that differs from the cap's unit) gives `needs input` with the rate amount shown, never a silent uncapped amount.
+  - Checks run only on document-mode shipments. Manual mode goes straight to incentives.
+- **Harsh:** validators H3 are in `app/normalise/validators.py` (GSTIN check character, PAN vs IEC, UQC aliases, name normalisation). Extend them there. `normalise/build.py::shipment_from_fixture` shows the `per_document` shape that extraction must produce.
+- **Blocked on others:**
+  - B8: uploads are stored but marked `failed` with a "enter manually" warning until Harsh's extractor (H4/H5) lands.
+  - B9: `/ask` waits for Shivam's V5.
+
 ## Status update, 2026-12-12: corpus work done (Shubham's S1–S8 inputs)
 
 The corpus pass is finished. Where this plan and the corpus disagree, the corpus wins:
@@ -314,7 +337,7 @@ The engine never falls back to a nearby HS code, a shorter HS prefix, an older n
 | Owner | Area | Critical path? |
 |---|---|---|
 | **Shubham** | Corpus verification, rate CSVs, citations, eligibility rules, golden cases | **Yes**: rates and expected amounts gate everything |
-| **Backend/rules** (Q1: who?) | Repo, models, API, rate repository, engine, mismatch/compliance rules | Yes: contracts at H+3 |
+| **Shubham** (Backend/rules) | Repo, models, API, rate repository, engine, mismatch/compliance rules | Yes: contracts at H+3 |
 | **Shivam** | Chunking, hybrid retrieval, citation resolver, explain + post-checks, `make eval` | No |
 | **Harsh** | LLM adapter, OCR, extraction, span verification, validators/normalisers, synthetic PDFs | Validators by H+6 |
 | **Amar** | UI, PDF report, demo | No |
@@ -336,7 +359,7 @@ Checkpoint = the hour by which the named test passes on `main`.
 | S7 | Golden cases T1, E1 (JSON only) | S3 rows | `data/testset/{T1,E1}/shipment.json`, `expected.json` with the hand calculation in `worked` | `tests/golden/test_schema.py`: files parse into `Shipment` / expected schema | **H+6** |
 | S8 | Remaining golden cases T2–T5, E2–E5, plus X1 (SB date 2027-01-05 → horizon), X2 (HS with no rate row), M1–M2 (manual mode) | S3–S4 | `data/testset/*` | `tests/golden/test_golden.py`: engine output == expected (rule ids, statuses, exact `Decimal` amounts) | H+14 (JSON), **H+24** (green) |
 
-### Backend/rules: API, engine
+### Shubham (Backend/rules): API, engine
 
 | # | Task | Inputs | Outputs | Test | Done by |
 |---|---|---|---|---|---|
@@ -482,7 +505,7 @@ Precision rule: any finding the engine reports that is not listed in `findings` 
 
 | # | Question | Owner · by |
 |---|---|---|
-| Q1 | Who is the **Backend/rules** owner? Until named, B-tasks are unassigned and the critical path is at risk | Team · H0 |
+| Q1 | ~~Who is the Backend/rules owner?~~ **Answered 2026-12-12: Shubham** (also owns corpus, rules, golden cases) | done |
 | Q2 | Exact submission time `S`, so H+n can be mapped to clock times | Team · H0 |
 | Q3 | Relevant date per scheme: SB filing date or LEO date? `Shipment` has `sb_date` only | Shubham · H+4 |
 | Q4 | Is `frontend/` in this repo (CLAUDE.md) or in Amar's separate repo (earlier decision)? This affects where the OpenAPI types are generated | Amar · H+2 |

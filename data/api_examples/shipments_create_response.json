@@ -1,0 +1,386 @@
+{
+  "id": "example-shipment-id",
+  "label": "Cotton knitted T-shirts",
+  "mode_of_input": "manual",
+  "exporter": {
+    "name": {
+      "value": null,
+      "raw_text": null,
+      "confidence": 1.0,
+      "source": "manual",
+      "doc_id": null,
+      "page": null,
+      "snippet": null,
+      "verified_in_source": false,
+      "user_edited": false
+    },
+    "address": {
+      "value": null,
+      "raw_text": null,
+      "confidence": 1.0,
+      "source": "manual",
+      "doc_id": null,
+      "page": null,
+      "snippet": null,
+      "verified_in_source": false,
+      "user_edited": false
+    },
+    "country": {
+      "value": null,
+      "raw_text": null,
+      "confidence": 1.0,
+      "source": "manual",
+      "doc_id": null,
+      "page": null,
+      "snippet": null,
+      "verified_in_source": false,
+      "user_edited": false
+    },
+    "iec": {
+      "value": null,
+      "raw_text": null,
+      "confidence": 1.0,
+      "source": "manual",
+      "doc_id": null,
+      "page": null,
+      "snippet": null,
+      "verified_in_source": false,
+      "user_edited": false
+    },
+    "gstin": {
+      "value": null,
+      "raw_text": null,
+      "confidence": 1.0,
+      "source": "manual",
+      "doc_id": null,
+      "page": null,
+      "snippet": null,
+      "verified_in_source": false,
+      "user_edited": false
+    },
+    "ad_code": {
+      "value": null,
+      "raw_text": null,
+      "confidence": 1.0,
+      "source": "manual",
+      "doc_id": null,
+      "page": null,
+      "snippet": null,
+      "verified_in_source": false,
+      "user_edited": false
+    }
+  },
+  "consignee": {
+    "name": {
+      "value": null,
+      "raw_text": null,
+      "confidence": 1.0,
+      "source": "manual",
+      "doc_id": null,
+      "page": null,
+      "snippet": null,
+      "verified_in_source": false,
+      "user_edited": false
+    },
+    "address": {
+      "value": null,
+      "raw_text": null,
+      "confidence": 1.0,
+      "source": "manual",
+      "doc_id": null,
+      "page": null,
+      "snippet": null,
+      "verified_in_source": false,
+      "user_edited": false
+    },
+    "country": {
+      "value": "DE",
+      "raw_text": null,
+      "confidence": 1.0,
+      "source": "manual",
+      "doc_id": null,
+      "page": null,
+      "snippet": null,
+      "verified_in_source": false,
+      "user_edited": false
+    },
+    "iec": {
+      "value": null,
+      "raw_text": null,
+      "confidence": 1.0,
+      "source": "manual",
+      "doc_id": null,
+      "page": null,
+      "snippet": null,
+      "verified_in_source": false,
+      "user_edited": false
+    },
+    "gstin": {
+      "value": null,
+      "raw_text": null,
+      "confidence": 1.0,
+      "source": "manual",
+      "doc_id": null,
+      "page": null,
+      "snippet": null,
+      "verified_in_source": false,
+      "user_edited": false
+    },
+    "ad_code": {
+      "value": null,
+      "raw_text": null,
+      "confidence": 1.0,
+      "source": "manual",
+      "doc_id": null,
+      "page": null,
+      "snippet": null,
+      "verified_in_source": false,
+      "user_edited": false
+    }
+  },
+  "destination_country": "DE",
+  "transport_mode": "sea",
+  "incoterm": {
+    "value": "FOB",
+    "raw_text": null,
+    "confidence": 1.0,
+    "source": "manual",
+    "doc_id": null,
+    "page": null,
+    "snippet": null,
+    "verified_in_source": false,
+    "user_edited": false
+  },
+  "currency": {
+    "value": null,
+    "raw_text": null,
+    "confidence": 1.0,
+    "source": "manual",
+    "doc_id": null,
+    "page": null,
+    "snippet": null,
+    "verified_in_source": false,
+    "user_edited": false
+  },
+  "invoice_value": {
+    "value": null,
+    "raw_text": null,
+    "confidence": 1.0,
+    "source": "manual",
+    "doc_id": null,
+    "page": null,
+    "snippet": null,
+    "verified_in_source": false,
+    "user_edited": false
+  },
+  "freight": {
+    "value": null,
+    "raw_text": null,
+    "confidence": 1.0,
+    "source": "manual",
+    "doc_id": null,
+    "page": null,
+    "snippet": null,
+    "verified_in_source": false,
+    "user_edited": false
+  },
+  "insurance": {
+    "value": null,
+    "raw_text": null,
+    "confidence": 1.0,
+    "source": "manual",
+    "doc_id": null,
+    "page": null,
+    "snippet": null,
+    "verified_in_source": false,
+    "user_edited": false
+  },
+  "fob_inr": {
+    "value": "1250000",
+    "raw_text": null,
+    "confidence": 1.0,
+    "source": "manual",
+    "doc_id": null,
+    "page": null,
+    "snippet": null,
+    "verified_in_source": false,
+    "user_edited": false
+  },
+  "sb_number": {
+    "value": null,
+    "raw_text": null,
+    "confidence": 1.0,
+    "source": "manual",
+    "doc_id": null,
+    "page": null,
+    "snippet": null,
+    "verified_in_source": false,
+    "user_edited": false
+  },
+  "sb_date": {
+    "value": "2026-11-16",
+    "raw_text": null,
+    "confidence": 1.0,
+    "source": "manual",
+    "doc_id": null,
+    "page": null,
+    "snippet": null,
+    "verified_in_source": false,
+    "user_edited": false
+  },
+  "igst_payment": {
+    "value": null,
+    "raw_text": null,
+    "confidence": 1.0,
+    "source": "manual",
+    "doc_id": null,
+    "page": null,
+    "snippet": null,
+    "verified_in_source": false,
+    "user_edited": false
+  },
+  "lut_ref": {
+    "value": null,
+    "raw_text": null,
+    "confidence": 1.0,
+    "source": "manual",
+    "doc_id": null,
+    "page": null,
+    "snippet": null,
+    "verified_in_source": false,
+    "user_edited": false
+  },
+  "schemes_declared": {
+    "value": [
+      "RoSCTL",
+      "Drawback"
+    ],
+    "raw_text": null,
+    "confidence": 1.0,
+    "source": "manual",
+    "doc_id": null,
+    "page": null,
+    "snippet": null,
+    "verified_in_source": false,
+    "user_edited": false
+  },
+  "authorisations": [],
+  "cenvat_itc_availed": null,
+  "is_reexport": false,
+  "items": [
+    {
+      "line_no": 0,
+      "description": {
+        "value": "Cotton knitted T-shirts",
+        "raw_text": null,
+        "confidence": 1.0,
+        "source": "manual",
+        "doc_id": null,
+        "page": null,
+        "snippet": null,
+        "verified_in_source": false,
+        "user_edited": false
+      },
+      "hs_code": {
+        "value": "61091000",
+        "raw_text": null,
+        "confidence": 1.0,
+        "source": "manual",
+        "doc_id": null,
+        "page": null,
+        "snippet": null,
+        "verified_in_source": false,
+        "user_edited": false
+      },
+      "quantity": {
+        "value": "5000",
+        "raw_text": null,
+        "confidence": 1.0,
+        "source": "manual",
+        "doc_id": null,
+        "page": null,
+        "snippet": null,
+        "verified_in_source": false,
+        "user_edited": false
+      },
+      "uqc": {
+        "value": "PCS",
+        "raw_text": null,
+        "confidence": 1.0,
+        "source": "manual",
+        "doc_id": null,
+        "page": null,
+        "snippet": null,
+        "verified_in_source": false,
+        "user_edited": false
+      },
+      "unit_price": {
+        "value": null,
+        "raw_text": null,
+        "confidence": 1.0,
+        "source": "manual",
+        "doc_id": null,
+        "page": null,
+        "snippet": null,
+        "verified_in_source": false,
+        "user_edited": false
+      },
+      "amount": {
+        "value": null,
+        "raw_text": null,
+        "confidence": 1.0,
+        "source": "manual",
+        "doc_id": null,
+        "page": null,
+        "snippet": null,
+        "verified_in_source": false,
+        "user_edited": false
+      },
+      "fob_inr": {
+        "value": "1250000",
+        "raw_text": null,
+        "confidence": 1.0,
+        "source": "manual",
+        "doc_id": null,
+        "page": null,
+        "snippet": null,
+        "verified_in_source": false,
+        "user_edited": false
+      },
+      "net_weight_kg": {
+        "value": null,
+        "raw_text": null,
+        "confidence": 1.0,
+        "source": "manual",
+        "doc_id": null,
+        "page": null,
+        "snippet": null,
+        "verified_in_source": false,
+        "user_edited": false
+      },
+      "gross_weight_kg": {
+        "value": null,
+        "raw_text": null,
+        "confidence": 1.0,
+        "source": "manual",
+        "doc_id": null,
+        "page": null,
+        "snippet": null,
+        "verified_in_source": false,
+        "user_edited": false
+      },
+      "fibre": {
+        "value": null,
+        "raw_text": null,
+        "confidence": 1.0,
+        "source": "manual",
+        "doc_id": null,
+        "page": null,
+        "snippet": null,
+        "verified_in_source": false,
+        "user_edited": false
+      }
+    }
+  ],
+  "per_document": {}
+}

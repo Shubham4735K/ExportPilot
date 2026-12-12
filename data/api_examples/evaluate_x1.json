@@ -1,0 +1,90 @@
+{
+  "shipment_id": "demo-x1",
+  "findings": [],
+  "incentives": [
+    {
+      "scheme": "RoSCTL",
+      "line_no": 0,
+      "hs_code": "61091000",
+      "status": "validity must be confirmed",
+      "reason_codes": [
+        "HORIZON"
+      ],
+      "basis": null,
+      "fob_inr": "1250000",
+      "quantity": "5000",
+      "components": [],
+      "amount_by_rate": null,
+      "amount_by_cap": null,
+      "amount": null,
+      "binding": "none",
+      "validity_window": null,
+      "citations": [],
+      "trace": [
+        "CLAUDE.md rule 6: shipping bills after 2026-12-31 need confirmed validity"
+      ],
+      "warnings": []
+    },
+    {
+      "scheme": "RoDTEP",
+      "line_no": 0,
+      "hs_code": "61091000",
+      "status": "validity must be confirmed",
+      "reason_codes": [
+        "HORIZON"
+      ],
+      "basis": null,
+      "fob_inr": "1250000",
+      "quantity": "5000",
+      "components": [],
+      "amount_by_rate": null,
+      "amount_by_cap": null,
+      "amount": null,
+      "binding": "none",
+      "validity_window": null,
+      "citations": [],
+      "trace": [
+        "CLAUDE.md rule 6: shipping bills after 2026-12-31 need confirmed validity"
+      ],
+      "warnings": []
+    },
+    {
+      "scheme": "Drawback",
+      "line_no": 0,
+      "hs_code": "61091000",
+      "status": "validity must be confirmed",
+      "reason_codes": [
+        "HORIZON"
+      ],
+      "basis": null,
+      "fob_inr": "1250000",
+      "quantity": "5000",
+      "components": [],
+      "amount_by_rate": null,
+      "amount_by_cap": null,
+      "amount": null,
+      "binding": "none",
+      "validity_window": null,
+      "citations": [],
+      "trace": [
+        "CLAUDE.md rule 6: shipping bills after 2026-12-31 need confirmed validity"
+      ],
+      "warnings": []
+    }
+  ],
+  "totals": {
+    "RoDTEP": "0",
+    "RoSCTL": "0",
+    "Drawback": "0",
+    "total": "0"
+  },
+  "totals_partial": true,
+  "summary": {
+    "blockers": 0,
+    "warnings": 0
+  },
+  "engine_version": "engine-bab6e00f9237",
+  "inputs_hash": "e0b6b48e31c0b179ef8754ff72383f364159db04856a533fb2e79f4b5e9eaaee",
+  "rate_date": "2027-01-05",
+  "evaluated_at": "2026-12-12T00:00:00Z"
+}

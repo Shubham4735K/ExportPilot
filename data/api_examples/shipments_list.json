@@ -1,0 +1,50 @@
+[
+  {
+    "id": "demo-x1",
+    "label": "T1 with SB date after 2026-12-31 (horizon)",
+    "status": "evaluated",
+    "blockers": 0,
+    "est_total_inr": "0",
+    "updated_at": "2026-12-12T00:00:00Z"
+  },
+  {
+    "id": "demo-e5",
+    "label": "Industrial valves to Sweden, three compliance defects",
+    "status": "evaluated",
+    "blockers": 3,
+    "est_total_inr": "36000.000",
+    "updated_at": "2026-12-12T00:00:00Z"
+  },
+  {
+    "id": "demo-e3",
+    "label": "Insulated cables to Sri Lanka, CIF/FOB not reconciled",
+    "status": "evaluated",
+    "blockers": 1,
+    "est_total_inr": "100800.000",
+    "updated_at": "2026-12-12T00:00:00Z"
+  },
+  {
+    "id": "demo-e1",
+    "label": "Rail fastening material to Kenya",
+    "status": "evaluated",
+    "blockers": 0,
+    "est_total_inr": "162000.000",
+    "updated_at": "2026-12-12T00:00:00Z"
+  },
+  {
+    "id": "demo-t2",
+    "label": "Cotton shirts to UK, qty mismatch",
+    "status": "evaluated",
+    "blockers": 1,
+    "est_total_inr": "267600.0",
+    "updated_at": "2026-12-12T00:00:00Z"
+  },
+  {
+    "id": "example-shipment-id",
+    "label": "Cotton knitted T-shirts",
+    "status": "evaluated",
+    "blockers": 0,
+    "est_total_inr": "100000.000",
+    "updated_at": "2026-12-12T00:00:00Z"
+  }
+]

@@ -1,0 +1,202 @@
+{
+  "shipment_id": "demo-e3",
+  "findings": [
+    {
+      "rule_id": "MM-FOB-001",
+      "rule_version": "1",
+      "area": "mismatch",
+      "severity": "blocker",
+      "title": "FOB on shipping bill not reconciled with CIF/CFR invoice",
+      "detail": "Invoice CIF value 50000.00 − freight 2000 − insurance 500 = 47500.00, but the shipping bill declares FOB 50000.00.",
+      "line_no": null,
+      "evidence": [
+        {
+          "doc_type": "invoice",
+          "field_path": "invoice_value",
+          "value": "50000.00",
+          "page": null,
+          "snippet": null
+        },
+        {
+          "doc_type": "shipping_bill",
+          "field_path": "fob_fc",
+          "value": "50000.00",
+          "page": null,
+          "snippet": null
+        }
+      ],
+      "suggested_fix": "Declare FOB 47500.00 on the shipping bill (deduct freight and insurance). Incentives are computed on the declared FOB, so they are overstated until fixed.",
+      "citations": []
+    }
+  ],
+  "incentives": [
+    {
+      "scheme": "RoDTEP",
+      "line_no": 0,
+      "hs_code": "85444999",
+      "status": "eligible",
+      "reason_codes": [],
+      "basis": "4R",
+      "fob_inr": "4200000",
+      "quantity": "12500",
+      "components": [
+        {
+          "name": "rate",
+          "rate_row_id": "4R-9621",
+          "rate_pct": "0.7",
+          "cap_per_unit": null,
+          "uqc": "m",
+          "amount_by_rate": "29400.000",
+          "amount_by_cap": null,
+          "amount": "29400.000",
+          "binding": "rate",
+          "provenance": {
+            "source": "RoDTEP/Appendix+4R+wef+10th+October+2024.pdf",
+            "page": 226,
+            "effective_from": "2024-10-10",
+            "effective_to": null,
+            "verified_by": "claude-opus-5-5",
+            "verified_on": "2026-12-12",
+            "notification_ref": "Appendix 4R w.e.f. 10.10.2024 (Notification No. 32 dated 30.09.2024)"
+          }
+        }
+      ],
+      "amount_by_rate": "29400.000",
+      "amount_by_cap": null,
+      "amount": "29400.000",
+      "binding": "rate",
+      "validity_window": "RODTEP-W3",
+      "citations": [
+        {
+          "key": "RODTEP-VALIDITY",
+          "source": "RoDTEP/RODTEP NOTIFICATION 30.09.2025-ENGLISH.pdf",
+          "page": 1,
+          "quote": "the RoDTEP Scheme shall remain in force and be applicable to exports made from Domestic Tariff Area (DTA) units, Advance Authorisation (AA) holders, Special Economic Zone (SEZ) units, and Export Oriented Units (EOUs) up to 31.03.2026.",
+          "chunk_id": null
+        },
+        {
+          "key": "RODTEP-VALIDITY",
+          "source": "RoDTEP/41_Notification_2026_27.pdf",
+          "page": 1,
+          "quote": "the Remission of Duties and Taxes on Exported Products (RoDTEP) Scheme shall continue up to 31st December 2026",
+          "chunk_id": null
+        },
+        {
+          "key": "RODTEP-BASIS",
+          "source": "RoDTEP/RODTEP NOTIFICATION 30.09.2025-ENGLISH.pdf",
+          "page": 1,
+          "quote": "is available in Appendix 4R (for DTA units) and Appendix 4RE (for AA/SEZ/EOU units)",
+          "chunk_id": null
+        },
+        {
+          "key": "RODTEP-BASIS",
+          "source": "RoDTEP/41_Notification_2026_27.pdf",
+          "page": 1,
+          "quote": "The existing RoDTEP rates and value caps, as notified in Appendix 4R and Appendix 4RE, as applicable on September 30, 2026, shall continue unchanged during the aforesaid period.",
+          "chunk_id": null
+        },
+        {
+          "key": "RODTEP-AMOUNT",
+          "source": "Foreign Trade Policy/FTP2023_Chapter04.pdf",
+          "page": 15,
+          "quote": "a rebate would be granted to eligible exporters at a notified rate as a percentage of FOB value with a value cap per unit of the exported product, wherever required, on export of items which are categorized under the notified 8 digit HS Code.",
+          "chunk_id": null
+        }
+      ],
+      "trace": [
+        "window RODTEP-W3 (DGFT 41/2026-27 dated 30.09.2026) contains 2026-11-10",
+        "basis Appendix 4R (DTA export)",
+        "4R-9621: 0.7% x 4200000 = 29400.000; no cap -> 29400.000 (rate binds)"
+      ],
+      "warnings": []
+    },
+    {
+      "scheme": "Drawback",
+      "line_no": 0,
+      "hs_code": "85444999",
+      "status": "eligible",
+      "reason_codes": [],
+      "basis": null,
+      "fob_inr": "4200000",
+      "quantity": "12500",
+      "components": [
+        {
+          "name": "rate",
+          "rate_row_id": "DBK-854499",
+          "rate_pct": "1.7",
+          "cap_per_unit": null,
+          "uqc": null,
+          "amount_by_rate": "71400.000",
+          "amount_by_cap": null,
+          "amount": "71400.000",
+          "binding": "rate",
+          "provenance": {
+            "source": "Duty Drawback/csnt77-2023.pdf",
+            "page": 125,
+            "effective_from": "2023-10-30",
+            "effective_to": null,
+            "verified_by": "claude-opus-5-5",
+            "verified_on": "2026-12-12",
+            "notification_ref": "77/2023-Customs (N.T.)"
+          }
+        }
+      ],
+      "amount_by_rate": "71400.000",
+      "amount_by_cap": null,
+      "amount": "71400.000",
+      "binding": "rate",
+      "validity_window": "DBK-W1",
+      "citations": [
+        {
+          "key": "DBK-NOT-APPLICABLE",
+          "source": "Duty Drawback/csnt77-2023.pdf",
+          "page": 2,
+          "quote": "(ii) manufactured or exported in discharge of export obligation against an Advance Authorisation or Duty-Free Import Authorisation issued under the Duty Exemption Scheme of the relevant Foreign Trade Policy",
+          "chunk_id": null
+        },
+        {
+          "key": "DBK-NOT-APPLICABLE",
+          "source": "Duty Drawback/csnt77-2023.pdf",
+          "page": 2,
+          "quote": "(iii) manufactured or exported by a unit licensed as hundred per cent Export Oriented Unit in terms of the provisions of the relevant Foreign Trade Policy;",
+          "chunk_id": null
+        },
+        {
+          "key": "DBK-AMOUNT",
+          "source": "Duty Drawback/csnt77-2023.pdf",
+          "page": 1,
+          "quote": "The figures shown in column (4) in the said Schedule refer to the rate of drawback expressed as a percentage of the free on board value or the rate per unit quantity of the export goods, as the case may be.",
+          "chunk_id": null
+        },
+        {
+          "key": "DBK-AMOUNT",
+          "source": "Duty Drawback/csnt77-2023.pdf",
+          "page": 4,
+          "quote": "Tariff Item | Description of goods | Unit | Drawback Rate | Drawback cap per unit in Rs.",
+          "chunk_id": null
+        }
+      ],
+      "trace": [
+        "window DBK-W1 (77/2023-Customs (N.T.) dated 20.10.2023) contains 2026-11-10",
+        "HS 85444999 -> AIR item 854499 (Insulated conductors other than optical fibre cables (854401)); single rate column (77/2023)",
+        "DBK-854499: 1.7% x 4200000 = 71400.000; no cap -> 71400.000 (rate binds)"
+      ],
+      "warnings": []
+    }
+  ],
+  "totals": {
+    "RoDTEP": "29400.000",
+    "RoSCTL": "0",
+    "Drawback": "71400.000",
+    "total": "100800.000"
+  },
+  "totals_partial": false,
+  "summary": {
+    "blockers": 1,
+    "warnings": 0
+  },
+  "engine_version": "engine-bab6e00f9237",
+  "inputs_hash": "47cea7b6f59f8231fdc60825e61fb78e49ddb37ffff0266850cfcd7d6851b704",
+  "rate_date": "2026-11-10",
+  "evaluated_at": "2026-12-12T00:00:00Z"
+}
