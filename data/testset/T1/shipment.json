@@ -1,0 +1,56 @@
+{
+  "case_id": "T1",
+  "synthetic": true,
+  "label": "Cotton knitted T-shirts to Germany",
+  "family": "textile",
+  "transport_mode": "sea",
+  "destination_country": "DE",
+  "incoterm": "FOB",
+  "currency": "USD",
+  "sb_number": "SBT10001",
+  "sb_date": "2026-11-16",
+  "exporter": {
+    "name": "Kaveri Knit Exports Pvt Ltd",
+    "address": "14 Avinashi Road, Tiruppur, Tamil Nadu 641602",
+    "iec": "AAACK4321M",
+    "gstin": "33AAACK4321M1ZQ",
+    "ad_code": "6390005"
+  },
+  "consignee": {
+    "name": "Nordwind Textilhandel GmbH",
+    "address": "Speicherstrasse 8, 20457 Hamburg",
+    "country": "DE"
+  },
+  "igst_payment": "LUT",
+  "lut_ref": "AD330000T1LUT",
+  "schemes_declared": [
+    "RoSCTL",
+    "Drawback"
+  ],
+  "authorisations": [],
+  "cenvat_itc_availed": null,
+  "is_reexport": false,
+  "freight_fc": "0",
+  "insurance_fc": "0",
+  "items": [
+    {
+      "line_no": 0,
+      "hs_code": "61091000",
+      "description": "Men's T-shirts, 100% cotton knitted",
+      "quantity": "5000",
+      "uqc": "PCS",
+      "unit_price_fc": "3.00",
+      "amount_fc": "15000.00",
+      "fob_inr": "1250000",
+      "net_weight_kg": "1050",
+      "gross_weight_kg": "1180",
+      "fibre": "cotton 100%"
+    }
+  ],
+  "per_document": {
+    "invoice": {},
+    "packing_list": {},
+    "shipping_bill": {},
+    "purchase_order": {}
+  }
+}

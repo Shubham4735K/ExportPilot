@@ -1,0 +1,58 @@
+{
+  "case_id": "T3",
+  "synthetic": true,
+  "sb_date": "2026-11-20",
+  "findings": [
+    {
+      "rule_id": "MM-HS-001",
+      "severity": "blocker",
+      "line_no": 0
+    }
+  ],
+  "incentives": [
+    {
+      "scheme": "RoSCTL",
+      "line_no": 0,
+      "hs_code": "63022100",
+      "status": "needs input",
+      "basis": null,
+      "reason_codes": [
+        "HS_CONFLICT"
+      ],
+      "amount": null
+    },
+    {
+      "scheme": "RoDTEP",
+      "line_no": 0,
+      "hs_code": "63022100",
+      "status": "needs input",
+      "basis": null,
+      "reason_codes": [
+        "HS_CONFLICT"
+      ],
+      "amount": null
+    },
+    {
+      "scheme": "Drawback",
+      "line_no": 0,
+      "hs_code": "63022100",
+      "status": "needs input",
+      "basis": null,
+      "reason_codes": [
+        "HS_CONFLICT"
+      ],
+      "amount": null
+    }
+  ],
+  "totals": {
+    "RoDTEP": "0",
+    "RoSCTL": "0",
+    "Drawback": "0",
+    "total": "0"
+  },
+  "totals_partial": true,
+  "note": "63022190 is synthetic. With the HS codes in conflict the engine asks the user instead of choosing.",
+  "hand_checked_by": "claude-opus-5-5 (worked by hand, re-derived by scripts/build_golden.py)",
+  "countersigned_by": null,
+  "generated_on": "2026-12-12"
+}

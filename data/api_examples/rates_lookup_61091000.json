@@ -1,0 +1,106 @@
+{
+  "hs_code": "61091000",
+  "date": "2026-11-16",
+  "after_horizon": false,
+  "windows": {
+    "RoDTEP": {
+      "window_id": "RODTEP-W3",
+      "provenance": {
+        "source": "RoDTEP/41_Notification_2026_27.pdf",
+        "page": 1,
+        "effective_from": "2026-10-01",
+        "effective_to": "2026-12-31",
+        "verified_by": "claude-opus-5-5",
+        "verified_on": "2026-12-12",
+        "notification_ref": "DGFT 41/2026-27 dated 30.09.2026"
+      }
+    },
+    "RoSCTL": {
+      "window_id": "ROSCTL-W4",
+      "provenance": {
+        "source": "RoSCTL/Extension30sept26.pdf",
+        "page": 1,
+        "effective_from": "2026-10-01",
+        "effective_to": "2026-12-31",
+        "verified_by": "claude-opus-5-5",
+        "verified_on": "2026-12-12",
+        "notification_ref": "MoT F.No.12015/12/2026-TTP(Pt.1) dated 30.09.2026"
+      }
+    },
+    "Drawback": {
+      "window_id": "DBK-W1",
+      "provenance": {
+        "source": "Duty Drawback/csnt77-2023.pdf",
+        "page": 3,
+        "effective_from": "2023-10-30",
+        "effective_to": null,
+        "verified_by": "claude-opus-5-5",
+        "verified_on": "2026-12-12",
+        "notification_ref": "77/2023-Customs (N.T.) dated 20.10.2023"
+      }
+    }
+  },
+  "air_items": {
+    "rosctl": "610901",
+    "drawback": "610901"
+  },
+  "rates": [
+    {
+      "row_id": "RS1-610901",
+      "scheme": "RoSCTL",
+      "key": "610901",
+      "basis": "state",
+      "description": "T-shirts, singlets and other vests, knitted or crocheted - Of Cotton",
+      "uqc": "Piece",
+      "rate_pct": "2.90",
+      "cap_per_unit": "13.8",
+      "provenance": {
+        "source": "RoSCTL/RoSCTL_original.pdf",
+        "page": 5,
+        "effective_from": "2019-03-07",
+        "effective_to": null,
+        "verified_by": "claude-opus-5-5",
+        "verified_on": "2026-12-12",
+        "notification_ref": "MoT 14/26/2016-IT (Vol.II) dated 08.03.2019 - Schedule 1"
+      }
+    },
+    {
+      "row_id": "RS2-610901",
+      "scheme": "RoSCTL",
+      "key": "610901",
+      "basis": "central",
+      "description": "T-shirts, singlets and other vests, knitted or crocheted - Of Cotton",
+      "uqc": "Piece",
+      "rate_pct": "2.00",
+      "cap_per_unit": null,
+      "provenance": {
+        "source": "RoSCTL/RoSCTL_original.pdf",
+        "page": 18,
+        "effective_from": "2019-03-07",
+        "effective_to": null,
+        "verified_by": "claude-opus-5-5",
+        "verified_on": "2026-12-12",
+        "notification_ref": "MoT 14/26/2016-IT (Vol.II) dated 08.03.2019 - Schedule 2"
+      }
+    },
+    {
+      "row_id": "DBK-610901",
+      "scheme": "Drawback",
+      "key": "610901",
+      "basis": null,
+      "description": "T-shirts, singlets and other vests - Of Cotton",
+      "uqc": "Piece",
+      "rate_pct": "3.1",
+      "cap_per_unit": "12",
+      "provenance": {
+        "source": "Duty Drawback/csnt77-2023.pdf",
+        "page": 74,
+        "effective_from": "2023-10-30",
+        "effective_to": null,
+        "verified_by": "claude-opus-5-5",
+        "verified_on": "2026-12-12",
+        "notification_ref": "77/2023-Customs (N.T.)"
+      }
+    }
+  ]
+}

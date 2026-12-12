@@ -1,0 +1,93 @@
+{
+  "case_id": "T2",
+  "synthetic": true,
+  "sb_date": "2026-11-18",
+  "findings": [
+    {
+      "rule_id": "MM-QTY-001",
+      "severity": "blocker",
+      "line_no": 0
+    }
+  ],
+  "incentives": [
+    {
+      "scheme": "RoSCTL",
+      "line_no": 0,
+      "hs_code": "62052000",
+      "status": "eligible",
+      "basis": null,
+      "reason_codes": [],
+      "components": [
+        {
+          "rate_row_id": "RS1-620501",
+          "rate_pct": "3.60",
+          "cap_per_unit": "37.4",
+          "uqc": "Piece",
+          "amount_by_rate": "129600.000",
+          "amount_by_cap": "112200.0",
+          "amount": "112200.0",
+          "binding": "cap",
+          "worked": "3.60% x 3600000 = 129600.000; cap 37.4 x 3000 Piece = 112200.0; min -> 112200.0 (cap binds)"
+        },
+        {
+          "rate_row_id": "RS2-620501",
+          "rate_pct": "2.45",
+          "cap_per_unit": "25.5",
+          "uqc": "Piece",
+          "amount_by_rate": "88200.0000",
+          "amount_by_cap": "76500.0",
+          "amount": "76500.0",
+          "binding": "cap",
+          "worked": "2.45% x 3600000 = 88200.0000; cap 25.5 x 3000 Piece = 76500.0; min -> 76500.0 (cap binds)"
+        }
+      ],
+      "amount": "188700.0",
+      "binding": "per component"
+    },
+    {
+      "scheme": "RoDTEP",
+      "line_no": 0,
+      "hs_code": "62052000",
+      "status": "ineligible",
+      "basis": null,
+      "reason_codes": [
+        "ROSCTL_EXCLUSIVE"
+      ],
+      "amount": null
+    },
+    {
+      "scheme": "Drawback",
+      "line_no": 0,
+      "hs_code": "62052000",
+      "status": "eligible",
+      "basis": null,
+      "reason_codes": [],
+      "components": [
+        {
+          "rate_row_id": "DBK-620501",
+          "rate_pct": "2.4",
+          "cap_per_unit": "26.3",
+          "uqc": "Piece",
+          "amount_by_rate": "86400.000",
+          "amount_by_cap": "78900.0",
+          "amount": "78900.0",
+          "binding": "cap",
+          "worked": "2.4% x 3600000 = 86400.000; cap 26.3 x 3000 Piece = 78900.0; min -> 78900.0 (cap binds)"
+        }
+      ],
+      "amount": "78900.0",
+      "binding": "cap"
+    }
+  ],
+  "totals": {
+    "RoDTEP": "0",
+    "RoSCTL": "188700.0",
+    "Drawback": "78900.0",
+    "total": "267600.0"
+  },
+  "totals_partial": false,
+  "note": "Amounts use the shipping-bill quantity (3000); the mismatch is still a blocker.",
+  "hand_checked_by": "claude-opus-5-5 (worked by hand, re-derived by scripts/build_golden.py)",
+  "countersigned_by": null,
+  "generated_on": "2026-12-12"
+}

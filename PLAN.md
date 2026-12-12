@@ -11,6 +11,47 @@ There are no other changes.
 
 ---
 
+## Status update, 2026-12-12 (later): backend B1–B7 and S5/S6 done (Shubham)
+
+- **Run it:** `uvicorn app.main:app --reload --app-dir backend` → http://localhost:8000/docs. `POST /api/v1/demo/testset/T1` loads a golden case, then `POST /api/v1/shipments/demo-t1/evaluate`.
+- **Done:**
+  - B1: skeleton, compose, `.env.example`.
+  - B2: models; `docs/openapi.json` snapshot test.
+  - B3/B7: every SPEC §7 endpoint is live. `/ask` and `report.pdf` return 501 `NOT_IMPLEMENTED`.
+  - B4: `CsvRateRepository` plus `migrations/001_init.sql`.
+  - B5: registry and engine.
+  - B6: 7 mismatch rules, 5 compliance rules and the checklist.
+  - S5/S6: `rules/catalogue/eligibility.py`.
+- **Tests:** `pytest -q` → 223 pass, including all 13 golden cases with exact `Decimal` amounts.
+- **For Amar:** code against `docs/openapi.json`; mock data is in `data/api_examples/` (regenerate with `python scripts/export_openapi.py`). Money is a JSON **string**.
+- **Choices to review:**
+  - **No Docker on this machine.** The API reads the CSVs and keeps shipments in memory. The SQL schema exists but is unused.
+  - Mismatch and compliance rules are not in the corpus, so they carry `source: SPEC.md` provenance. Eligibility and amount rules cite the corpus.
+  - Q9: a cap that cannot be applied (no quantity, or a UQC that differs from the cap's unit) gives `needs input` with the rate amount shown, never a silent uncapped amount.
+  - Checks run only on document-mode shipments. Manual mode goes straight to incentives.
+- **Harsh:** validators H3 are in `app/normalise/validators.py` (GSTIN check character, PAN vs IEC, UQC aliases, name normalisation). Extend them there. `normalise/build.py::shipment_from_fixture` shows the `per_document` shape that extraction must produce.
+- **Blocked on others:**
+  - B8: uploads are stored but marked `failed` with a "enter manually" warning until Harsh's extractor (H4/H5) lands.
+  - B9: `/ask` waits for Shivam's V5.
+
+## Status update, 2026-12-12: corpus work done (Shubham's S1–S8 inputs)
+
+The corpus pass is finished. Where this plan and the corpus disagree, the corpus wins:
+
+| Plan said | Use instead |
+|---|---|
+| `docs/corpus_findings.md`, `data/citations/citations.yaml` | `data/manifest.csv` (one row per corpus PDF), `data/rules/rules_candidates.json` (rules with source, page, verbatim quote, verification), `data/rules/extraction_gaps.md` (what the corpus cannot support) |
+| Rate CSVs for whole chapters | `data/rates/{rodtep,rosctl,drawback}.csv` hold only the **21 rows the golden cases use**, each checked against its page image; `scheme_validity.csv` holds the validity windows; `hs_air_map.csv` maps HS → AIR tariff item (RoSCTL and Drawback are keyed on AIR items, not HS) |
+| Drawback column A/B by Cenvat/ITC (R4), `CENVAT_UNKNOWN` | **77/2023 has a single rate column.** No A/B, no `CENVAT_UNKNOWN` refusal (gap G4) |
+| RoSCTL rate row = one rate + cap | RoSCTL = **state (Schedule 1) + central (Schedule 2)**, each with its own rate and cap |
+| RoDTEP valid through 2026 | Corpus covers 2025-10-01..2026-03-31 and 2026-10-01..2026-12-31. **April–September 2026 is missing** (Notification 74/2025-26 not in corpus) → `validity must be confirmed`, reason `VALIDITY_NOT_IN_CORPUS` (gap G2) |
+| `test_citations.py` | `tests/unit/test_corpus_data.py` (span checks, provenance, golden totals; 41 tests) |
+| Golden T1–T5, E1–E5 | Plus X1 (horizon), X2 (RoDTEP gap), X3 (horizon boundary). See `data/testset/README.md` |
+
+Open questions answered by the corpus: Q5 (RoSCTL has a central/state split), Q6 (RoSCTL runs to 2026-12-31 with no gap; the hero demo is fine on any SB date from 2026-10-01 to 2026-12-31), Q7 (EPCG is not a RoDTEP exclusion; 4RE is in force for AA/SEZ/EOU), Q8 (AA/DFIA/EOU/SEZ exports get no AIR drawback; there is no column A/B), Q11 (`41_Notification_2026_27` ends on 2026-12-31). Q3 (SB vs LEO date) and Q10 (CMP-CLAIM) remain open; the corpus has no CBIC procedure text (gap G5).
+
+---
+
 ## 0. Decisions where SPEC.md and CLAUDE.md differ
 
 | # | SPEC.md says | We do (per CLAUDE.md) |
@@ -180,7 +221,7 @@ class Shipment(BaseModel):
     igst_payment: ExtractedField[Literal["LUT", "IGST_PAID"]]; lut_ref: ExtractedField[str]
     schemes_declared: ExtractedField[list[Scheme]]
     authorisations: list[Literal["AA", "EPCG", "EOU", "SEZ", "DFIA"]]
-    cenvat_itc_availed: bool | None                    # None → Drawback "needs input"
+    cenvat_itc_availed: bool | None                    # informational only: 77/2023 has no column A/B
     is_reexport: bool
     items: list[LineItem]
     per_document: dict[DocType, dict[str, ExtractedField]]   # raw per-doc values for MM-* rules
@@ -260,8 +301,7 @@ class EvaluationResult(BaseModel):
                       EPCG                      → as encoded from corpus (Q7)
                       otherwise                 → repo.rodtep(hs, "4R", rate_date); none → "no rate found"
     6c Drawback (R4) repo.drawback_item(hs) none → "no rate found" [NO_DBK_MAPPING]
-                      cenvat_itc_availed None    → "needs input" [CENVAT_UNKNOWN]   (never default to A or B)
-                      column = A if False else B; repo.drawback(item, column, rate_date); none → "no rate found"
+                      repo.drawback(item, rate_date); none → "no rate found"   (single column in 77/2023)
                       AA / other conditions from csnt77-2023 + csnt33-2024 (Q8)
     6d Amount (R3)   for each candidate:
                       FOB missing                → "needs input" [MISSING_FOB]
@@ -283,7 +323,9 @@ class EvaluationResult(BaseModel):
 | No rate row valid on `rate_date` for that exact HS and basis | `no rate found` | `NO_RATE_ROW` / `NO_4RE_ROW` |
 | HS not mapped to a drawback tariff item | `no rate found` | `NO_DBK_MAPPING` |
 | HS not a valid 8-digit code | `needs input` | `INVALID_HS` |
-| SB date, FOB or Cenvat/ITC answer missing | `needs input` | `MISSING_SB_DATE` / `MISSING_FOB` / `CENVAT_UNKNOWN` |
+| SB date or FOB missing | `needs input` | `MISSING_SB_DATE` / `MISSING_FOB` |
+| Documents disagree on the HS code | `needs input` | `HS_CONFLICT` |
+| RoDTEP SB date in a window the corpus does not cover | `validity must be confirmed` | `VALIDITY_NOT_IN_CORPUS` |
 | RoSCTL applies to the line | RoDTEP `ineligible` | `ROSCTL_EXCLUSIVE` |
 
 The engine never falls back to a nearby HS code, a shorter HS prefix, an older notification or a default column.
@@ -295,7 +337,7 @@ The engine never falls back to a nearby HS code, a shorter HS prefix, an older n
 | Owner | Area | Critical path? |
 |---|---|---|
 | **Shubham** | Corpus verification, rate CSVs, citations, eligibility rules, golden cases | **Yes**: rates and expected amounts gate everything |
-| **Backend/rules** (Q1: who?) | Repo, models, API, rate repository, engine, mismatch/compliance rules | Yes: contracts at H+3 |
+| **Shubham** (Backend/rules) | Repo, models, API, rate repository, engine, mismatch/compliance rules | Yes: contracts at H+3 |
 | **Shivam** | Chunking, hybrid retrieval, citation resolver, explain + post-checks, `make eval` | No |
 | **Harsh** | LLM adapter, OCR, extraction, span verification, validators/normalisers, synthetic PDFs | Validators by H+6 |
 | **Amar** | UI, PDF report, demo | No |
@@ -313,11 +355,11 @@ Checkpoint = the hour by which the named test passes on `main`.
 | S3 | Rate CSVs, textiles (Ch. 50–63): 4R, 4RE, RoSCTL, Drawback, HS→DBK map | Docling output from `scripts/extract_rates.py`, then hand review | `data/rates/*.csv` (format §6.1) | `tests/unit/rates/test_rate_csvs.py`: header, all 6 provenance fields non-empty, values parse as `Decimal`, 8-digit HS, no overlapping validity windows per key; **spot-check**: 10 random rows per file have value strings on their cited page | **H+8** |
 | S4 | Rate CSVs, engineering (Ch. 72, 73, 84, 85) | Same | Same files | Same tests | H+12 |
 | S5 | Eligibility rules R2 (RoSCTL exclusivity), R6 (validity), R3 (amount/cap) | S1–S3, engine registry (B5) | `rules/catalogue/eligibility.py` | `tests/unit/rules/test_el_rosctl.py`, `test_amount.py`: positive + negative, day before/on/after `effective_from`/`effective_to` and 2026-12-31/2027-01-01 | **H+12** |
-| S6 | Eligibility rules R1 (exclusions, 4R vs 4RE, EPCG), R4 (Drawback A/B + AA condition) | S1 answers to Q6–Q8 | same file | `test_el_rodtep.py`, `test_el_drawback.py`: one test per reason code, plus `CENVAT_UNKNOWN` → no amount | H+16 |
+| S6 | Eligibility rules R1 (exclusions, 4R vs 4RE, EPCG), Drawback conditions (AA/DFIA/EOU/SEZ) | S1 answers to Q6–Q8 | same file | `test_el_rodtep.py`, `test_el_drawback.py`: one test per reason code | H+16 |
 | S7 | Golden cases T1, E1 (JSON only) | S3 rows | `data/testset/{T1,E1}/shipment.json`, `expected.json` with the hand calculation in `worked` | `tests/golden/test_schema.py`: files parse into `Shipment` / expected schema | **H+6** |
 | S8 | Remaining golden cases T2–T5, E2–E5, plus X1 (SB date 2027-01-05 → horizon), X2 (HS with no rate row), M1–M2 (manual mode) | S3–S4 | `data/testset/*` | `tests/golden/test_golden.py`: engine output == expected (rule ids, statuses, exact `Decimal` amounts) | H+14 (JSON), **H+24** (green) |
 
-### Backend/rules: API, engine
+### Shubham (Backend/rules): API, engine
 
 | # | Task | Inputs | Outputs | Test | Done by |
 |---|---|---|---|---|---|
@@ -463,7 +505,7 @@ Precision rule: any finding the engine reports that is not listed in `findings` 
 
 | # | Question | Owner · by |
 |---|---|---|
-| Q1 | Who is the **Backend/rules** owner? Until named, B-tasks are unassigned and the critical path is at risk | Team · H0 |
+| Q1 | ~~Who is the Backend/rules owner?~~ **Answered 2026-12-12: Shubham** (also owns corpus, rules, golden cases) | done |
 | Q2 | Exact submission time `S`, so H+n can be mapped to clock times | Team · H0 |
 | Q3 | Relevant date per scheme: SB filing date or LEO date? `Shipment` has `sb_date` only | Shubham · H+4 |
 | Q4 | Is `frontend/` in this repo (CLAUDE.md) or in Amar's separate repo (earlier decision)? This affects where the OpenAPI types are generated | Amar · H+2 |

@@ -1,0 +1,87 @@
+{
+  "case_id": "X3",
+  "synthetic": true,
+  "sb_date": "2026-12-31",
+  "findings": [],
+  "incentives": [
+    {
+      "scheme": "RoSCTL",
+      "line_no": 0,
+      "hs_code": "61091000",
+      "status": "eligible",
+      "basis": null,
+      "reason_codes": [],
+      "components": [
+        {
+          "rate_row_id": "RS1-610901",
+          "rate_pct": "2.90",
+          "cap_per_unit": "13.8",
+          "uqc": "Piece",
+          "amount_by_rate": "36250.000",
+          "amount_by_cap": "69000.0",
+          "amount": "36250.000",
+          "binding": "rate",
+          "worked": "2.90% x 1250000 = 36250.000; cap 13.8 x 5000 Piece = 69000.0; min -> 36250.000 (rate binds)"
+        },
+        {
+          "rate_row_id": "RS2-610901",
+          "rate_pct": "2.00",
+          "cap_per_unit": null,
+          "uqc": "Piece",
+          "amount_by_rate": "25000.00",
+          "amount_by_cap": null,
+          "amount": "25000.00",
+          "binding": "rate",
+          "worked": "2.00% x 1250000 = 25000.00; no cap in schedule"
+        }
+      ],
+      "amount": "61250.000",
+      "binding": "per component"
+    },
+    {
+      "scheme": "RoDTEP",
+      "line_no": 0,
+      "hs_code": "61091000",
+      "status": "ineligible",
+      "basis": null,
+      "reason_codes": [
+        "ROSCTL_EXCLUSIVE"
+      ],
+      "amount": null
+    },
+    {
+      "scheme": "Drawback",
+      "line_no": 0,
+      "hs_code": "61091000",
+      "status": "eligible",
+      "basis": null,
+      "reason_codes": [],
+      "components": [
+        {
+          "rate_row_id": "DBK-610901",
+          "rate_pct": "3.1",
+          "cap_per_unit": "12",
+          "uqc": "Piece",
+          "amount_by_rate": "38750.000",
+          "amount_by_cap": "60000",
+          "amount": "38750.000",
+          "binding": "rate",
+          "worked": "3.1% x 1250000 = 38750.000; cap 12 x 5000 Piece = 60000; min -> 38750.000 (rate binds)"
+        }
+      ],
+      "amount": "38750.000",
+      "binding": "rate"
+    }
+  ],
+  "totals": {
+    "RoDTEP": "0",
+    "RoSCTL": "61250.000",
+    "Drawback": "38750.000",
+    "total": "100000.000"
+  },
+  "totals_partial": false,
+  "note": null,
+  "hand_checked_by": "claude-opus-5-5 (worked by hand, re-derived by scripts/build_golden.py)",
+  "countersigned_by": null,
+  "generated_on": "2026-12-12"
+}

@@ -1,0 +1,71 @@
+{
+  "case_id": "E3",
+  "synthetic": true,
+  "sb_date": "2026-11-10",
+  "findings": [
+    {
+      "rule_id": "MM-FOB-001",
+      "severity": "blocker",
+      "line_no": null
+    }
+  ],
+  "incentives": [
+    {
+      "scheme": "RoDTEP",
+      "line_no": 0,
+      "hs_code": "85444999",
+      "status": "eligible",
+      "basis": "4R",
+      "reason_codes": [],
+      "components": [
+        {
+          "rate_row_id": "4R-9621",
+          "rate_pct": "0.7",
+          "cap_per_unit": null,
+          "uqc": "m",
+          "amount_by_rate": "29400.000",
+          "amount_by_cap": null,
+          "amount": "29400.000",
+          "binding": "rate",
+          "worked": "0.7% x 4200000 = 29400.000; no cap in schedule"
+        }
+      ],
+      "amount": "29400.000",
+      "binding": "rate"
+    },
+    {
+      "scheme": "Drawback",
+      "line_no": 0,
+      "hs_code": "85444999",
+      "status": "eligible",
+      "basis": null,
+      "reason_codes": [],
+      "components": [
+        {
+          "rate_row_id": "DBK-854499",
+          "rate_pct": "1.7",
+          "cap_per_unit": null,
+          "uqc": null,
+          "amount_by_rate": "71400.000",
+          "amount_by_cap": null,
+          "amount": "71400.000",
+          "binding": "rate",
+          "worked": "1.7% x 4200000 = 71400.000; no cap in schedule"
+        }
+      ],
+      "amount": "71400.000",
+      "binding": "rate"
+    }
+  ],
+  "totals": {
+    "RoDTEP": "29400.000",
+    "RoSCTL": "0",
+    "Drawback": "71400.000",
+    "total": "100800.000"
+  },
+  "totals_partial": false,
+  "note": "Expected SB FOB = 50000 - 2000 - 500 = 47500 USD. Amounts are computed on the SB FOB (INR) as declared; the blocker tells the user it is overstated.",
+  "hand_checked_by": "claude-opus-5-5 (worked by hand, re-derived by scripts/build_golden.py)",
+  "countersigned_by": null,
+  "generated_on": "2026-12-12"
+}

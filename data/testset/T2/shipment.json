@@ -1,0 +1,58 @@
+{
+  "case_id": "T2",
+  "synthetic": true,
+  "label": "Cotton shirts to UK, qty mismatch",
+  "family": "textile",
+  "transport_mode": "sea",
+  "destination_country": "GB",
+  "incoterm": "FOB",
+  "currency": "USD",
+  "sb_number": "SBT20001",
+  "sb_date": "2026-11-18",
+  "exporter": {
+    "name": "Kaveri Knit Exports Pvt Ltd",
+    "address": "14 Avinashi Road, Tiruppur, Tamil Nadu 641602",
+    "iec": "AAACK4321M",
+    "gstin": "33AAACK4321M1ZQ",
+    "ad_code": "6390005"
+  },
+  "consignee": {
+    "name": "Harbour Lane Apparel Ltd",
+    "address": "41 Dock Street, Leeds LS10 1JF",
+    "country": "GB"
+  },
+  "igst_payment": "LUT",
+  "lut_ref": "AD330000T2LUT",
+  "schemes_declared": [
+    "RoSCTL",
+    "Drawback"
+  ],
+  "authorisations": [],
+  "cenvat_itc_availed": null,
+  "is_reexport": false,
+  "freight_fc": "0",
+  "insurance_fc": "0",
+  "items": [
+    {
+      "line_no": 0,
+      "hs_code": "62052000",
+      "description": "Men's woven shirts, 100% cotton",
+      "quantity": "3000",
+      "uqc": "PCS",
+      "unit_price_fc": "14.50",
+      "amount_fc": "43500.00",
+      "fob_inr": "3600000",
+      "net_weight_kg": "780",
+      "gross_weight_kg": "860",
+      "fibre": "cotton 100%"
+    }
+  ],
+  "per_document": {
+    "invoice": {},
+    "packing_list": {
+      "items[0].quantity": "2900"
+    },
+    "shipping_bill": {},
+    "purchase_order": {}
+  }
+}

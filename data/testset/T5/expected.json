@@ -1,0 +1,47 @@
+{
+  "case_id": "T5",
+  "synthetic": true,
+  "sb_date": "2026-11-25",
+  "findings": [
+    {
+      "rule_id": "CMP-LUT-001",
+      "severity": "blocker",
+      "line_no": null
+    }
+  ],
+  "incentives": [
+    {
+      "scheme": "RoDTEP",
+      "line_no": 0,
+      "hs_code": "54075210",
+      "status": "ineligible",
+      "basis": null,
+      "reason_codes": [
+        "REEXPORT"
+      ],
+      "amount": null
+    },
+    {
+      "scheme": "Drawback",
+      "line_no": 0,
+      "hs_code": "54075210",
+      "status": "needs input",
+      "basis": null,
+      "reason_codes": [
+        "DBK_SECTION74_NOT_IN_CORPUS"
+      ],
+      "amount": null
+    }
+  ],
+  "totals": {
+    "RoDTEP": "0",
+    "RoSCTL": "0",
+    "Drawback": "0",
+    "total": "0"
+  },
+  "totals_partial": true,
+  "note": null,
+  "hand_checked_by": "claude-opus-5-5 (worked by hand, re-derived by scripts/build_golden.py)",
+  "countersigned_by": null,
+  "generated_on": "2026-12-12"
+}

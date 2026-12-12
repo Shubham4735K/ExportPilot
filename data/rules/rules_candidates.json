@@ -1,0 +1,236 @@
+{
+  "_about": "Rule candidates extracted from data/corpus. status: shortlisted = goes into backend/app/rules; candidate = found, not needed for v1; gap = the corpus cannot support it (see extraction_gaps.md). verified_by/verified_on are set only where the quote was compared with the rendered page image of the original PDF in data/corpus. A human countersign (countersigned_by) is still required before the rule ships.",
+  "generated_on": "2026-12-12",
+  "rules": [
+    {
+      "id": "RODTEP-VALIDITY",
+      "area": "eligibility",
+      "scheme": "RoDTEP",
+      "status": "shortlisted",
+      "statement": "RoDTEP applies only if the shipping bill date falls in a validity window in data/rates/scheme_validity.csv (RODTEP-W1: 2025-10-01..2026-03-31; RODTEP-W3: 2026-10-01..2026-12-31). Dates in 2026-04-01..2026-09-30 have no notification in the corpus.",
+      "outcome": "inside a window: continue; inside the April-September 2026 gap: status 'validity must be confirmed', reason VALIDITY_NOT_IN_CORPUS; after 2026-12-31: status 'validity must be confirmed', reason HORIZON (CLAUDE.md rule 6)",
+      "sources": [
+        {"source": "RoDTEP/RODTEP NOTIFICATION 30.09.2025-ENGLISH.pdf", "page": 1, "quote": "the RoDTEP Scheme shall remain in force and be applicable to exports made from Domestic Tariff Area (DTA) units, Advance Authorisation (AA) holders, Special Economic Zone (SEZ) units, and Export Oriented Units (EOUs) up to 31.03.2026."},
+        {"source": "RoDTEP/41_Notification_2026_27.pdf", "page": 1, "quote": "the Remission of Duties and Taxes on Exported Products (RoDTEP) Scheme shall continue up to 31st December 2026"}
+      ],
+      "effective_from": "2025-10-01",
+      "effective_to": "2026-12-31",
+      "verified_by": "claude-opus-5-5",
+      "verified_on": "2026-12-12",
+      "verification": "page image (both are scanned; OCR text was garbled for 41/2026-27)",
+      "countersigned_by": null
+    },
+    {
+      "id": "RODTEP-BASIS",
+      "area": "eligibility",
+      "scheme": "RoDTEP",
+      "status": "shortlisted",
+      "statement": "Exports by DTA units use Appendix 4R. Exports by Advance Authorisation holders, EOUs and SEZ units use Appendix 4RE.",
+      "outcome": "basis = '4RE' if authorisations contain AA, EOU or SEZ, else '4R'. No 4RE row for the HS code: status 'no rate found', reason NO_4RE_ROW",
+      "sources": [
+        {"source": "RoDTEP/RODTEP NOTIFICATION 30.09.2025-ENGLISH.pdf", "page": 1, "quote": "is available in Appendix 4R (for DTA units) and Appendix 4RE (for AA/SEZ/EOU units)"},
+        {"source": "RoDTEP/41_Notification_2026_27.pdf", "page": 1, "quote": "The existing RoDTEP rates and value caps, as notified in Appendix 4R and Appendix 4RE, as applicable on September 30, 2026, shall continue unchanged during the aforesaid period."}
+      ],
+      "effective_from": "2025-10-01",
+      "effective_to": "2026-12-31",
+      "verified_by": "claude-opus-5-5",
+      "verified_on": "2026-12-12",
+      "verification": "page image",
+      "countersigned_by": null
+    },
+    {
+      "id": "RODTEP-INELIGIBLE",
+      "area": "eligibility",
+      "scheme": "RoDTEP",
+      "status": "shortlisted",
+      "statement": "FTP 2023 para 4.55 lists the categories not eligible for RoDTEP. v1 encodes: (i) export of imported goods under para 2.46 (re-export) -> REEXPORT; (vi) deemed exports -> DEEMED_EXPORT; (vii) DTA supplies to SEZ/FTWZ -> DTA_TO_SEZ; (ix) manufactured in a section 65 warehouse -> SEC65_WAREHOUSE; (xiv) non-EDI port -> NON_EDI. Items (x) AA/DFIA/SAA, (xi) EOU and (xii) SEZ are covered for AA, EOU and SEZ by Appendix 4RE (para 4.55B plus 35/2025 and 41/2026-27); DFIA and Special Advance Authorisation are not named in those notifications and stay ineligible -> DFIA_OR_SAA. EPCG is not in the 4.55 list, so EPCG alone does not exclude RoDTEP.",
+      "outcome": "status 'ineligible' with the reason code; no amount",
+      "sources": [
+        {"source": "Foreign Trade Policy/FTP2023_Chapter04.pdf", "page": 15, "quote": "The following categories of exports/ exporters shall not be eligible for rebate under RoDTEP Scheme: i. Export of imported goods covered under paragraph 2.46 of FTP."},
+        {"source": "Foreign Trade Policy/FTP2023_Chapter04.pdf", "page": 16, "quote": "x. Products manufactured or exported in discharge of export obligation against an Advance Authorisation or Duty Free Import Authorization or Special Advance Authorisation issued under a duty exemption scheme of relevant Foreign Trade Policy."}
+      ],
+      "effective_from": "2023-04-01",
+      "effective_to": null,
+      "verified_by": "claude-opus-5-5",
+      "verified_on": "2026-12-12",
+      "verification": "page image",
+      "countersigned_by": null,
+      "notes": "Items (iii)-(v) (MEP/export duty; restricted or prohibited under ITC-HS Schedule 2) need the ITC-HS export policy, which is not in the corpus. See extraction_gaps.md G1."
+    },
+    {
+      "id": "RODTEP-AMOUNT",
+      "area": "amount",
+      "scheme": "RoDTEP",
+      "status": "shortlisted",
+      "statement": "Rebate = rate % of FOB value, limited by the value cap per unit where the schedule gives one.",
+      "outcome": "amount = min(rate_pct/100 x FOB_INR, cap_per_unit x quantity in the row's UQC); no cap in the row -> rate amount",
+      "sources": [
+        {"source": "Foreign Trade Policy/FTP2023_Chapter04.pdf", "page": 15, "quote": "a rebate would be granted to eligible exporters at a notified rate as a percentage of FOB value with a value cap per unit of the exported product, wherever required, on export of items which are categorized under the notified 8 digit HS Code."}
+      ],
+      "effective_from": "2023-04-01",
+      "effective_to": null,
+      "verified_by": "claude-opus-5-5",
+      "verified_on": "2026-12-12",
+      "verification": "page image",
+      "countersigned_by": null
+    },
+    {
+      "id": "ROSCTL-VALIDITY",
+      "area": "eligibility",
+      "scheme": "RoSCTL",
+      "status": "shortlisted",
+      "statement": "RoSCTL is in force without a gap from 2021-01-01 to 2026-12-31 (windows ROSCTL-W1..W4 in scheme_validity.csv). The 2026-04-01..2026-09-30 window ends earlier if the 16th Finance Commission scheme was approved before 30.09.2026.",
+      "outcome": "outside all windows: no RoSCTL line, and RoDTEP is evaluated normally (no exclusivity)",
+      "sources": [
+        {"source": "RoSCTL/Extension875GI.pdf", "page": 160, "quote": "continue the RoSCTL scheme for a period of 2 years beyond 1st April 2024 and upto 31st March 2026"},
+        {"source": "RoSCTL/eGazzete271491.pdf", "page": 2, "quote": "the RoSCTL Scheme is hereby extended up to 30.09.2026 from 31.03.2026 or till the date of approval of the Scheme for the 16th Finance Commission cycle by the competent authority, whichever is earlier"},
+        {"source": "RoSCTL/Extension30sept26.pdf", "page": 1, "quote": "the RoSCTL Scheme is hereby extended for a further period of 3 months with effect from October 01, 2026 to December 31, 2026."}
+      ],
+      "effective_from": "2021-01-01",
+      "effective_to": "2026-12-31",
+      "verified_by": "claude-opus-5-5",
+      "verified_on": "2026-12-12",
+      "verification": "page image",
+      "countersigned_by": null
+    },
+    {
+      "id": "ROSCTL-EXCLUSIVE",
+      "area": "eligibility",
+      "scheme": "RoSCTL",
+      "status": "shortlisted",
+      "statement": "For Chapters 61, 62 and 63 (excluding 6308, 6309, 6310), RoSCTL applies in exclusion of RoDTEP. Other textile chapters may claim RoDTEP.",
+      "outcome": "line in scope + RoSCTL row valid on the SB date: RoSCTL eligible; RoDTEP status 'ineligible', reason ROSCTL_EXCLUSIVE (CLAUDE.md rule 5)",
+      "sources": [
+        {"source": "RoSCTL/Extension875GI.pdf", "page": 160, "quote": "for apparel/garments (under Chapter 61 and 62) and Made-ups (under Chapter 63) in exclusion of RoDTEP for these Chapters."},
+        {"source": "RoSCTL/Extension875GI.pdf", "page": 156, "quote": "Made-ups shall mean goods falling under Chapter 63 of the Schedule of All Industry Rates (AIR) of drawback excluding tariff items 6308, 6309, 6310 and goods in tariff items 9404 that are excluded from drawback tariff item 6304."}
+      ],
+      "effective_from": "2021-01-01",
+      "effective_to": "2026-12-31",
+      "verified_by": "claude-opus-5-5",
+      "verified_on": "2026-12-12",
+      "verification": "page image",
+      "countersigned_by": null
+    },
+    {
+      "id": "ROSCTL-AMOUNT",
+      "area": "amount",
+      "scheme": "RoSCTL",
+      "status": "shortlisted",
+      "statement": "RoSCTL rates are the 08.03.2019 Schedules, keyed on the AIR drawback tariff item. Rebate = state component (Schedule 1) + central component (Schedule 2); each component is its own rate % of FOB with its own cap per unit (a blank cap means no cap). Schedules 3 and 4 replace 1 and 2 only when the fabric was imported duty-free under Special Advance Authorisation (not in v1).",
+      "outcome": "component amount = min(rate_pct/100 x FOB_INR, cap x qty) or rate amount if no cap; RoSCTL amount = sum of the two components",
+      "sources": [
+        {"source": "RoSCTL/Extension875GI.pdf", "page": 157, "quote": "The rates and cap as recommended by Drawback Committee and notified by Ministry of Textiles vide Notification no.14/26/2016-IT (Vol.II) dated 08th March 2019 will be applicable."},
+        {"source": "RoSCTL/RoSCTL_original.pdf", "page": 2, "quote": "The Schedule 1 and 2 are the rates of State and Central taxes and levies respectively, for apparel and made-ups."},
+        {"source": "RoSCTL/Extension875GI.pdf", "page": 156, "quote": "Value in relation to exported apparel/garments and made-ups shall be the Free on Board(FOB) value."}
+      ],
+      "effective_from": "2021-01-01",
+      "effective_to": "2026-12-31",
+      "verified_by": "claude-opus-5-5",
+      "verified_on": "2026-12-12",
+      "verification": "page image",
+      "countersigned_by": null
+    },
+    {
+      "id": "DBK-NOT-APPLICABLE",
+      "area": "eligibility",
+      "scheme": "Drawback",
+      "status": "shortlisted",
+      "statement": "AIR drawback does not apply to goods made in a section 65 warehouse, exported against Advance Authorisation or DFIA, made or exported by a 100% EOU, by a unit in an FTZ/EPZ/SEZ, or under notification 32/1997-Customs. (Special Advance Authorisation has its own proviso: NIL except Ch. 61 and 62 Table rates; not in v1.)",
+      "outcome": "status 'ineligible', reasons DBK_SEC65 / DBK_AA_DFIA / DBK_EOU / DBK_SEZ / DBK_NOTF_32_1997",
+      "sources": [
+        {"source": "Duty Drawback/csnt77-2023.pdf", "page": 2, "quote": "(ii) manufactured or exported in discharge of export obligation against an Advance Authorisation or Duty-Free Import Authorisation issued under the Duty Exemption Scheme of the relevant Foreign Trade Policy"},
+        {"source": "Duty Drawback/csnt77-2023.pdf", "page": 2, "quote": "(iii) manufactured or exported by a unit licensed as hundred per cent Export Oriented Unit in terms of the provisions of the relevant Foreign Trade Policy;"}
+      ],
+      "effective_from": "2023-10-30",
+      "effective_to": null,
+      "verified_by": "claude-opus-5-5",
+      "verified_on": "2026-12-12",
+      "verification": "page image",
+      "countersigned_by": null
+    },
+    {
+      "id": "DBK-AMOUNT",
+      "area": "amount",
+      "scheme": "Drawback",
+      "status": "shortlisted",
+      "statement": "Column (4) is the drawback rate (% of FOB, or per unit); column (5) is the maximum per unit of column (3). The schedule has ONE rate column: there is no column A/B (Cenvat availed / not availed) in 77/2023.",
+      "outcome": "amount = min(rate_pct/100 x FOB_INR, cap x qty) or rate amount if no cap. cenvat_itc_availed does not change the amount under 77/2023",
+      "sources": [
+        {"source": "Duty Drawback/csnt77-2023.pdf", "page": 1, "quote": "The figures shown in column (4) in the said Schedule refer to the rate of drawback expressed as a percentage of the free on board value or the rate per unit quantity of the export goods, as the case may be."},
+        {"source": "Duty Drawback/csnt77-2023.pdf", "page": 4, "quote": "Tariff Item | Description of goods | Unit | Drawback Rate | Drawback cap per unit in Rs."}
+      ],
+      "effective_from": "2023-10-30",
+      "effective_to": null,
+      "verified_by": "claude-opus-5-5",
+      "verified_on": "2026-12-12",
+      "verification": "page image",
+      "countersigned_by": null
+    },
+    {
+      "id": "DBK-SAA-TABLE",
+      "area": "amount",
+      "scheme": "Drawback",
+      "status": "candidate",
+      "statement": "Exports under Special Advance Authorisation (para 4.04A): drawback NIL for all chapters except 61 and 62, which use the annexed Table (PDF pages ~146-158).",
+      "outcome": "not in v1",
+      "sources": [
+        {"source": "Duty Drawback/csnt77-2023.pdf", "page": 2, "quote": "the entries in columns (4) and (5) against the Tariff items in the said Schedule below all Chapters, except Chapter 61 and 62, are NIL, and those in Chapters 61 and 62 are as specified in the Table annexed hereto"}
+      ],
+      "effective_from": "2023-10-30",
+      "effective_to": null,
+      "verified_by": "claude-opus-5-5",
+      "verified_on": "2026-12-12",
+      "verification": "page image",
+      "countersigned_by": null
+    },
+    {
+      "id": "ROSCTL-AA-SCHEDULES",
+      "area": "amount",
+      "scheme": "RoSCTL",
+      "status": "candidate",
+      "statement": "Schedules 3 and 4 (AA state and central rates, no caps) apply when only the fabric (including interlining) was imported duty-free under Special Advance Authorisation.",
+      "outcome": "not in v1",
+      "sources": [
+        {"source": "RoSCTL/RoSCTL_original.pdf", "page": 2, "quote": "Schedules 3 and 4 are the rates of State and Central taxes and levies respectively, applicable for apparel exports when the fabric (including interlining) only has been imported duty free under Special Advance Authorization Scheme."}
+      ],
+      "effective_from": "2019-03-07",
+      "effective_to": null,
+      "verified_by": null,
+      "verified_on": null,
+      "verification": "text layer only (sentence continues past the rendered crop)",
+      "countersigned_by": null
+    },
+    {
+      "id": "CMP-CLAIM",
+      "area": "compliance",
+      "scheme": "all",
+      "status": "gap",
+      "statement": "Whether RoDTEP/RoSCTL/Drawback must be declared on the shipping bill at filing time.",
+      "outcome": "Corpus only supports Drawback: the electronic shipping bill is itself the drawback claim (Drawback_FAQs, pre-GST JNCH guidance). No RoDTEP/RoSCTL claim-procedure text in the corpus. Ship CMP-CLAIM as a 'warning', not a 'blocker', until a CBIC source is added.",
+      "sources": [
+        {"source": "Duty Drawback/Drawback_FAQs.pdf", "page": 2, "quote": "The electronic shipping bill itself shall be treated as the claim for drawback"}
+      ],
+      "effective_from": null,
+      "effective_to": null,
+      "verified_by": null,
+      "verified_on": null,
+      "verification": "not verified (OCR'd guidance; page number approximate)",
+      "countersigned_by": null
+    },
+    {
+      "id": "DBK-COLUMN-AB",
+      "area": "eligibility",
+      "scheme": "Drawback",
+      "status": "gap",
+      "statement": "SPEC R4 (Drawback column A vs B by Cenvat/ITC) has no basis in 77/2023, which has a single rate column. Drop R4 or re-scope it to an informational note.",
+      "outcome": "no rule",
+      "sources": [],
+      "effective_from": null,
+      "effective_to": null,
+      "verified_by": null,
+      "verified_on": null,
+      "verification": "n/a",
+      "countersigned_by": null
+    }
+  ]
+}

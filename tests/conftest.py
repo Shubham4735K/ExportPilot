@@ -56,3 +56,40 @@ def rates_dir() -> Path:
 @pytest.fixture(scope="session")
 def testset_dir() -> Path:
     return ROOT / "data" / "testset"
+
+
+@pytest.fixture(scope="session")
+def repo(rates_dir: Path):
+    """The real rate repository over data/rates (read-only)."""
+    from app.rates import CsvRateRepository
+
+    return CsvRateRepository(rates_dir)
+
+
+@pytest.fixture
+def make_case(testset_dir: Path):
+    """make_case("T1", sb_date="2027-01-01", **{"items.0.uqc": "KGS"}, docs={"invoice": {...}}) -> Shipment.
+
+    Loads a golden fixture, applies top-level changes, dotted item changes and per-document overrides.
+    """
+    import copy
+    import json
+
+    from app.normalise.build import shipment_from_fixture
+
+    def _make(case_id: str, docs: dict | None = None, **changes):
+        fx = copy.deepcopy(json.loads((testset_dir / case_id / "shipment.json").read_text(encoding="utf-8")))
+        for key, value in changes.items():
+            if key.startswith("items."):
+                _, idx, field = key.split(".", 2)
+                fx["items"][int(idx)][field] = value
+            elif "." in key:
+                obj, field = key.split(".", 1)
+                fx[obj][field] = value
+            else:
+                fx[key] = value
+        for doc, overrides in (docs or {}).items():
+            fx["per_document"].setdefault(doc, {}).update(overrides)
+        return shipment_from_fixture(fx)
+
+    return _make

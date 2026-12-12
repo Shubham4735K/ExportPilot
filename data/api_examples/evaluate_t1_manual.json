@@ -1,0 +1,255 @@
+{
+  "shipment_id": "example-shipment-id",
+  "findings": [],
+  "incentives": [
+    {
+      "scheme": "RoSCTL",
+      "line_no": 0,
+      "hs_code": "61091000",
+      "status": "eligible",
+      "reason_codes": [],
+      "basis": null,
+      "fob_inr": "1250000",
+      "quantity": "5000",
+      "components": [
+        {
+          "name": "state",
+          "rate_row_id": "RS1-610901",
+          "rate_pct": "2.90",
+          "cap_per_unit": "13.8",
+          "uqc": "Piece",
+          "amount_by_rate": "36250.000",
+          "amount_by_cap": "69000.0",
+          "amount": "36250.000",
+          "binding": "rate",
+          "provenance": {
+            "source": "RoSCTL/RoSCTL_original.pdf",
+            "page": 5,
+            "effective_from": "2019-03-07",
+            "effective_to": null,
+            "verified_by": "claude-opus-5-5",
+            "verified_on": "2026-12-12",
+            "notification_ref": "MoT 14/26/2016-IT (Vol.II) dated 08.03.2019 - Schedule 1"
+          }
+        },
+        {
+          "name": "central",
+          "rate_row_id": "RS2-610901",
+          "rate_pct": "2.00",
+          "cap_per_unit": null,
+          "uqc": "Piece",
+          "amount_by_rate": "25000.00",
+          "amount_by_cap": null,
+          "amount": "25000.00",
+          "binding": "rate",
+          "provenance": {
+            "source": "RoSCTL/RoSCTL_original.pdf",
+            "page": 18,
+            "effective_from": "2019-03-07",
+            "effective_to": null,
+            "verified_by": "claude-opus-5-5",
+            "verified_on": "2026-12-12",
+            "notification_ref": "MoT 14/26/2016-IT (Vol.II) dated 08.03.2019 - Schedule 2"
+          }
+        }
+      ],
+      "amount_by_rate": "61250.000",
+      "amount_by_cap": null,
+      "amount": "61250.000",
+      "binding": "per component",
+      "validity_window": "ROSCTL-W4",
+      "citations": [
+        {
+          "key": "ROSCTL-VALIDITY",
+          "source": "RoSCTL/Extension875GI.pdf",
+          "page": 160,
+          "quote": "continue the RoSCTL scheme for a period of 2 years beyond 1st April 2024 and upto 31st March 2026",
+          "chunk_id": null
+        },
+        {
+          "key": "ROSCTL-VALIDITY",
+          "source": "RoSCTL/eGazzete271491.pdf",
+          "page": 2,
+          "quote": "the RoSCTL Scheme is hereby extended up to 30.09.2026 from 31.03.2026 or till the date of approval of the Scheme for the 16th Finance Commission cycle by the competent authority, whichever is earlier",
+          "chunk_id": null
+        },
+        {
+          "key": "ROSCTL-VALIDITY",
+          "source": "RoSCTL/Extension30sept26.pdf",
+          "page": 1,
+          "quote": "the RoSCTL Scheme is hereby extended for a further period of 3 months with effect from October 01, 2026 to December 31, 2026.",
+          "chunk_id": null
+        },
+        {
+          "key": "ROSCTL-EXCLUSIVE",
+          "source": "RoSCTL/Extension875GI.pdf",
+          "page": 160,
+          "quote": "for apparel/garments (under Chapter 61 and 62) and Made-ups (under Chapter 63) in exclusion of RoDTEP for these Chapters.",
+          "chunk_id": null
+        },
+        {
+          "key": "ROSCTL-EXCLUSIVE",
+          "source": "RoSCTL/Extension875GI.pdf",
+          "page": 156,
+          "quote": "Made-ups shall mean goods falling under Chapter 63 of the Schedule of All Industry Rates (AIR) of drawback excluding tariff items 6308, 6309, 6310 and goods in tariff items 9404 that are excluded from drawback tariff item 6304.",
+          "chunk_id": null
+        },
+        {
+          "key": "ROSCTL-AMOUNT",
+          "source": "RoSCTL/Extension875GI.pdf",
+          "page": 157,
+          "quote": "The rates and cap as recommended by Drawback Committee and notified by Ministry of Textiles vide Notification no.14/26/2016-IT (Vol.II) dated 08th March 2019 will be applicable.",
+          "chunk_id": null
+        },
+        {
+          "key": "ROSCTL-AMOUNT",
+          "source": "RoSCTL/RoSCTL_original.pdf",
+          "page": 2,
+          "quote": "The Schedule 1 and 2 are the rates of State and Central taxes and levies respectively, for apparel and made-ups.",
+          "chunk_id": null
+        },
+        {
+          "key": "ROSCTL-AMOUNT",
+          "source": "RoSCTL/Extension875GI.pdf",
+          "page": 156,
+          "quote": "Value in relation to exported apparel/garments and made-ups shall be the Free on Board(FOB) value.",
+          "chunk_id": null
+        }
+      ],
+      "trace": [
+        "Ch. 61 is in RoSCTL scope (61/62/63 excl. 6308-6310)",
+        "window ROSCTL-W4 (MoT F.No.12015/12/2026-TTP(Pt.1) dated 30.09.2026) contains 2026-11-16",
+        "HS 61091000 -> AIR item 610901 (T-shirts of cotton (cotton >= 85% by weight, 77/2023 note 15))",
+        "RS1-610901: 2.90% x 1250000 = 36250.000; cap 13.8 x 5000 Piece = 69000.0 -> 36250.000 (rate binds)",
+        "RS2-610901: 2.00% x 1250000 = 25000.00; no cap -> 25000.00 (rate binds)"
+      ],
+      "warnings": []
+    },
+    {
+      "scheme": "RoDTEP",
+      "line_no": 0,
+      "hs_code": "61091000",
+      "status": "ineligible",
+      "reason_codes": [
+        "ROSCTL_EXCLUSIVE"
+      ],
+      "basis": null,
+      "fob_inr": "1250000",
+      "quantity": "5000",
+      "components": [],
+      "amount_by_rate": null,
+      "amount_by_cap": null,
+      "amount": null,
+      "binding": "none",
+      "validity_window": null,
+      "citations": [
+        {
+          "key": "ROSCTL-EXCLUSIVE",
+          "source": "RoSCTL/Extension875GI.pdf",
+          "page": 160,
+          "quote": "for apparel/garments (under Chapter 61 and 62) and Made-ups (under Chapter 63) in exclusion of RoDTEP for these Chapters.",
+          "chunk_id": null
+        },
+        {
+          "key": "ROSCTL-EXCLUSIVE",
+          "source": "RoSCTL/Extension875GI.pdf",
+          "page": 156,
+          "quote": "Made-ups shall mean goods falling under Chapter 63 of the Schedule of All Industry Rates (AIR) of drawback excluding tariff items 6308, 6309, 6310 and goods in tariff items 9404 that are excluded from drawback tariff item 6304.",
+          "chunk_id": null
+        }
+      ],
+      "trace": [
+        "RoSCTL applies to this Ch. 61-63 line, in exclusion of RoDTEP"
+      ],
+      "warnings": []
+    },
+    {
+      "scheme": "Drawback",
+      "line_no": 0,
+      "hs_code": "61091000",
+      "status": "eligible",
+      "reason_codes": [],
+      "basis": null,
+      "fob_inr": "1250000",
+      "quantity": "5000",
+      "components": [
+        {
+          "name": "rate",
+          "rate_row_id": "DBK-610901",
+          "rate_pct": "3.1",
+          "cap_per_unit": "12",
+          "uqc": "Piece",
+          "amount_by_rate": "38750.000",
+          "amount_by_cap": "60000",
+          "amount": "38750.000",
+          "binding": "rate",
+          "provenance": {
+            "source": "Duty Drawback/csnt77-2023.pdf",
+            "page": 74,
+            "effective_from": "2023-10-30",
+            "effective_to": null,
+            "verified_by": "claude-opus-5-5",
+            "verified_on": "2026-12-12",
+            "notification_ref": "77/2023-Customs (N.T.)"
+          }
+        }
+      ],
+      "amount_by_rate": "38750.000",
+      "amount_by_cap": "60000",
+      "amount": "38750.000",
+      "binding": "rate",
+      "validity_window": "DBK-W1",
+      "citations": [
+        {
+          "key": "DBK-NOT-APPLICABLE",
+          "source": "Duty Drawback/csnt77-2023.pdf",
+          "page": 2,
+          "quote": "(ii) manufactured or exported in discharge of export obligation against an Advance Authorisation or Duty-Free Import Authorisation issued under the Duty Exemption Scheme of the relevant Foreign Trade Policy",
+          "chunk_id": null
+        },
+        {
+          "key": "DBK-NOT-APPLICABLE",
+          "source": "Duty Drawback/csnt77-2023.pdf",
+          "page": 2,
+          "quote": "(iii) manufactured or exported by a unit licensed as hundred per cent Export Oriented Unit in terms of the provisions of the relevant Foreign Trade Policy;",
+          "chunk_id": null
+        },
+        {
+          "key": "DBK-AMOUNT",
+          "source": "Duty Drawback/csnt77-2023.pdf",
+          "page": 1,
+          "quote": "The figures shown in column (4) in the said Schedule refer to the rate of drawback expressed as a percentage of the free on board value or the rate per unit quantity of the export goods, as the case may be.",
+          "chunk_id": null
+        },
+        {
+          "key": "DBK-AMOUNT",
+          "source": "Duty Drawback/csnt77-2023.pdf",
+          "page": 4,
+          "quote": "Tariff Item | Description of goods | Unit | Drawback Rate | Drawback cap per unit in Rs.",
+          "chunk_id": null
+        }
+      ],
+      "trace": [
+        "window DBK-W1 (77/2023-Customs (N.T.) dated 20.10.2023) contains 2026-11-16",
+        "HS 61091000 -> AIR item 610901 (T-shirts of cotton (cotton >= 85% by weight, 77/2023 note 15)); single rate column (77/2023)",
+        "DBK-610901: 3.1% x 1250000 = 38750.000; cap 12 x 5000 Piece = 60000 -> 38750.000 (rate binds)"
+      ],
+      "warnings": []
+    }
+  ],
+  "totals": {
+    "RoDTEP": "0",
+    "RoSCTL": "61250.000",
+    "Drawback": "38750.000",
+    "total": "100000.000"
+  },
+  "totals_partial": false,
+  "summary": {
+    "blockers": 0,
+    "warnings": 0
+  },
+  "engine_version": "engine-bab6e00f9237",
+  "inputs_hash": "e8a17b156337d884884c5bde95b08fb01e5028d01565cd2744cc0ed0b7c41332",
+  "rate_date": "2026-11-16",
+  "evaluated_at": "2026-12-12T00:00:00Z"
+}

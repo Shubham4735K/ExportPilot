@@ -1,0 +1,12 @@
+hs_code,hs_code_origin,table,air_item,condition,source,page,effective_from,effective_to,verified_by,verified_on
+61091000,synthetic (no 8-digit Ch. 61 HS list in corpus),rosctl,610901,"T-shirts of cotton (cotton >= 85% by weight, 77/2023 note 15)",RoSCTL/RoSCTL_original.pdf,5,2019-03-07,,claude-opus-5-5,2026-12-12
+61091000,synthetic (no 8-digit Ch. 61 HS list in corpus),drawback,610901,"T-shirts of cotton (cotton >= 85% by weight, 77/2023 note 15)",Duty Drawback/csnt77-2023.pdf,74,2023-10-30,,claude-opus-5-5,2026-12-12
+62052000,synthetic (no 8-digit Ch. 62 HS list in corpus),rosctl,620501,Men's or boys' shirts of cotton,RoSCTL/RoSCTL_original.pdf,10,2019-03-07,,claude-opus-5-5,2026-12-12
+62052000,synthetic (no 8-digit Ch. 62 HS list in corpus),drawback,620501,Men's or boys' shirts of cotton,Duty Drawback/csnt77-2023.pdf,81,2023-10-30,,claude-opus-5-5,2026-12-12
+63022100,synthetic (no 8-digit Ch. 63 HS list in corpus),rosctl,630201,Bed linen of cotton,RoSCTL/RoSCTL_original.pdf,14,2019-03-07,,claude-opus-5-5,2026-12-12
+63022100,synthetic (no 8-digit Ch. 63 HS list in corpus),drawback,630201,Bed linen of cotton,Duty Drawback/csnt77-2023.pdf,90,2023-10-30,,claude-opus-5-5,2026-12-12
+52051110,corpus (Appendix 4R p.127),drawback,520501,"Grey cotton yarn, less than 50 counts (Ne, note 13A of 33/2024)",Duty Drawback/csnt77-2023.pdf,54,2023-10-30,,claude-opus-5-5,2026-12-12
+73029010,corpus (Appendix 4R p.167),drawback,7302,Heading-level entry; no sub-item in the schedule,Duty Drawback/csnt77-2023.pdf,103,2023-10-30,,claude-opus-5-5,2026-12-12
+72287010,synthetic (Ch. 72 absent from Appendix 4R),drawback,722899,Other bars and rods of other alloy steel (not hollow drill bars of non-alloy steel),Duty Drawback/csnt77-2023.pdf,103,2023-10-30,,claude-opus-5-5,2026-12-12
+84818030,corpus (Appendix 4R p.210),drawback,848199,"Valves of iron or steel: not pressure-reducing/thermostatic (848101), not brass (848102), not gun-metal (848103)",Duty Drawback/csnt77-2023.pdf,120,2023-10-30,,claude-opus-5-5,2026-12-12
+85444999,corpus (Appendix 4R p.226),drawback,854499,Insulated conductors other than optical fibre cables (854401),Duty Drawback/csnt77-2023.pdf,125,2023-10-30,,claude-opus-5-5,2026-12-12

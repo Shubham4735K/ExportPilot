@@ -1,0 +1,9 @@
+{
+  "status": "ok",
+  "engine_version": "engine-bab6e00f9237",
+  "rules": 21,
+  "rate_store": "csv",
+  "database": "not configured",
+  "llm_provider": "fake",
+  "validity_horizon": "2026-12-31"
+}

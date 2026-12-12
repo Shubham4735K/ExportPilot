@@ -1,0 +1,38 @@
+[
+  {
+    "doc_type": "invoice",
+    "required": true,
+    "reason": "Commercial invoice: value, quantity and terms of sale; basis for the shipping bill.",
+    "status": "missing"
+  },
+  {
+    "doc_type": "packing_list",
+    "required": true,
+    "reason": "Packing list: quantities and weights Customs checks against the invoice.",
+    "status": "missing"
+  },
+  {
+    "doc_type": "shipping_bill",
+    "required": true,
+    "reason": "Shipping bill: the legal export declaration; FOB and scheme claims are taken from it.",
+    "status": "missing"
+  },
+  {
+    "doc_type": "purchase_order",
+    "required": true,
+    "reason": "Purchase order / sales contract: proves the agreed price, quantity and incoterm.",
+    "status": "missing"
+  },
+  {
+    "doc_type": "lut",
+    "required": true,
+    "reason": "LUT (Letter of Undertaking): needed to export without paying IGST.",
+    "status": "missing"
+  },
+  {
+    "doc_type": "scheme_declaration",
+    "required": true,
+    "reason": "Declare RoDTEP / RoSCTL / Drawback on the shipping bill at filing.",
+    "status": "missing"
+  }
+]

@@ -1,0 +1,55 @@
+"""Shared Pydantic schemas: the single source for API, engine, extraction and UI types (PLAN.md §2)."""
+
+from .common import DOC_TYPES, SCHEMES, Authorisation, Citation, Dec, DocType, Provenance, Scheme, Severity
+from .results import (
+    ChecklistItem,
+    Document,
+    EvaluationResult,
+    FieldRef,
+    IncentiveComponent,
+    IncentiveResult,
+    IncentiveStatus,
+    Rule,
+    Totals,
+    ValidationFinding,
+)
+from .shipment import (
+    ExtractedField,
+    LineItem,
+    Party,
+    Shipment,
+    ShipmentCreate,
+    ShipmentPatch,
+    ShipmentSummary,
+    manual,
+)
+
+__all__ = [
+    "DOC_TYPES",
+    "SCHEMES",
+    "Authorisation",
+    "ChecklistItem",
+    "Citation",
+    "Dec",
+    "DocType",
+    "Document",
+    "EvaluationResult",
+    "ExtractedField",
+    "FieldRef",
+    "IncentiveComponent",
+    "IncentiveResult",
+    "IncentiveStatus",
+    "LineItem",
+    "Party",
+    "Provenance",
+    "Rule",
+    "Scheme",
+    "Severity",
+    "Shipment",
+    "ShipmentCreate",
+    "ShipmentPatch",
+    "ShipmentSummary",
+    "Totals",
+    "ValidationFinding",
+    "manual",
+]

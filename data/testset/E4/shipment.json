@@ -1,0 +1,55 @@
+{
+  "case_id": "E4",
+  "synthetic": true,
+  "label": "Alloy steel bars to Vietnam (no RoDTEP line)",
+  "family": "engineering",
+  "transport_mode": "sea",
+  "destination_country": "VN",
+  "incoterm": "FOB",
+  "currency": "USD",
+  "sb_number": "SBE40001",
+  "sb_date": "2026-11-05",
+  "exporter": {
+    "name": "Rajkot Precision Engineering LLP",
+    "address": "Plot 22, GIDC Metoda, Rajkot, Gujarat 360021",
+    "iec": "AAPFR8765K",
+    "gstin": "24AAPFR8765K1ZD",
+    "ad_code": "0280014"
+  },
+  "consignee": {
+    "name": "Saigon Steel Trading JSC",
+    "address": "Lot C3, Hiep Phuoc IP, Ho Chi Minh City",
+    "country": "VN"
+  },
+  "igst_payment": "LUT",
+  "lut_ref": "AD330000E4LUT",
+  "schemes_declared": [
+    "RoDTEP",
+    "Drawback"
+  ],
+  "authorisations": [],
+  "cenvat_itc_availed": null,
+  "is_reexport": false,
+  "freight_fc": "0",
+  "insurance_fc": "0",
+  "items": [
+    {
+      "line_no": 0,
+      "hs_code": "72287010",
+      "description": "Hot-rolled alloy steel bars, round",
+      "quantity": "50000",
+      "uqc": "KGS",
+      "unit_price_fc": "1.32",
+      "amount_fc": "66000.00",
+      "fob_inr": "5500000",
+      "net_weight_kg": "50000",
+      "gross_weight_kg": "50400"
+    }
+  ],
+  "per_document": {
+    "invoice": {},
+    "packing_list": {},
+    "shipping_bill": {},
+    "purchase_order": {}
+  }
+}
