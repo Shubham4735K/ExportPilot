@@ -9,12 +9,12 @@ Everything here is **synthetic**: parties, GSTINs, IECs, prices and quantities. 
 | T2 | Ch. 62 cotton shirts | `MM-QTY-001` (invoice 3000 vs packing list 2900); RoSCTL and Drawback caps bind | 267600 |
 | T3 | Ch. 63 cotton bed linen | `MM-HS-001` (6-digit equal, 8-digit differs); every scheme `needs input` / `HS_CONFLICT` | 0 (partial) |
 | T4 | Ch. 52 grey cotton yarn | RoDTEP 4R (rate binds); Drawback single column even though ITC was availed | 151200 |
-| T5 | Ch. 54 polyester fabric | Re-export → RoDTEP `REEXPORT`; Drawback `needs input` (section 74 not in corpus); `CMP-LUT-001` | 0 (partial) |
+| T5 | Ch. 54 polyester fabric | Re-export → RoDTEP `REEXPORT`; Drawback `needs input` (section 74 not in corpus). `CMP-LUT-001` (no LUT and no IGST declared) | 0 (partial) |
 | E1 | Ch. 73 rail fastenings | RoDTEP per-kg cap binds; Drawback heading-level entry 7302 | 162000 |
 | E2 | Ch. 84 water pumps, AA | RoDTEP via Appendix 4RE; Drawback `ineligible` `DBK_AA_DFIA` | 16000 |
 | E3 | Ch. 85 cables, CIF | `MM-FOB-001` (SB FOB = CIF value, no freight/insurance deduction) | 100800 |
 | E4 | Ch. 72 alloy steel | RoDTEP `no rate found` (Ch. 72 not in Appendix 4R; no nearby-code fallback) | 82500 (partial) |
-| E5 | Ch. 84 valves | `MM-CONS-001`, `CMP-GSTIN-001` (bad check character), `CMP-AD-001` | 36000 |
+| E5 | Ch. 84 valves | `MM-CONS-001`, `CMP-GSTIN-001` (GSTIN missing), `CMP-AD-001` (warning) | 36000 |
 | X1 | T1 on 2027-01-05 | Horizon: all schemes `validity must be confirmed` / `HORIZON`, no lookup | 0 (partial) |
 | X2 | T4 on 2026-06-15 | RoDTEP window not in corpus → `validity must be confirmed` / `VALIDITY_NOT_IN_CORPUS` | 56000 (partial) |
 | X3 | T1 on 2026-12-31 | Horizon boundary: still computed | 100000 |

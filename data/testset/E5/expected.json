@@ -15,7 +15,7 @@
     },
     {
       "rule_id": "CMP-AD-001",
-      "severity": "blocker",
+      "severity": "warning",
       "line_no": null
     }
   ],

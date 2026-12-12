@@ -33,9 +33,6 @@ RATE_FILES = {
 # (source, page) pairs whose quote was verified on the page image but is not recoverable from the text layer.
 TEXT_LAYER_EXCEPTIONS = {
     ("RoDTEP/41_Notification_2026_27.pdf", 1): "scanned; OCR garbles dates and the notification number",
-    ("Foreign Trade Policy/FTP2023_Chapter04.pdf", 15): "two-column layout interleaves lines",
-    ("Foreign Trade Policy/FTP2023_Chapter04.pdf", 16): "two-column layout interleaves lines",
-    ("Duty Drawback/csnt77-2023.pdf", 4): "table header cells are extracted out of order",
 }
 
 
@@ -59,7 +56,11 @@ def page_text(source: str, page: int) -> str:
     key = (source, page)
     if key not in _page_cache:
         with pdfplumber.open(path) as doc:
-            _page_cache[key] = norm(doc.pages[page - 1].extract_text() or "")
+            plumber = doc.pages[page - 1].extract_text() or ""
+        # pdfplumber interleaves two-column pages; pypdfium2 follows the content stream order. Accept either.
+        pdfium = pytest.importorskip("pypdfium2")
+        stream = pdfium.PdfDocument(str(path))[page - 1].get_textpage().get_text_range()
+        _page_cache[key] = norm(plumber) + "|" + norm(stream)
     return _page_cache[key]
 
 

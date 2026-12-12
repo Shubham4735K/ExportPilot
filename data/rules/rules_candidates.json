@@ -10,8 +10,16 @@
       "statement": "RoDTEP applies only if the shipping bill date falls in a validity window in data/rates/scheme_validity.csv (RODTEP-W1: 2025-10-01..2026-03-31; RODTEP-W3: 2026-10-01..2026-12-31). Dates in 2026-04-01..2026-09-30 have no notification in the corpus.",
       "outcome": "inside a window: continue; inside the April-September 2026 gap: status 'validity must be confirmed', reason VALIDITY_NOT_IN_CORPUS; after 2026-12-31: status 'validity must be confirmed', reason HORIZON (CLAUDE.md rule 6)",
       "sources": [
-        {"source": "RoDTEP/RODTEP NOTIFICATION 30.09.2025-ENGLISH.pdf", "page": 1, "quote": "the RoDTEP Scheme shall remain in force and be applicable to exports made from Domestic Tariff Area (DTA) units, Advance Authorisation (AA) holders, Special Economic Zone (SEZ) units, and Export Oriented Units (EOUs) up to 31.03.2026."},
-        {"source": "RoDTEP/41_Notification_2026_27.pdf", "page": 1, "quote": "the Remission of Duties and Taxes on Exported Products (RoDTEP) Scheme shall continue up to 31st December 2026"}
+        {
+          "source": "RoDTEP/RODTEP NOTIFICATION 30.09.2025-ENGLISH.pdf",
+          "page": 1,
+          "quote": "the RoDTEP Scheme shall remain in force and be applicable to exports made from Domestic Tariff Area (DTA) units, Advance Authorisation (AA) holders, Special Economic Zone (SEZ) units, and Export Oriented Units (EOUs) up to 31.03.2026."
+        },
+        {
+          "source": "RoDTEP/41_Notification_2026_27.pdf",
+          "page": 1,
+          "quote": "the Remission of Duties and Taxes on Exported Products (RoDTEP) Scheme shall continue up to 31st December 2026"
+        }
       ],
       "effective_from": "2025-10-01",
       "effective_to": "2026-12-31",
@@ -28,8 +36,16 @@
       "statement": "Exports by DTA units use Appendix 4R. Exports by Advance Authorisation holders, EOUs and SEZ units use Appendix 4RE.",
       "outcome": "basis = '4RE' if authorisations contain AA, EOU or SEZ, else '4R'. No 4RE row for the HS code: status 'no rate found', reason NO_4RE_ROW",
       "sources": [
-        {"source": "RoDTEP/RODTEP NOTIFICATION 30.09.2025-ENGLISH.pdf", "page": 1, "quote": "is available in Appendix 4R (for DTA units) and Appendix 4RE (for AA/SEZ/EOU units)"},
-        {"source": "RoDTEP/41_Notification_2026_27.pdf", "page": 1, "quote": "The existing RoDTEP rates and value caps, as notified in Appendix 4R and Appendix 4RE, as applicable on September 30, 2026, shall continue unchanged during the aforesaid period."}
+        {
+          "source": "RoDTEP/RODTEP NOTIFICATION 30.09.2025-ENGLISH.pdf",
+          "page": 1,
+          "quote": "is available in Appendix 4R (for DTA units) and Appendix 4RE (for AA/SEZ/EOU units)"
+        },
+        {
+          "source": "RoDTEP/41_Notification_2026_27.pdf",
+          "page": 1,
+          "quote": "The existing RoDTEP rates and value caps, as notified in Appendix 4R and Appendix 4RE, as applicable on September 30, 2026, shall continue unchanged during the aforesaid period."
+        }
       ],
       "effective_from": "2025-10-01",
       "effective_to": "2026-12-31",
@@ -46,8 +62,16 @@
       "statement": "FTP 2023 para 4.55 lists the categories not eligible for RoDTEP. v1 encodes: (i) export of imported goods under para 2.46 (re-export) -> REEXPORT; (vi) deemed exports -> DEEMED_EXPORT; (vii) DTA supplies to SEZ/FTWZ -> DTA_TO_SEZ; (ix) manufactured in a section 65 warehouse -> SEC65_WAREHOUSE; (xiv) non-EDI port -> NON_EDI. Items (x) AA/DFIA/SAA, (xi) EOU and (xii) SEZ are covered for AA, EOU and SEZ by Appendix 4RE (para 4.55B plus 35/2025 and 41/2026-27); DFIA and Special Advance Authorisation are not named in those notifications and stay ineligible -> DFIA_OR_SAA. EPCG is not in the 4.55 list, so EPCG alone does not exclude RoDTEP.",
       "outcome": "status 'ineligible' with the reason code; no amount",
       "sources": [
-        {"source": "Foreign Trade Policy/FTP2023_Chapter04.pdf", "page": 15, "quote": "The following categories of exports/ exporters shall not be eligible for rebate under RoDTEP Scheme: i. Export of imported goods covered under paragraph 2.46 of FTP."},
-        {"source": "Foreign Trade Policy/FTP2023_Chapter04.pdf", "page": 16, "quote": "x. Products manufactured or exported in discharge of export obligation against an Advance Authorisation or Duty Free Import Authorization or Special Advance Authorisation issued under a duty exemption scheme of relevant Foreign Trade Policy."}
+        {
+          "source": "Foreign Trade Policy/FTP2023_Chapter04.pdf",
+          "page": 15,
+          "quote": "The following categories of exports/ exporters shall not be eligible for rebate under RoDTEP Scheme: i. Export of imported goods covered under paragraph 2.46 of FTP."
+        },
+        {
+          "source": "Foreign Trade Policy/FTP2023_Chapter04.pdf",
+          "page": 16,
+          "quote": "x. Products manufactured or exported in discharge of export obligation against an Advance Authorisation or Duty Free Import Authorization or Special Advance Authorisation issued under a duty exemption scheme of relevant Foreign Trade Policy."
+        }
       ],
       "effective_from": "2023-04-01",
       "effective_to": null,
@@ -65,7 +89,11 @@
       "statement": "Rebate = rate % of FOB value, limited by the value cap per unit where the schedule gives one.",
       "outcome": "amount = min(rate_pct/100 x FOB_INR, cap_per_unit x quantity in the row's UQC); no cap in the row -> rate amount",
       "sources": [
-        {"source": "Foreign Trade Policy/FTP2023_Chapter04.pdf", "page": 15, "quote": "a rebate would be granted to eligible exporters at a notified rate as a percentage of FOB value with a value cap per unit of the exported product, wherever required, on export of items which are categorized under the notified 8 digit HS Code."}
+        {
+          "source": "Foreign Trade Policy/FTP2023_Chapter04.pdf",
+          "page": 15,
+          "quote": "a rebate would be granted to eligible exporters at a notified rate as a percentage of FOB value with a value cap per unit of the exported product, wherever required, on export of items which are categorized under the notified 8 digit HS Code."
+        }
       ],
       "effective_from": "2023-04-01",
       "effective_to": null,
@@ -82,9 +110,21 @@
       "statement": "RoSCTL is in force without a gap from 2021-01-01 to 2026-12-31 (windows ROSCTL-W1..W4 in scheme_validity.csv). The 2026-04-01..2026-09-30 window ends earlier if the 16th Finance Commission scheme was approved before 30.09.2026.",
       "outcome": "outside all windows: no RoSCTL line, and RoDTEP is evaluated normally (no exclusivity)",
       "sources": [
-        {"source": "RoSCTL/Extension875GI.pdf", "page": 160, "quote": "continue the RoSCTL scheme for a period of 2 years beyond 1st April 2024 and upto 31st March 2026"},
-        {"source": "RoSCTL/eGazzete271491.pdf", "page": 2, "quote": "the RoSCTL Scheme is hereby extended up to 30.09.2026 from 31.03.2026 or till the date of approval of the Scheme for the 16th Finance Commission cycle by the competent authority, whichever is earlier"},
-        {"source": "RoSCTL/Extension30sept26.pdf", "page": 1, "quote": "the RoSCTL Scheme is hereby extended for a further period of 3 months with effect from October 01, 2026 to December 31, 2026."}
+        {
+          "source": "RoSCTL/Extension875GI.pdf",
+          "page": 160,
+          "quote": "continue the RoSCTL scheme for a period of 2 years beyond 1st April 2024 and upto 31st March 2026"
+        },
+        {
+          "source": "RoSCTL/eGazzete271491.pdf",
+          "page": 2,
+          "quote": "the RoSCTL Scheme is hereby extended up to 30.09.2026 from 31.03.2026 or till the date of approval of the Scheme for the 16th Finance Commission cycle by the competent authority, whichever is earlier"
+        },
+        {
+          "source": "RoSCTL/Extension30sept26.pdf",
+          "page": 1,
+          "quote": "the RoSCTL Scheme is hereby extended for a further period of 3 months with effect from October 01, 2026 to December 31, 2026."
+        }
       ],
       "effective_from": "2021-01-01",
       "effective_to": "2026-12-31",
@@ -101,8 +141,16 @@
       "statement": "For Chapters 61, 62 and 63 (excluding 6308, 6309, 6310), RoSCTL applies in exclusion of RoDTEP. Other textile chapters may claim RoDTEP.",
       "outcome": "line in scope + RoSCTL row valid on the SB date: RoSCTL eligible; RoDTEP status 'ineligible', reason ROSCTL_EXCLUSIVE (CLAUDE.md rule 5)",
       "sources": [
-        {"source": "RoSCTL/Extension875GI.pdf", "page": 160, "quote": "for apparel/garments (under Chapter 61 and 62) and Made-ups (under Chapter 63) in exclusion of RoDTEP for these Chapters."},
-        {"source": "RoSCTL/Extension875GI.pdf", "page": 156, "quote": "Made-ups shall mean goods falling under Chapter 63 of the Schedule of All Industry Rates (AIR) of drawback excluding tariff items 6308, 6309, 6310 and goods in tariff items 9404 that are excluded from drawback tariff item 6304."}
+        {
+          "source": "RoSCTL/Extension875GI.pdf",
+          "page": 160,
+          "quote": "for apparel/garments (under Chapter 61 and 62) and Made-ups (under Chapter 63) in exclusion of RoDTEP for these Chapters."
+        },
+        {
+          "source": "RoSCTL/Extension875GI.pdf",
+          "page": 156,
+          "quote": "Made-ups shall mean goods falling under Chapter 63 of the Schedule of All Industry Rates (AIR) of drawback excluding tariff items 6308, 6309, 6310 and goods in tariff items 9404 that are excluded from drawback tariff item 6304."
+        }
       ],
       "effective_from": "2021-01-01",
       "effective_to": "2026-12-31",
@@ -119,9 +167,21 @@
       "statement": "RoSCTL rates are the 08.03.2019 Schedules, keyed on the AIR drawback tariff item. Rebate = state component (Schedule 1) + central component (Schedule 2); each component is its own rate % of FOB with its own cap per unit (a blank cap means no cap). Schedules 3 and 4 replace 1 and 2 only when the fabric was imported duty-free under Special Advance Authorisation (not in v1).",
       "outcome": "component amount = min(rate_pct/100 x FOB_INR, cap x qty) or rate amount if no cap; RoSCTL amount = sum of the two components",
       "sources": [
-        {"source": "RoSCTL/Extension875GI.pdf", "page": 157, "quote": "The rates and cap as recommended by Drawback Committee and notified by Ministry of Textiles vide Notification no.14/26/2016-IT (Vol.II) dated 08th March 2019 will be applicable."},
-        {"source": "RoSCTL/RoSCTL_original.pdf", "page": 2, "quote": "The Schedule 1 and 2 are the rates of State and Central taxes and levies respectively, for apparel and made-ups."},
-        {"source": "RoSCTL/Extension875GI.pdf", "page": 156, "quote": "Value in relation to exported apparel/garments and made-ups shall be the Free on Board(FOB) value."}
+        {
+          "source": "RoSCTL/Extension875GI.pdf",
+          "page": 157,
+          "quote": "The rates and cap as recommended by Drawback Committee and notified by Ministry of Textiles vide Notification no.14/26/2016-IT (Vol.II) dated 08th March 2019 will be applicable."
+        },
+        {
+          "source": "RoSCTL/RoSCTL_original.pdf",
+          "page": 2,
+          "quote": "The Schedule 1 and 2 are the rates of State and Central taxes and levies respectively, for apparel and made-ups."
+        },
+        {
+          "source": "RoSCTL/Extension875GI.pdf",
+          "page": 156,
+          "quote": "Value in relation to exported apparel/garments and made-ups shall be the Free on Board(FOB) value."
+        }
       ],
       "effective_from": "2021-01-01",
       "effective_to": "2026-12-31",
@@ -138,8 +198,16 @@
       "statement": "AIR drawback does not apply to goods made in a section 65 warehouse, exported against Advance Authorisation or DFIA, made or exported by a 100% EOU, by a unit in an FTZ/EPZ/SEZ, or under notification 32/1997-Customs. (Special Advance Authorisation has its own proviso: NIL except Ch. 61 and 62 Table rates; not in v1.)",
       "outcome": "status 'ineligible', reasons DBK_SEC65 / DBK_AA_DFIA / DBK_EOU / DBK_SEZ / DBK_NOTF_32_1997",
       "sources": [
-        {"source": "Duty Drawback/csnt77-2023.pdf", "page": 2, "quote": "(ii) manufactured or exported in discharge of export obligation against an Advance Authorisation or Duty-Free Import Authorisation issued under the Duty Exemption Scheme of the relevant Foreign Trade Policy"},
-        {"source": "Duty Drawback/csnt77-2023.pdf", "page": 2, "quote": "(iii) manufactured or exported by a unit licensed as hundred per cent Export Oriented Unit in terms of the provisions of the relevant Foreign Trade Policy;"}
+        {
+          "source": "Duty Drawback/csnt77-2023.pdf",
+          "page": 2,
+          "quote": "(ii) manufactured or exported in discharge of export obligation against an Advance Authorisation or Duty-Free Import Authorisation issued under the Duty Exemption Scheme of the relevant Foreign Trade Policy"
+        },
+        {
+          "source": "Duty Drawback/csnt77-2023.pdf",
+          "page": 2,
+          "quote": "(iii) manufactured or exported by a unit licensed as hundred per cent Export Oriented Unit in terms of the provisions of the relevant Foreign Trade Policy;"
+        }
       ],
       "effective_from": "2023-10-30",
       "effective_to": null,
@@ -156,8 +224,16 @@
       "statement": "Column (4) is the drawback rate (% of FOB, or per unit); column (5) is the maximum per unit of column (3). The schedule has ONE rate column: there is no column A/B (Cenvat availed / not availed) in 77/2023.",
       "outcome": "amount = min(rate_pct/100 x FOB_INR, cap x qty) or rate amount if no cap. cenvat_itc_availed does not change the amount under 77/2023",
       "sources": [
-        {"source": "Duty Drawback/csnt77-2023.pdf", "page": 1, "quote": "The figures shown in column (4) in the said Schedule refer to the rate of drawback expressed as a percentage of the free on board value or the rate per unit quantity of the export goods, as the case may be."},
-        {"source": "Duty Drawback/csnt77-2023.pdf", "page": 4, "quote": "Tariff Item | Description of goods | Unit | Drawback Rate | Drawback cap per unit in Rs."}
+        {
+          "source": "Duty Drawback/csnt77-2023.pdf",
+          "page": 1,
+          "quote": "The figures shown in column (4) in the said Schedule refer to the rate of drawback expressed as a percentage of the free on board value or the rate per unit quantity of the export goods, as the case may be."
+        },
+        {
+          "source": "Duty Drawback/csnt77-2023.pdf",
+          "page": 4,
+          "quote": "Tariff Item | Description of goods | Unit | Drawback Rate | Drawback cap per unit in Rs."
+        }
       ],
       "effective_from": "2023-10-30",
       "effective_to": null,
@@ -174,7 +250,11 @@
       "statement": "Exports under Special Advance Authorisation (para 4.04A): drawback NIL for all chapters except 61 and 62, which use the annexed Table (PDF pages ~146-158).",
       "outcome": "not in v1",
       "sources": [
-        {"source": "Duty Drawback/csnt77-2023.pdf", "page": 2, "quote": "the entries in columns (4) and (5) against the Tariff items in the said Schedule below all Chapters, except Chapter 61 and 62, are NIL, and those in Chapters 61 and 62 are as specified in the Table annexed hereto"}
+        {
+          "source": "Duty Drawback/csnt77-2023.pdf",
+          "page": 2,
+          "quote": "the entries in columns (4) and (5) against the Tariff items in the said Schedule below all Chapters, except Chapter 61 and 62, are NIL, and those in Chapters 61 and 62 are as specified in the Table annexed hereto"
+        }
       ],
       "effective_from": "2023-10-30",
       "effective_to": null,
@@ -191,7 +271,11 @@
       "statement": "Schedules 3 and 4 (AA state and central rates, no caps) apply when only the fabric (including interlining) was imported duty-free under Special Advance Authorisation.",
       "outcome": "not in v1",
       "sources": [
-        {"source": "RoSCTL/RoSCTL_original.pdf", "page": 2, "quote": "Schedules 3 and 4 are the rates of State and Central taxes and levies respectively, applicable for apparel exports when the fabric (including interlining) only has been imported duty free under Special Advance Authorization Scheme."}
+        {
+          "source": "RoSCTL/RoSCTL_original.pdf",
+          "page": 2,
+          "quote": "Schedules 3 and 4 are the rates of State and Central taxes and levies respectively, applicable for apparel exports when the fabric (including interlining) only has been imported duty free under Special Advance Authorization Scheme."
+        }
       ],
       "effective_from": "2019-03-07",
       "effective_to": null,
@@ -203,18 +287,58 @@
     {
       "id": "CMP-CLAIM",
       "area": "compliance",
-      "scheme": "all",
-      "status": "gap",
-      "statement": "Whether RoDTEP/RoSCTL/Drawback must be declared on the shipping bill at filing time.",
-      "outcome": "Corpus only supports Drawback: the electronic shipping bill is itself the drawback claim (Drawback_FAQs, pre-GST JNCH guidance). No RoDTEP/RoSCTL claim-procedure text in the corpus. Ship CMP-CLAIM as a 'warning', not a 'blocker', until a CBIC source is added.",
+      "scheme": "RoDTEP",
+      "status": "shortlisted",
+      "statement": "RoDTEP must be claimed in the shipping bill (RODTEPY, with statement DEC/RD001). If it is not claimed, no RoDTEP accrues, and the claim cannot be changed after the EGM is filed (Bengaluru Customs PN 01/2021). The exporter makes a declaration on the electronic shipping bill to avail the scheme (Mangaluru Customs PN 34/2021, relaying Circular 23/2021-Cus). The corpus states this for RoDTEP only; RoSCTL and Drawback are not covered.",
+      "outcome": "CMP-CLAIM-001: blocker when a RoDTEP line is eligible but RoDTEP is not declared on the shipping bill. The amount is still shown, because the claim can be added before filing.",
       "sources": [
-        {"source": "Duty Drawback/Drawback_FAQs.pdf", "page": 2, "quote": "The electronic shipping bill itself shall be treated as the claim for drawback"}
+        {
+          "source": "RoDTEP/air_pn_01_2021.pdf",
+          "page": 3,
+          "quote": "if RODTEPY is not specifically claimed in the Shipping Bill, no RoDTEP would accrue to the exporter"
+        },
+        {
+          "source": "RoDTEP/air_pn_01_2021.pdf",
+          "page": 3,
+          "quote": "No changes in the claim will be allowed after the filing of the EGM."
+        },
+        {
+          "source": "RoDTEP/mcc_pn_34_2021.pdf",
+          "page": 2,
+          "quote": "For availing the scheme, an exporter is to also make a declaration on the electronic shipping bill"
+        }
       ],
-      "effective_from": null,
+      "effective_from": "2021-01-01",
       "effective_to": null,
-      "verified_by": null,
-      "verified_on": null,
-      "verification": "not verified (OCR'd guidance; page number approximate)",
+      "verified_by": "claude-opus-5-5",
+      "verified_on": "2026-12-12",
+      "verification": "page image",
+      "countersigned_by": null
+    },
+    {
+      "id": "CMP-LUT",
+      "area": "compliance",
+      "scheme": null,
+      "status": "shortlisted",
+      "statement": "Notification 37/2017-Central Tax: a registered person who exports without payment of integrated tax furnishes a Letter of Undertaking in place of a bond. Circular 8/8/2017-GST: the LUT/bond is an a priori requirement for export. So a shipment that neither pays IGST nor quotes an LUT (or bond) is not ready to file.",
+      "outcome": "CMP-LUT-001: blocker when the shipping bill declares neither IGST payment nor LUT/bond, or declares LUT without a reference",
+      "sources": [
+        {
+          "source": "GST/notfctn-37-2017-central-tax.pdf",
+          "page": 1,
+          "quote": "all registered persons who intend to supply goods or services for export without payment of integrated tax shall be eligible to furnish a Letter of Undertaking in place of a bond"
+        },
+        {
+          "source": "GST/master-circular-8-8-2017-GST-lut-bond.pdf",
+          "page": 3,
+          "quote": "As LUT/Bond is a priori requirement for export"
+        }
+      ],
+      "effective_from": "2017-10-04",
+      "effective_to": null,
+      "verification": "page image",
+      "verified_by": "claude-opus-5-5",
+      "verified_on": "2026-12-12",
       "countersigned_by": null
     },
     {
@@ -230,6 +354,250 @@
       "verified_by": null,
       "verified_on": null,
       "verification": "n/a",
+      "countersigned_by": null
+    },
+    {
+      "id": "SB-DECLARATION",
+      "area": "mismatch",
+      "scheme": null,
+      "status": "shortlisted",
+      "statement": "FTP 2023 para 8.02(a): the shipping bill must state the value, quality and description of the goods, and the exporter certifies they accord with the export contract with the buyer or consignee. A shipping bill whose value, quantity, HS code or consignee disagrees with the invoice, packing list or purchase order cannot carry that certification.",
+      "outcome": "MM-VAL-001, MM-QTY-001, MM-HS-001, MM-CONS-001: blocker",
+      "sources": [
+        {
+          "source": "Foreign Trade Policy/Foreign Trade Policy 2023.pdf",
+          "page": 85,
+          "quote": "state the value, quality and description of such goods or services or technology to the best of his knowledge and belief"
+        },
+        {
+          "source": "Foreign Trade Policy/Foreign Trade Policy 2023.pdf",
+          "page": 86,
+          "quote": "the terms of the export contract entered into with the buyer or consignee in pursuance of which the goods or services or technology are being exported and shall subscribe a declaration of the truth of such statement at the foot of such Bill of Entry or Shipping Bill or any other documents. Violation of this provision renders the exporter liable for penal action"
+        }
+      ],
+      "effective_from": "2023-04-01",
+      "effective_to": null,
+      "verification": "page image (FTP pp. 85-86, para 8.02(a))",
+      "verified_by": "claude-opus-5-5",
+      "verified_on": "2026-12-12",
+      "countersigned_by": null
+    },
+    {
+      "id": "DBK-UNIT-BASIS",
+      "area": "mismatch",
+      "scheme": "Drawback",
+      "status": "shortlisted",
+      "statement": "77/2023 notes (4) and (5): drawback is a percentage of the FOB value or a rate per unit quantity, capped per unit. The declared FOB and quantity therefore set the amount.",
+      "outcome": "MM-QTY-001 and MM-FOB-001 are blockers: a wrong quantity or FOB changes the amount",
+      "sources": [
+        {
+          "source": "Duty Drawback/csnt77-2023.pdf",
+          "page": 1,
+          "quote": "The figures shown in column (4) in the said Schedule refer to the rate of drawback expressed as a percentage of the free on board value or the rate per unit quantity of the export goods, as the case may be."
+        },
+        {
+          "source": "Duty Drawback/csnt77-2023.pdf",
+          "page": 1,
+          "quote": "The figures shown in column (5) in the said Schedule refer to the maximum amount of drawback that can be availed of per unit specified in column (3)."
+        }
+      ],
+      "effective_from": "2023-10-30",
+      "effective_to": null,
+      "verification": "page image",
+      "verified_by": "claude-opus-5-5",
+      "verified_on": "2026-12-12",
+      "countersigned_by": null
+    },
+    {
+      "id": "DBK-CLASSIFICATION",
+      "area": "mismatch",
+      "scheme": "Drawback",
+      "status": "shortlisted",
+      "statement": "Drawback FAQ (JNCH): the officer confirms the classification and the system recalculates drawback when it changes. Conflicting HS codes across documents mean the amount cannot be fixed.",
+      "outcome": "MM-HS-001: blocker; incentives 'needs input' HS_CONFLICT",
+      "sources": [
+        {
+          "source": "Duty Drawback/Drawback_FAQs.pdf",
+          "page": 3,
+          "quote": "Superintendent has to confirm whether the goods under drawback claim have been properly classified or not. He can change the classification of the goods and on changing classification; the system recalculates drawback amount."
+        }
+      ],
+      "effective_from": "2023-10-30",
+      "effective_to": null,
+      "verification": "page image (scanned; OCR text matches)",
+      "verified_by": "claude-opus-5-5",
+      "verified_on": "2026-12-12",
+      "countersigned_by": null
+    },
+    {
+      "id": "DBK-PACKING-WEIGHT",
+      "area": "mismatch",
+      "scheme": "Drawback",
+      "status": "shortlisted",
+      "statement": "Drawback FAQ (JNCH): the packing list gives weight/quantity of individual items when drawback is based on unit weight/quantity, so weights and quantities must agree with the shipping bill.",
+      "outcome": "MM-WT-001, MM-QTY-001: blocker",
+      "sources": [
+        {
+          "source": "Duty Drawback/Drawback_FAQs.pdf",
+          "page": 3,
+          "quote": "Packing list giving weight/ quantity of individual items when the drawback is based on unit weight/ quantity."
+        }
+      ],
+      "effective_from": "2023-10-30",
+      "effective_to": null,
+      "verification": "page image (scanned; OCR text matches)",
+      "verified_by": "claude-opus-5-5",
+      "verified_on": "2026-12-12",
+      "countersigned_by": null
+    },
+    {
+      "id": "CIF-DEFINITION",
+      "area": "mismatch",
+      "scheme": null,
+      "status": "shortlisted",
+      "statement": "HTE (Incoterms): under CIF the seller pays the costs and freight to the port of destination and contracts for insurance. So a CIF/CFR invoice value includes freight (and insurance for CIF), which must be deducted to reach the FOB value on which drawback is a percentage (DBK-UNIT-BASIS).",
+      "outcome": "MM-FOB-001: blocker when invoice value - freight - insurance != shipping bill FOB",
+      "sources": [
+        {
+          "source": "Foreign Trade Policy/HTE.pdf",
+          "page": 27,
+          "quote": "The seller must contract for and pay the costs and freight necessary to bring the goods to the named port of destination."
+        },
+        {
+          "source": "Foreign Trade Policy/HTE.pdf",
+          "page": 27,
+          "quote": "The seller also contracts for insurance cover against the buyer’s risk of loss of or damage to the goods during the carriage."
+        }
+      ],
+      "effective_from": "2023-04-01",
+      "effective_to": null,
+      "verification": "page image",
+      "verified_by": "claude-opus-5-5",
+      "verified_on": "2026-12-12",
+      "countersigned_by": null
+    },
+    {
+      "id": "IEC-REQUIRED",
+      "area": "compliance",
+      "scheme": null,
+      "status": "shortlisted",
+      "statement": "FTP 2023 para 2.05(a): no export without an IEC.",
+      "outcome": "CMP-IEC-001: blocker if the shipping bill has no IEC, or the documents give different IECs. Format/PAN-structure checks are not in the corpus (gap G16).",
+      "sources": [
+        {
+          "source": "Foreign Trade Policy/Foreign Trade Policy 2023.pdf",
+          "page": 26,
+          "quote": "No export or import of goods shall be made by any person without obtaining an IEC unless specifically exempted."
+        }
+      ],
+      "effective_from": "2023-04-01",
+      "effective_to": null,
+      "verification": "page image",
+      "verified_by": "claude-opus-5-5",
+      "verified_on": "2026-12-12",
+      "countersigned_by": null
+    },
+    {
+      "id": "GSTIN-REQUIRED",
+      "area": "compliance",
+      "scheme": null,
+      "status": "shortlisted",
+      "statement": "DGFT MSME e-commerce export handbook: an exporter is required to obtain a GST number.",
+      "outcome": "CMP-GSTIN-001: blocker if no GSTIN is given. The GSTIN check character and PAN-in-GSTIN checks are not in the corpus (gap G16).",
+      "sources": [
+        {
+          "source": "Foreign Trade Policy/EcommExportHandbokMSME_E.pdf",
+          "page": 11,
+          "quote": "GSTIN: For exporting from India an exporter is required to obtain a GST number."
+        }
+      ],
+      "effective_from": "2023-04-01",
+      "effective_to": null,
+      "verification": "page image",
+      "verified_by": "claude-opus-5-5",
+      "verified_on": "2026-12-12",
+      "countersigned_by": null
+    },
+    {
+      "id": "AD-CODE",
+      "area": "compliance",
+      "scheme": null,
+      "status": "shortlisted",
+      "statement": "DGFT MSME e-commerce export handbook lists the bank's AD code among key documentation, but only says it 'may be noted'.",
+      "outcome": "CMP-AD-001: warning (not blocker: the corpus wording is not mandatory)",
+      "sources": [
+        {
+          "source": "Foreign Trade Policy/EcommExportHandbokMSME_E.pdf",
+          "page": 11,
+          "quote": "An Indian bank account in the name of the firm is required. The authorised dealer (AD) code of the concerned bank branch may be noted."
+        }
+      ],
+      "effective_from": "2023-04-01",
+      "effective_to": null,
+      "verification": "page image",
+      "verified_by": "claude-opus-5-5",
+      "verified_on": "2026-12-12",
+      "countersigned_by": null
+    },
+    {
+      "id": "MM-INCOTERM",
+      "area": "mismatch",
+      "scheme": null,
+      "status": "gap",
+      "statement": "No corpus text requires the Incoterm to be the same on every document. HTE only describes the Incoterms. MM-INCO-001 does not ship; an Incoterm that changes the FOB is still caught by MM-FOB-001 (gap G15).",
+      "outcome": null,
+      "sources": [],
+      "effective_from": null,
+      "effective_to": null,
+      "verified_by": null,
+      "verified_on": null,
+      "countersigned_by": null
+    },
+    {
+      "id": "MANDATORY-EXPORT-DOCS",
+      "area": "checklist",
+      "scheme": null,
+      "status": "shortlisted",
+      "statement": "FTP 2023 para 2.06(a): mandatory documents for export are (1) bill of lading / airway bill / lorry or railway or postal receipt, (2) commercial invoice cum packing list (separate invoice and packing list also accepted), (3) shipping bill / bill of export.",
+      "outcome": "Checklist: bill_of_lading, invoice, packing_list, shipping_bill are required",
+      "sources": [
+        {
+          "source": "Foreign Trade Policy/Foreign Trade Policy 2023.pdf",
+          "page": 26,
+          "quote": "Mandatory documents required for export of goods from India: 1. Bill of Lading/ Airway Bill/ Lorry Receipt/ Railway Receipt/Postal Receipt 2. Commercial Invoice cum Packing List* 3. Shipping Bill/Bill of Export/ Postal Bill of Export"
+        },
+        {
+          "source": "Foreign Trade Policy/Foreign Trade Policy 2023.pdf",
+          "page": 26,
+          "quote": "Separate Commercial Invoice and Packing List would also be accepted."
+        }
+      ],
+      "effective_from": "2023-04-01",
+      "effective_to": null,
+      "verification": "page image",
+      "verified_by": "claude-opus-5-5",
+      "verified_on": "2026-12-12",
+      "countersigned_by": null
+    },
+    {
+      "id": "DBK-CLAIM-DOCS",
+      "area": "checklist",
+      "scheme": "Drawback",
+      "status": "shortlisted",
+      "statement": "Drawback FAQ (JNCH): a drawback claim is accompanied by a copy of the export contract or letter of credit, and the packing list.",
+      "outcome": "Checklist: purchase_order (export contract) recommended when drawback is claimed; not a mandatory export document",
+      "sources": [
+        {
+          "source": "Duty Drawback/Drawback_FAQs.pdf",
+          "page": 3,
+          "quote": "copy of export contract or letter of credit, as the case may be,"
+        }
+      ],
+      "effective_from": "2023-10-30",
+      "effective_to": null,
+      "verification": "page image (scanned; OCR text matches)",
+      "verified_by": "claude-opus-5-5",
+      "verified_on": "2026-12-12",
       "countersigned_by": null
     }
   ]

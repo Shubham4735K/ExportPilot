@@ -26,7 +26,36 @@
         }
       ],
       "suggested_fix": "Declare FOB 47500.00 on the shipping bill (deduct freight and insurance). Incentives are computed on the declared FOB, so they are overstated until fixed.",
-      "citations": []
+      "citations": [
+        {
+          "key": "DBK-UNIT-BASIS",
+          "source": "Duty Drawback/csnt77-2023.pdf",
+          "page": 1,
+          "quote": "The figures shown in column (4) in the said Schedule refer to the rate of drawback expressed as a percentage of the free on board value or the rate per unit quantity of the export goods, as the case may be.",
+          "chunk_id": null
+        },
+        {
+          "key": "DBK-UNIT-BASIS",
+          "source": "Duty Drawback/csnt77-2023.pdf",
+          "page": 1,
+          "quote": "The figures shown in column (5) in the said Schedule refer to the maximum amount of drawback that can be availed of per unit specified in column (3).",
+          "chunk_id": null
+        },
+        {
+          "key": "CIF-DEFINITION",
+          "source": "Foreign Trade Policy/HTE.pdf",
+          "page": 27,
+          "quote": "The seller must contract for and pay the costs and freight necessary to bring the goods to the named port of destination.",
+          "chunk_id": null
+        },
+        {
+          "key": "CIF-DEFINITION",
+          "source": "Foreign Trade Policy/HTE.pdf",
+          "page": 27,
+          "quote": "The seller also contracts for insurance cover against the buyer’s risk of loss of or damage to the goods during the carriage.",
+          "chunk_id": null
+        }
+      ]
     }
   ],
   "incentives": [
@@ -195,8 +224,8 @@
     "blockers": 1,
     "warnings": 0
   },
-  "engine_version": "engine-bab6e00f9237",
-  "inputs_hash": "47cea7b6f59f8231fdc60825e61fb78e49ddb37ffff0266850cfcd7d6851b704",
+  "engine_version": "engine-369461b49fda",
+  "inputs_hash": "c879a9569b044f8bb84976700028b6d9215b90556aad55d4f55863685d52e54a",
   "rate_date": "2026-11-10",
   "evaluated_at": "2026-12-12T00:00:00Z"
 }

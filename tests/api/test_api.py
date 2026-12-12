@@ -55,8 +55,11 @@ def test_patch_then_reevaluate_after_horizon(client):
 
 def test_checklist(client):
     sid = client.post(f"{API}/shipments", json=T_SHIRTS).json()["id"]
-    docs = [c["doc_type"] for c in client.get(f"{API}/shipments/{sid}/checklist").json()]
-    assert docs[:4] == ["invoice", "packing_list", "shipping_bill", "purchase_order"] and "lut" in docs
+    items = client.get(f"{API}/shipments/{sid}/checklist").json()
+    assert [c["doc_type"] for c in items] == ["invoice", "packing_list", "shipping_bill", "bill_of_lading",
+                                              "purchase_order", "lut", "rodtep_declaration"]  # fmt: skip
+    assert all(c["citations"] for c in items)  # every item cites the corpus
+    assert {c["doc_type"]: c["status"] for c in items}["bill_of_lading"] == "not uploadable"
 
 
 def test_demo_case_and_findings(client):

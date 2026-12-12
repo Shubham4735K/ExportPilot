@@ -1,7 +1,7 @@
 {
   "status": "ok",
-  "engine_version": "engine-bab6e00f9237",
-  "rules": 21,
+  "engine_version": "engine-369461b49fda",
+  "rules": 20,
   "rate_store": "csv",
   "database": "not configured",
   "llm_provider": "fake",

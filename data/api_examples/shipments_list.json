@@ -11,7 +11,7 @@
     "id": "demo-e5",
     "label": "Industrial valves to Sweden, three compliance defects",
     "status": "evaluated",
-    "blockers": 3,
+    "blockers": 2,
     "est_total_inr": "36000.000",
     "updated_at": "2026-12-12T00:00:00Z"
   },

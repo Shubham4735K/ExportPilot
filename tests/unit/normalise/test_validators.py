@@ -7,9 +7,6 @@ from decimal import Decimal
 import pytest
 
 from app.normalise.validators import (
-    gstin_check_char,
-    gstin_problems,
-    iec_problems,
     is_hs8,
     normalise_amount,
     normalise_hs,
@@ -17,32 +14,6 @@ from app.normalise.validators import (
     normalise_uqc,
     parse_decimal,
 )
-
-PAN = "AAACK4321M"  # synthetic
-VALID = "33" + PAN + "1Z" + gstin_check_char("33" + PAN + "1Z")
-
-
-def test_valid_gstin():
-    assert gstin_problems(VALID, PAN) == []
-
-
-def test_gstin_bad_check_char():
-    bad = VALID[:-1] + ("A" if VALID[-1] != "A" else "B")
-    assert gstin_problems(bad) == ["GSTIN check character is wrong"]
-
-
-@pytest.mark.parametrize("value", [None, "", "33AAACK4321M1Z", "33AAACK4321M1ZZZ", "3XAAACK4321M1Z5"])
-def test_gstin_missing_or_malformed(value):
-    assert gstin_problems(value)
-
-
-def test_gstin_pan_must_match_iec():
-    assert "PAN in GSTIN does not match IEC" in gstin_problems(VALID, "AAPFR8765K")
-
-
-@pytest.mark.parametrize(("iec", "ok"), [("AAACK4321M", True), ("0510003921", True), ("AAACK43", False), (None, False)])
-def test_iec(iec, ok):
-    assert (iec_problems(iec) == []) is ok
 
 
 def test_hs_normalisation():

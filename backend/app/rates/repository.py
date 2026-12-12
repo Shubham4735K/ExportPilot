@@ -15,6 +15,7 @@ from typing import Literal, Protocol
 
 from pydantic import ValidationError
 
+from app.corpus import NotACorpusFile, require_corpus_source
 from app.models import Provenance, Scheme
 
 AirTable = Literal["rosctl", "drawback"]
@@ -109,11 +110,23 @@ def _read(path: Path) -> list[dict[str, str]]:
 class CsvRateRepository:
     """Loads data/rates/*.csv once. Used by the app (rates are small) and by tests."""
 
-    def __init__(self, rates_dir: Path) -> None:
+    def __init__(self, rates_dir: Path, manifest: Path | None = None) -> None:
         self._rows: list[RateRow] = []
         self._windows: list[ValidityWindow] = []
         self._air: list[AirMapping] = []
         self._load(rates_dir)
+        self._check_sources(manifest or rates_dir.parent / "manifest.csv")
+
+    def _check_sources(self, manifest: Path) -> None:
+        """Every row must cite a corpus file (CLAUDE.md rule 4): no source outside data/manifest.csv."""
+        named = [(r.row_id, r.provenance) for r in self._rows]
+        named += [(w.window_id, w.provenance) for w in self._windows]
+        named += [(f"{m.hs_code}/{m.table}", m.provenance) for m in self._air]
+        for ident, prov in named:
+            try:
+                require_corpus_source(prov.source, manifest, f"rate row {ident}")
+            except NotACorpusFile as exc:
+                raise RateDataError(str(exc)) from exc
 
     # -- loading ---------------------------------------------------------------------------------
     def _load(self, d: Path) -> None:

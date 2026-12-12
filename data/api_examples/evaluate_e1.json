@@ -167,8 +167,8 @@
     "blockers": 0,
     "warnings": 0
   },
-  "engine_version": "engine-bab6e00f9237",
-  "inputs_hash": "03ad4114bdd4cc3903297ae4f15e1022bc4ace2fc55397284d59ae2230dc8ae8",
+  "engine_version": "engine-369461b49fda",
+  "inputs_hash": "ecf391d9d4482c87fc9b94258e587499a04c1ccd466c012164e13733f3008b1f",
   "rate_date": "2026-11-12",
   "evaluated_at": "2026-12-12T00:00:00Z"
 }

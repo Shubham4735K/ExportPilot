@@ -40,7 +40,43 @@
         }
       ],
       "suggested_fix": "Recount and correct the document that is wrong; the shipping bill quantity is used for incentive caps.",
-      "citations": []
+      "citations": [
+        {
+          "key": "SB-DECLARATION",
+          "source": "Foreign Trade Policy/Foreign Trade Policy 2023.pdf",
+          "page": 85,
+          "quote": "state the value, quality and description of such goods or services or technology to the best of his knowledge and belief",
+          "chunk_id": null
+        },
+        {
+          "key": "SB-DECLARATION",
+          "source": "Foreign Trade Policy/Foreign Trade Policy 2023.pdf",
+          "page": 86,
+          "quote": "the terms of the export contract entered into with the buyer or consignee in pursuance of which the goods or services or technology are being exported and shall subscribe a declaration of the truth of such statement at the foot of such Bill of Entry or Shipping Bill or any other documents. Violation of this provision renders the exporter liable for penal action",
+          "chunk_id": null
+        },
+        {
+          "key": "DBK-UNIT-BASIS",
+          "source": "Duty Drawback/csnt77-2023.pdf",
+          "page": 1,
+          "quote": "The figures shown in column (4) in the said Schedule refer to the rate of drawback expressed as a percentage of the free on board value or the rate per unit quantity of the export goods, as the case may be.",
+          "chunk_id": null
+        },
+        {
+          "key": "DBK-UNIT-BASIS",
+          "source": "Duty Drawback/csnt77-2023.pdf",
+          "page": 1,
+          "quote": "The figures shown in column (5) in the said Schedule refer to the maximum amount of drawback that can be availed of per unit specified in column (3).",
+          "chunk_id": null
+        },
+        {
+          "key": "DBK-PACKING-WEIGHT",
+          "source": "Duty Drawback/Drawback_FAQs.pdf",
+          "page": 3,
+          "quote": "Packing list giving weight/ quantity of individual items when the drawback is based on unit weight/ quantity.",
+          "chunk_id": null
+        }
+      ]
     }
   ],
   "incentives": [
@@ -290,8 +326,8 @@
     "blockers": 1,
     "warnings": 0
   },
-  "engine_version": "engine-bab6e00f9237",
-  "inputs_hash": "d451936b931c90548cb0c4472118a72fa683f9cb522f46ae2641412c8a523c9e",
+  "engine_version": "engine-369461b49fda",
+  "inputs_hash": "d44aa53afd3f977fbf89e1fa72a8aecc0fbdcfeefaf6cebe45b2ac9832713018",
   "rate_date": "2026-11-18",
   "evaluated_at": "2026-12-12T00:00:00Z"
 }

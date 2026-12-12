@@ -2,37 +2,155 @@
   {
     "doc_type": "invoice",
     "required": true,
-    "reason": "Commercial invoice: value, quantity and terms of sale; basis for the shipping bill.",
-    "status": "missing"
+    "reason": "Commercial invoice: FTP 2023 para 2.06(a) lists it as a mandatory document for export (with the packing list).",
+    "status": "missing",
+    "citations": [
+      {
+        "key": "MANDATORY-EXPORT-DOCS",
+        "source": "Foreign Trade Policy/Foreign Trade Policy 2023.pdf",
+        "page": 26,
+        "quote": "Mandatory documents required for export of goods from India: 1. Bill of Lading/ Airway Bill/ Lorry Receipt/ Railway Receipt/Postal Receipt 2. Commercial Invoice cum Packing List* 3. Shipping Bill/Bill of Export/ Postal Bill of Export",
+        "chunk_id": null
+      },
+      {
+        "key": "MANDATORY-EXPORT-DOCS",
+        "source": "Foreign Trade Policy/Foreign Trade Policy 2023.pdf",
+        "page": 26,
+        "quote": "Separate Commercial Invoice and Packing List would also be accepted.",
+        "chunk_id": null
+      }
+    ]
   },
   {
     "doc_type": "packing_list",
     "required": true,
-    "reason": "Packing list: quantities and weights Customs checks against the invoice.",
-    "status": "missing"
+    "reason": "Packing list: FTP 2023 para 2.06(a) lists it as a mandatory document for export (a separate invoice and packing list are accepted).",
+    "status": "missing",
+    "citations": [
+      {
+        "key": "MANDATORY-EXPORT-DOCS",
+        "source": "Foreign Trade Policy/Foreign Trade Policy 2023.pdf",
+        "page": 26,
+        "quote": "Mandatory documents required for export of goods from India: 1. Bill of Lading/ Airway Bill/ Lorry Receipt/ Railway Receipt/Postal Receipt 2. Commercial Invoice cum Packing List* 3. Shipping Bill/Bill of Export/ Postal Bill of Export",
+        "chunk_id": null
+      },
+      {
+        "key": "MANDATORY-EXPORT-DOCS",
+        "source": "Foreign Trade Policy/Foreign Trade Policy 2023.pdf",
+        "page": 26,
+        "quote": "Separate Commercial Invoice and Packing List would also be accepted.",
+        "chunk_id": null
+      }
+    ]
   },
   {
     "doc_type": "shipping_bill",
     "required": true,
-    "reason": "Shipping bill: the legal export declaration; FOB and scheme claims are taken from it.",
-    "status": "missing"
+    "reason": "Shipping bill / bill of export: FTP 2023 para 2.06(a) lists it as a mandatory document for export.",
+    "status": "missing",
+    "citations": [
+      {
+        "key": "MANDATORY-EXPORT-DOCS",
+        "source": "Foreign Trade Policy/Foreign Trade Policy 2023.pdf",
+        "page": 26,
+        "quote": "Mandatory documents required for export of goods from India: 1. Bill of Lading/ Airway Bill/ Lorry Receipt/ Railway Receipt/Postal Receipt 2. Commercial Invoice cum Packing List* 3. Shipping Bill/Bill of Export/ Postal Bill of Export",
+        "chunk_id": null
+      },
+      {
+        "key": "MANDATORY-EXPORT-DOCS",
+        "source": "Foreign Trade Policy/Foreign Trade Policy 2023.pdf",
+        "page": 26,
+        "quote": "Separate Commercial Invoice and Packing List would also be accepted.",
+        "chunk_id": null
+      }
+    ]
+  },
+  {
+    "doc_type": "bill_of_lading",
+    "required": true,
+    "reason": "Bill of lading / airway bill: FTP 2023 para 2.06(a) lists it as a mandatory document for export. Not read by this tool in v1.",
+    "status": "not uploadable",
+    "citations": [
+      {
+        "key": "MANDATORY-EXPORT-DOCS",
+        "source": "Foreign Trade Policy/Foreign Trade Policy 2023.pdf",
+        "page": 26,
+        "quote": "Mandatory documents required for export of goods from India: 1. Bill of Lading/ Airway Bill/ Lorry Receipt/ Railway Receipt/Postal Receipt 2. Commercial Invoice cum Packing List* 3. Shipping Bill/Bill of Export/ Postal Bill of Export",
+        "chunk_id": null
+      },
+      {
+        "key": "MANDATORY-EXPORT-DOCS",
+        "source": "Foreign Trade Policy/Foreign Trade Policy 2023.pdf",
+        "page": 26,
+        "quote": "Separate Commercial Invoice and Packing List would also be accepted.",
+        "chunk_id": null
+      }
+    ]
   },
   {
     "doc_type": "purchase_order",
-    "required": true,
-    "reason": "Purchase order / sales contract: proves the agreed price, quantity and incoterm.",
-    "status": "missing"
+    "required": false,
+    "reason": "Export contract / purchase order: a drawback claim is accompanied by a copy of the export contract or letter of credit (Drawback FAQ).",
+    "status": "missing",
+    "citations": [
+      {
+        "key": "DBK-CLAIM-DOCS",
+        "source": "Duty Drawback/Drawback_FAQs.pdf",
+        "page": 3,
+        "quote": "copy of export contract or letter of credit, as the case may be,",
+        "chunk_id": null
+      }
+    ]
   },
   {
     "doc_type": "lut",
     "required": true,
-    "reason": "LUT (Letter of Undertaking): needed to export without paying IGST.",
-    "status": "missing"
+    "reason": "Letter of Undertaking (or bond): an a priori requirement for export without payment of integrated tax (Circular 8/8/2017-GST).",
+    "status": "not uploadable",
+    "citations": [
+      {
+        "key": "CMP-LUT",
+        "source": "GST/notfctn-37-2017-central-tax.pdf",
+        "page": 1,
+        "quote": "all registered persons who intend to supply goods or services for export without payment of integrated tax shall be eligible to furnish a Letter of Undertaking in place of a bond",
+        "chunk_id": null
+      },
+      {
+        "key": "CMP-LUT",
+        "source": "GST/master-circular-8-8-2017-GST-lut-bond.pdf",
+        "page": 3,
+        "quote": "As LUT/Bond is a priori requirement for export",
+        "chunk_id": null
+      }
+    ]
   },
   {
-    "doc_type": "scheme_declaration",
-    "required": true,
-    "reason": "Declare RoDTEP / RoSCTL / Drawback on the shipping bill at filing.",
-    "status": "missing"
+    "doc_type": "rodtep_declaration",
+    "required": false,
+    "reason": "RoDTEP claim (RODTEPY) and RD001 declaration on the shipping bill: if RoDTEP is not claimed there, no RoDTEP accrues (Customs PN 01/2021).",
+    "status": "not uploadable",
+    "citations": [
+      {
+        "key": "CMP-CLAIM",
+        "source": "RoDTEP/air_pn_01_2021.pdf",
+        "page": 3,
+        "quote": "if RODTEPY is not specifically claimed in the Shipping Bill, no RoDTEP would accrue to the exporter",
+        "chunk_id": null
+      },
+      {
+        "key": "CMP-CLAIM",
+        "source": "RoDTEP/air_pn_01_2021.pdf",
+        "page": 3,
+        "quote": "No changes in the claim will be allowed after the filing of the EGM.",
+        "chunk_id": null
+      },
+      {
+        "key": "CMP-CLAIM",
+        "source": "RoDTEP/mcc_pn_34_2021.pdf",
+        "page": 2,
+        "quote": "For availing the scheme, an exporter is to also make a declaration on the electronic shipping bill",
+        "chunk_id": null
+      }
+    ]
   }
 ]

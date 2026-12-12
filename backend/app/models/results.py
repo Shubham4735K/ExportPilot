@@ -87,7 +87,8 @@ class ChecklistItem(StrictModel):
     doc_type: str
     required: bool
     reason: str
-    status: Literal["missing", "uploaded", "extracted"] = "missing"
+    status: Literal["missing", "uploaded", "extracted", "not uploadable"] = "missing"
+    citations: list[Citation] = Field(min_length=1)
 
 
 class Totals(StrictModel):

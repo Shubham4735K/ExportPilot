@@ -931,10 +931,19 @@
             "enum": [
               "missing",
               "uploaded",
-              "extracted"
+              "extracted",
+              "not uploadable"
             ],
             "title": "Status",
             "default": "missing"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/Citation"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Citations"
           }
         },
         "additionalProperties": false,
@@ -942,7 +951,8 @@
         "required": [
           "doc_type",
           "required",
-          "reason"
+          "reason",
+          "citations"
         ],
         "title": "ChecklistItem"
       },

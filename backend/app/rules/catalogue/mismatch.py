@@ -1,4 +1,9 @@
-"""Cross-document mismatch rules (SPEC R8, R9). Exact match after normalisation; no tolerances (R10 is out)."""
+"""Cross-document mismatch rules (SPEC R8, R9). Exact match after normalisation; no tolerances (R10 is out).
+
+Each rule cites verified corpus candidates in data/rules/rules_candidates.json (CLAUDE.md rule 4):
+SB-DECLARATION is FTP 2023 para 8.02(a); DBK-* are 77/2023 and the JNCH Drawback FAQ; CIF-DEFINITION is HTE.
+MM-INCO-001 is not shipped: no corpus text requires one Incoterm on every document (extraction_gaps G15).
+"""
 
 from __future__ import annotations
 
@@ -15,16 +20,14 @@ from app.normalise.validators import (
 )
 
 from ..helpers import describe, disagreements, doc_values, evidence, make_finding
-from ..registry import finding_rule, project_provenance
-
-P = project_provenance("6.4 Mismatch (R8, R9)")
+from ..registry import finding_rule
 
 
 def _items(s: Shipment) -> range:
     return range(len(s.items))
 
 
-@finding_rule("MM-VAL-001", "mismatch", "blocker", "Invoice value differs between documents", P)
+@finding_rule("MM-VAL-001", "mismatch", "blocker", "Invoice value differs between documents", ["SB-DECLARATION"])
 def invoice_value(s: Shipment) -> list[ValidationFinding]:
     docs = ("invoice", "shipping_bill", "purchase_order")
     currencies = {normalise_code(v) for _, v in doc_values(s, "currency", docs)}
@@ -34,10 +37,17 @@ def invoice_value(s: Shipment) -> list[ValidationFinding]:
     if not diff:
         return []
     return [make_finding("MM-VAL-001", f"Invoice value: {describe(diff)}", refs=evidence(diff, "invoice_value"),
-                         fix="Correct the value so all documents state the same invoice total.")]  # fmt: skip
+                         fix="Correct the value so the shipping bill states the same value as the invoice and the export "
+                             "contract (FTP 2023 para 8.02(a)).")]  # fmt: skip
 
 
-@finding_rule("MM-QTY-001", "mismatch", "blocker", "Quantity differs between documents", P)
+@finding_rule(
+    "MM-QTY-001",
+    "mismatch",
+    "blocker",
+    "Quantity differs between documents",
+    ["SB-DECLARATION", "DBK-UNIT-BASIS", "DBK-PACKING-WEIGHT"],
+)
 def quantity(s: Shipment) -> list[ValidationFinding]:
     out = []
     for n in _items(s):
@@ -58,7 +68,9 @@ def quantity(s: Shipment) -> list[ValidationFinding]:
     return out
 
 
-@finding_rule("MM-HS-001", "mismatch", "blocker", "HS code differs between documents", P)
+@finding_rule(
+    "MM-HS-001", "mismatch", "blocker", "HS code differs between documents", ["SB-DECLARATION", "DBK-CLASSIFICATION"]
+)
 def hs_code(s: Shipment) -> list[ValidationFinding]:
     out = []
     for n in _items(s):
@@ -77,7 +89,9 @@ def hs_code(s: Shipment) -> list[ValidationFinding]:
     return out
 
 
-@finding_rule("MM-WT-001", "mismatch", "blocker", "Weight differs between packing list and shipping bill", P)
+@finding_rule(
+    "MM-WT-001", "mismatch", "blocker", "Weight differs between packing list and shipping bill", ["DBK-PACKING-WEIGHT"]
+)
 def weight(s: Shipment) -> list[ValidationFinding]:
     out = []
     for n in _items(s):
@@ -92,14 +106,14 @@ def weight(s: Shipment) -> list[ValidationFinding]:
     return out
 
 
-@finding_rule("MM-CONS-001", "mismatch", "blocker", "Consignee differs between documents", P)
+@finding_rule("MM-CONS-001", "mismatch", "blocker", "Consignee differs between documents", ["SB-DECLARATION"])
 def consignee(s: Shipment) -> list[ValidationFinding]:
     out = []
     diff = disagreements(doc_values(s, "consignee.name"), normalise_party_name)
     if diff:
         out.append(make_finding("MM-CONS-001", f"Consignee name: {describe(diff)}",
                                 refs=evidence(diff, "consignee.name"),
-                                fix="Use the consignee name exactly as on the purchase order on every document."))  # fmt: skip
+                                fix="Use the consignee named in the export contract on every document (FTP 2023 para 8.02(a))."))  # fmt: skip
     cdiff = disagreements(doc_values(s, "consignee.country"), normalise_code)
     if cdiff:
         out.append(make_finding("MM-CONS-001", f"Consignee country: {describe(cdiff)}",
@@ -107,19 +121,16 @@ def consignee(s: Shipment) -> list[ValidationFinding]:
     return out
 
 
-@finding_rule("MM-INCO-001", "mismatch", "blocker", "Incoterm differs between documents", P)
-def incoterm(s: Shipment) -> list[ValidationFinding]:
-    diff = disagreements(doc_values(s, "incoterm", ("invoice", "purchase_order", "shipping_bill")), normalise_code)
-    if not diff:
-        return []
-    return [make_finding("MM-INCO-001", f"Incoterm: {describe(diff)}", refs=evidence(diff, "incoterm"),
-                         fix="Align the incoterm with the sales contract on every document.")]  # fmt: skip
-
-
 _FREIGHT_TERMS = {"CIF", "CFR"}
 
 
-@finding_rule("MM-FOB-001", "mismatch", "blocker", "FOB on shipping bill not reconciled with CIF/CFR invoice", P)
+@finding_rule(
+    "MM-FOB-001",
+    "mismatch",
+    "blocker",
+    "FOB on shipping bill not reconciled with CIF/CFR invoice",
+    ["DBK-UNIT-BASIS", "CIF-DEFINITION"],
+)
 def fob_reconciliation(s: Shipment) -> list[ValidationFinding]:
     inv = dict(doc_values(s, "incoterm", ("invoice",)))
     if normalise_code(inv.get("invoice")) not in _FREIGHT_TERMS:

@@ -83,8 +83,8 @@
     "blockers": 0,
     "warnings": 0
   },
-  "engine_version": "engine-bab6e00f9237",
-  "inputs_hash": "e0b6b48e31c0b179ef8754ff72383f364159db04856a533fb2e79f4b5e9eaaee",
+  "engine_version": "engine-369461b49fda",
+  "inputs_hash": "e40b6c144c5945b743da568323fb960cead922e5ab734a34ea2c69c852b60620",
   "rate_date": "2027-01-05",
   "evaluated_at": "2026-12-12T00:00:00Z"
 }

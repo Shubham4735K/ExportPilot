@@ -47,7 +47,27 @@ def test_air_mapping_exact(repo):
 
 def _copy_rates(src: Path, dst: Path) -> Path:
     shutil.copytree(src, dst)
+    shutil.copy(src.parent / "manifest.csv", dst.parent / "manifest.csv")
     return dst
+
+
+def test_copy_loads_cleanly(tmp_path, rates_dir):
+    CsvRateRepository(_copy_rates(rates_dir, tmp_path / "rates"))  # baseline for the negative tests below
+
+
+@pytest.mark.parametrize("source", ["SPEC.md", "data/rates/rodtep.csv", "RoDTEP/Appendix 4R (copy).pdf"])
+def test_loader_rejects_non_corpus_source(tmp_path, rates_dir, source):
+    d = _copy_rates(rates_dir, tmp_path / "rates")
+    _edit(d / "rodtep.csv", "4R-5396", "source", source)
+    with pytest.raises(RateDataError, match="not a corpus file"):
+        CsvRateRepository(d)
+
+
+def test_loader_requires_manifest(tmp_path, rates_dir):
+    d = tmp_path / "rates"
+    shutil.copytree(rates_dir, d)
+    with pytest.raises(RateDataError, match="manifest"):
+        CsvRateRepository(d)
 
 
 def _edit(path: Path, row_id: str, field: str, value: str) -> None:
@@ -87,5 +107,6 @@ def test_loader_rejects_duplicate_row_id(tmp_path, rates_dir):
 def test_overlapping_rows_are_an_error_not_a_choice(tmp_path, rates_dir):
     d = _copy_rates(rates_dir, tmp_path / "rates")
     _edit(d / "rodtep.csv", "4R-6010", "hs_code", "52051110")  # two 4R rows for one HS, both valid
+    repo = CsvRateRepository(d)  # loads: overlap is detected at lookup, never resolved by picking one
     with pytest.raises(RateDataError, match="overlapping"):
-        CsvRateRepository(d).rodtep("52051110", "4R", date(2026, 11, 20))
+        repo.rodtep("52051110", "4R", date(2026, 11, 20))

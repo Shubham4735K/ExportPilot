@@ -1,4 +1,5 @@
-"""Rule registry. A rule cannot be registered without complete provenance (CLAUDE.md rule 4).
+"""Rule registry. A rule cannot be registered without complete provenance that points at a corpus file
+(CLAUDE.md rule 4): the source of the rule and of every citation must be listed in data/manifest.csv.
 
 Two kinds of rule:
 - finding rules: Shipment -> list[ValidationFinding] (mismatch, compliance), run by the engine in order;
@@ -11,10 +12,10 @@ import hashlib
 import json
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import date
 from functools import lru_cache
 
 from app.config import get_settings
+from app.corpus import NotACorpusFile, require_corpus_source
 from app.models import Citation, Provenance, Rule, Shipment, ValidationFinding
 
 FindingFn = Callable[[Shipment], list[ValidationFinding]]
@@ -40,21 +41,33 @@ def register(meta: Rule, citations: tuple[Citation, ...] = (), fn: FindingFn | N
     p = meta.provenance
     if not (p.source and p.page and p.effective_from and p.verified_by and p.verified_on):
         raise RuleRegistrationError(f"rule {meta.id}: incomplete provenance")
-    if meta.area in ("eligibility", "amount") and not citations:
-        raise RuleRegistrationError(f"rule {meta.id}: eligibility/amount rules must cite the corpus")
+    if not citations:
+        raise RuleRegistrationError(f"rule {meta.id}: every rule must cite the corpus")
+    manifest = get_settings().data_dir / "manifest.csv"
+    try:
+        require_corpus_source(p.source, manifest, f"rule {meta.id}")
+        for c in citations:
+            require_corpus_source(c.source, manifest, f"rule {meta.id} citation")
+    except NotACorpusFile as exc:
+        raise RuleRegistrationError(str(exc)) from exc
     reg = RegisteredRule(meta=meta, citations=citations, fn=fn)
     _REGISTRY[meta.id] = reg
     return reg
 
 
 def finding_rule(
-    rule_id: str, area: str, severity: str, title: str, provenance: Provenance, version: str = "1"
+    rule_id: str, area: str, severity: str, title: str, cites: list[str], version: str = "1"
 ) -> Callable[[FindingFn], FindingFn]:
-    """Decorator for mismatch/compliance rules."""
+    """Decorator for mismatch/compliance rules. `cites`: verified candidate ids in rules_candidates.json;
+    provenance comes from the first, citations from all."""
+    if not cites:
+        raise RuleRegistrationError(f"rule {rule_id}: cites is empty")
+    prov, citations = _combined(cites)
 
     def wrap(fn: FindingFn) -> FindingFn:
-        meta = Rule(id=rule_id, area=area, severity=severity, title=title, provenance=provenance, version=version)
-        register(meta, fn=fn)
+        meta = Rule(id=rule_id, area=area, severity=severity, title=title, cites=list(cites), provenance=prov,
+                    version=version)  # fmt: skip
+        register(meta, citations=citations, fn=fn)
         return fn
 
     return wrap
@@ -80,19 +93,6 @@ def engine_version() -> str:
 # ---------------------------------------------------------------------------------------------
 # Provenance helpers
 # ---------------------------------------------------------------------------------------------
-def project_provenance(section: str) -> Provenance:
-    """For checks defined by the product spec rather than by a notification (format, cross-document match)."""
-    return Provenance(
-        source="SPEC.md",
-        page=1,
-        effective_from=date(2023, 4, 1),
-        effective_to=None,
-        verified_by="claude-opus-5-5",
-        verified_on=date(2026, 12, 12),
-        notification_ref=f"SPEC.md §{section}",
-    )
-
-
 @lru_cache
 def _candidates() -> dict[str, dict]:
     data = json.loads(get_settings().rules_file.read_text(encoding="utf-8"))
@@ -126,3 +126,10 @@ def decision_rule(rule_id: str, area: str, title: str, candidate_id: str, versio
     meta = Rule(id=rule_id, area=area, severity="info", title=title, cites=[candidate_id], provenance=prov,
                 version=version)  # fmt: skip
     return register(meta, citations=cites)
+
+
+def _combined(candidate_ids: list[str]) -> tuple[Provenance, tuple[Citation, ...]]:
+    prov, cites = corpus_rule(candidate_ids[0])
+    for cid in candidate_ids[1:]:
+        cites += corpus_rule(cid)[1]
+    return prov, cites

@@ -1,16 +1,14 @@
 """Deterministic parsers, validators and normalisers. Pure functions; the one place tolerances would live.
 
 Minimal set needed by the mismatch/compliance rules. Harsh (PLAN H3) extends this module; keep the signatures.
+No IEC/GSTIN format or check-character validation: the structure of those numbers is not in the corpus
+(extraction_gaps G16), so no rule may flag it.
 """
 
 from __future__ import annotations
 
 import re
 from decimal import Decimal, InvalidOperation
-
-_GSTIN_CHARS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-_GSTIN_RE = re.compile(r"^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$")
-_IEC_RE = re.compile(r"^[A-Z0-9]{10}$")
 
 # Shipping-document unit spellings -> schedule UQC (as printed in Appendix 4R / AIR schedules).
 UQC_ALIASES: dict[str, str] = {
@@ -25,40 +23,6 @@ _LEGAL_SUFFIXES = (
     "private limited", "pvt ltd", "pvt", "limited", "ltd", "llp", "llc", "inc", "gmbh", "ag", "ab", "bv",
     "jsc", "co", "company", "corp", "corporation", "plc", "sa", "srl", "spa", "fze", "fzco",
 )  # fmt: skip
-
-
-def gstin_check_char(first14: str) -> str:
-    total = 0
-    for i, ch in enumerate(first14):
-        q, r = divmod(_GSTIN_CHARS.index(ch) * (2 if i % 2 else 1), 36)
-        total += q + r
-    return _GSTIN_CHARS[(36 - total % 36) % 36]
-
-
-def gstin_problems(gstin: str | None, iec: str | None = None) -> list[str]:
-    """Empty list = valid. Checks format, check character, and PAN segment vs a PAN-based IEC."""
-    if not gstin:
-        return ["GSTIN missing"]
-    g = gstin.strip().upper()
-    if len(g) != 15:
-        return [f"GSTIN must be 15 characters (got {len(g)})"]
-    if not _GSTIN_RE.match(g):
-        return ["GSTIN format invalid (expected 2-digit state + PAN + entity + 'Z' + check)"]
-    problems = []
-    # State-code list check deliberately omitted: no state-code table in the corpus (CLAUDE.md rule 2).
-    if gstin_check_char(g[:14]) != g[14]:
-        problems.append("GSTIN check character is wrong")
-    if iec and len(iec) == 10 and re.match(r"^[A-Z]{5}\d{4}[A-Z]$", iec.upper()) and iec.upper() != g[2:12]:
-        problems.append("PAN in GSTIN does not match IEC")
-    return problems
-
-
-def iec_problems(iec: str | None) -> list[str]:
-    if not iec:
-        return ["IEC missing"]
-    if not _IEC_RE.match(iec.strip().upper()):
-        return ["IEC must be 10 alphanumeric characters"]
-    return []
 
 
 def normalise_hs(hs: str | None) -> str | None:

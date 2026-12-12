@@ -22,14 +22,16 @@ There are no other changes.
   - B5: registry and engine.
   - B6: 7 mismatch rules, 5 compliance rules and the checklist.
   - S5/S6: `rules/catalogue/eligibility.py`.
-- **Tests:** `pytest -q` → 223 pass, including all 13 golden cases with exact `Decimal` amounts.
+- **Tests:** `pytest -q` → 229 pass, including all 13 golden cases with exact `Decimal` amounts.
 - **For Amar:** code against `docs/openapi.json`; mock data is in `data/api_examples/` (regenerate with `python scripts/export_openapi.py`). Money is a JSON **string**.
 - **Choices to review:**
   - **No Docker on this machine.** The API reads the CSVs and keeps shipments in memory. The SQL schema exists but is unused.
-  - Mismatch and compliance rules are not in the corpus, so they carry `source: SPEC.md` provenance. Eligibility and amount rules cite the corpus.
+  - **Every rule cites the corpus** (CLAUDE.md rule 4). The registry and the rate loader refuse any source that is not listed in `data/manifest.csv`. Mismatch rules cite FTP 2023 para 8.02(a) (the shipping bill must state value/quality/description in accordance with the export contract), 77/2023 notes (4)/(5), the JNCH Drawback FAQ and HTE (CIF). Compliance rules cite FTP 2.05(a) (IEC) and the DGFT MSME handbook p11 (GSTIN, AD code). All quotes were checked against page images.
+  - **Dropped, because the corpus does not support them:** MM-INCO-001 (G15), CMP-CLAIM-001 for RoSCTL/Drawback (G5), and IEC/GSTIN format and check-character checks (G16). **Restored (2026-12-12, 4 official docs added):** CMP-LUT-001 (blocker; Notf. 37/2017-CT + Circular 8/8/2017-GST) and CMP-CLAIM-001 for RoDTEP (blocker; Customs PN 01/2021 + PN 34/2021). CMP-AD-001 is a **warning**: the corpus only says the AD code "may be noted".
+  - The checklist cites FTP 2.06(a) (bill of lading, invoice cum packing list, shipping bill), Drawback FAQ (purchase order optional), GST LUT (required when IGST is not paid), and Customs PN 01/2021 + 34/2021 (`rodtep_declaration`). No authorisation-copy items.
   - Q9: a cap that cannot be applied (no quantity, or a UQC that differs from the cap's unit) gives `needs input` with the rate amount shown, never a silent uncapped amount.
   - Checks run only on document-mode shipments. Manual mode goes straight to incentives.
-- **Harsh:** validators H3 are in `app/normalise/validators.py` (GSTIN check character, PAN vs IEC, UQC aliases, name normalisation). Extend them there. `normalise/build.py::shipment_from_fixture` shows the `per_document` shape that extraction must produce.
+- **Harsh:** validators H3 are in `app/normalise/validators.py` (HS, UQC aliases, decimals, name normalisation; no IEC/GSTIN format checks, gap G16). Extend them there. `normalise/build.py::shipment_from_fixture` shows the `per_document` shape that extraction must produce.
 - **Blocked on others:**
   - B8: uploads are stored but marked `failed` with a "enter manually" warning until Harsh's extractor (H4/H5) lands.
   - B9: `/ask` waits for Shivam's V5.
@@ -48,7 +50,7 @@ The corpus pass is finished. Where this plan and the corpus disagree, the corpus
 | `test_citations.py` | `tests/unit/test_corpus_data.py` (span checks, provenance, golden totals; 41 tests) |
 | Golden T1–T5, E1–E5 | Plus X1 (horizon), X2 (RoDTEP gap), X3 (horizon boundary). See `data/testset/README.md` |
 
-Open questions answered by the corpus: Q5 (RoSCTL has a central/state split), Q6 (RoSCTL runs to 2026-12-31 with no gap; the hero demo is fine on any SB date from 2026-10-01 to 2026-12-31), Q7 (EPCG is not a RoDTEP exclusion; 4RE is in force for AA/SEZ/EOU), Q8 (AA/DFIA/EOU/SEZ exports get no AIR drawback; there is no column A/B), Q11 (`41_Notification_2026_27` ends on 2026-12-31). Q3 (SB vs LEO date) and Q10 (CMP-CLAIM) remain open; the corpus has no CBIC procedure text (gap G5).
+Open questions answered by the corpus: Q5 (RoSCTL has a central/state split), Q6 (RoSCTL runs to 2026-12-31 with no gap; the hero demo is fine on any SB date from 2026-10-01 to 2026-12-31), Q7 (EPCG is not a RoDTEP exclusion; 4RE is in force for AA/SEZ/EOU), Q8 (AA/DFIA/EOU/SEZ exports get no AIR drawback; there is no column A/B), Q10 (CMP-CLAIM restored for RoDTEP via Customs PN 01/2021 + 34/2021; RoSCTL still open under G5), Q11 (`41_Notification_2026_27` ends on 2026-12-31). Q3 (SB vs LEO date) remains open.
 
 ---
 
@@ -280,9 +282,9 @@ class EvaluationResult(BaseModel):
 ```
  0. Snapshot     inputs_hash = sha256(canonical JSON of shipment); engine_version = hash of all rule versions
  1. Checklist    CL-* → findings(area="checklist")
- 2. Mismatch     MM-VAL, MM-QTY, MM-HS, MM-WT, MM-CONS, MM-INCO, MM-FOB over shipment.per_document
+ 2. Mismatch     MM-VAL, MM-QTY, MM-HS, MM-WT, MM-CONS, MM-FOB over shipment.per_document (MM-INCO dropped: G15)
                  (values already normalised by Harsh's normalise/, exact compare)
- 3. Compliance   CMP-IEC, CMP-GSTIN, CMP-AD, CMP-LUT
+ 3. Compliance   CMP-IEC, CMP-GSTIN (missing only), CMP-AD (warning), CMP-LUT (blocker)
  4. Rate date    rate_date = sb_date (manual mode: user's expected date, else `today`)
                  → missing → every scheme line "needs input" (MISSING_SB_DATE); jump to 9
  5. HORIZON GATE rate_date > 2026-12-31 → every scheme line status "validity must be confirmed",
@@ -310,7 +312,7 @@ class EvaluationResult(BaseModel):
                       cap present & (qty missing or unit differs)    → warning, cap not applied (Q9)
                       amount = min(available); binding = which one; status "eligible"
                       Decimal throughout, no rounding (rounding happens at display only)
- 7. Claim check  CMP-CLAIM: eligible scheme not declared on SB → blocker finding (amount still shown)
+ 7. Claim check  CMP-CLAIM-001: RoDTEP eligible & not declared on SB -> blocker finding (amount still shown; Customs PN 01/2021 + 34/2021)
  8. Totals       sum only lines whose status is "eligible"; totals_partial = any other status present
  9. Audit        persist {rule_id, rule_version, engine_version, inputs_hash, output} per rule fired
 ```
@@ -514,7 +516,7 @@ Precision rule: any finding the engine reports that is not listed in `findings` 
 | Q7 | EPCG treatment for RoDTEP, and whether 4RE is in force on the demo SB dates (`Notification No. 39`, `Notification+No.15+dt.+30.04.2026`, `41_Notification_2026_27`) | Shubham · H+4 |
 | Q8 | Drawback conditions for AA/EPCG exports and the column A/B definitions (`csnt77-2023`, `csnt33-2024`, `Drawback_FAQs`) | Shubham · H+4 |
 | Q9 | Cap with unit mismatch: SPEC returns the rate-based amount with a warning. That can **overstate** the claim, because the real amount is `min(rate, cap)`. Proposal: status `needs input` (reason `CAP_UNIT_MISMATCH`) with `amount_by_rate` shown as an upper bound, not as `amount` | Shubham + Backend · H+10 |
-| Q10 | CMP-CLAIM: the exact corpus wording on whether benefits must be declared on the SB at filing | Shubham · H+8 |
+| Q10 | ~~CMP-CLAIM~~ Restored for RoDTEP via Customs PN 01/2021 + 34/2021; RoSCTL still open (G5) | Shubham · done (RoDTEP) |
 | Q11 | Does `41_Notification_2026_27.pdf` move any validity beyond 2026-12-31? If it does, the horizon in CLAUDE.md rule 6 stays (it is a hard rule), but the UI message should name the notification | Shubham · H+4 |
 
 ### Risks
