@@ -1,0 +1,55 @@
+{
+  "case_id": "T5",
+  "synthetic": true,
+  "label": "Re-export of polyester shirting to UAE, no LUT/IGST",
+  "family": "textile",
+  "transport_mode": "sea",
+  "destination_country": "AE",
+  "incoterm": "FOB",
+  "currency": "USD",
+  "sb_number": "SBT50001",
+  "sb_date": "2026-11-25",
+  "exporter": {
+    "name": "Kaveri Knit Exports Pvt Ltd",
+    "address": "14 Avinashi Road, Tiruppur, Tamil Nadu 641602",
+    "iec": "AAACK4321M",
+    "gstin": "33AAACK4321M1ZQ",
+    "ad_code": "6390005"
+  },
+  "consignee": {
+    "name": "Al Noor Fabrics Trading LLC",
+    "address": "Warehouse 12, Al Qusais, Dubai",
+    "country": "AE"
+  },
+  "igst_payment": null,
+  "lut_ref": null,
+  "schemes_declared": [
+    "RoDTEP",
+    "Drawback"
+  ],
+  "authorisations": [],
+  "cenvat_itc_availed": null,
+  "is_reexport": true,
+  "freight_fc": "0",
+  "insurance_fc": "0",
+  "items": [
+    {
+      "line_no": 0,
+      "hs_code": "54075210",
+      "description": "Polyester shirting fabric (imported, re-exported as is)",
+      "quantity": "8000",
+      "uqc": "SQM",
+      "unit_price_fc": "0.95",
+      "amount_fc": "7600.00",
+      "fob_inr": "640000",
+      "net_weight_kg": "1450",
+      "gross_weight_kg": "1530"
+    }
+  ],
+  "per_document": {
+    "invoice": {},
+    "packing_list": {},
+    "shipping_bill": {},
+    "purchase_order": {}
+  }
+}

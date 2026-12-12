@@ -1,0 +1,7 @@
+row_id,air_item,component,description,uqc,rate_pct,cap_per_unit,notification_ref,source,page,effective_from,effective_to,verified_by,verified_on
+RS1-610901,610901,state,"T-shirts, singlets and other vests, knitted or crocheted - Of Cotton",Piece,2.90,13.8,MoT 14/26/2016-IT (Vol.II) dated 08.03.2019 - Schedule 1,RoSCTL/RoSCTL_original.pdf,5,2019-03-07,,claude-opus-5-5,2026-12-12
+RS2-610901,610901,central,"T-shirts, singlets and other vests, knitted or crocheted - Of Cotton",Piece,2.00,,MoT 14/26/2016-IT (Vol.II) dated 08.03.2019 - Schedule 2,RoSCTL/RoSCTL_original.pdf,18,2019-03-07,,claude-opus-5-5,2026-12-12
+RS1-620501,620501,state,Men's or boys' shirts - Of Cotton,Piece,3.60,37.4,MoT 14/26/2016-IT (Vol.II) dated 08.03.2019 - Schedule 1,RoSCTL/RoSCTL_original.pdf,10,2019-03-07,,claude-opus-5-5,2026-12-12
+RS2-620501,620501,central,Men's or boys' shirts - Of Cotton,Piece,2.45,25.5,MoT 14/26/2016-IT (Vol.II) dated 08.03.2019 - Schedule 2,RoSCTL/RoSCTL_original.pdf,23,2019-03-07,,claude-opus-5-5,2026-12-12
+RS1-630201,630201,state,"Bed linen, table linen, toilet linen and kitchen linen - Of Cotton",Kg,5.00,50.0,MoT 14/26/2016-IT (Vol.II) dated 08.03.2019 - Schedule 1,RoSCTL/RoSCTL_original.pdf,14,2019-03-07,,claude-opus-5-5,2026-12-12
+RS2-630201,630201,central,"Bed linen, table linen, toilet linen and kitchen linen - Of Cotton",Kg,3.20,32.0,MoT 14/26/2016-IT (Vol.II) dated 08.03.2019 - Schedule 2,RoSCTL/RoSCTL_original.pdf,27,2019-03-07,,claude-opus-5-5,2026-12-12

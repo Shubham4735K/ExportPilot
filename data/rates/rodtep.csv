@@ -1,0 +1,8 @@
+row_id,hs_code,appendix,description,uqc,rate_pct,cap_per_unit,notification_ref,source,page,effective_from,effective_to,verified_by,verified_on
+4R-5396,52051110,4R,Grey (cotton yarn),Kg,3.4,10,Appendix 4R w.e.f. 10.10.2024 (Notification No. 32 dated 30.09.2024),RoDTEP/Appendix+4R+wef+10th+October+2024.pdf,127,2024-10-10,,claude-opus-5-5,2026-12-12
+4R-6010,54075210,4R,Polyester shirtings,m2,2.3,2,Appendix 4R w.e.f. 10.10.2024 (Notification No. 32 dated 30.09.2024),RoDTEP/Appendix+4R+wef+10th+October+2024.pdf,140,2024-10-10,,claude-opus-5-5,2026-12-12
+4R-7188,73029010,4R,Material for joining or fixing rails,Kg,1.5,3.6,Appendix 4R w.e.f. 10.10.2024 (Notification No. 32 dated 30.09.2024),RoDTEP/Appendix+4R+wef+10th+October+2024.pdf,167,2024-10-10,,claude-opus-5-5,2026-12-12
+4R-8075,84137010,4R,Primarily designed to handle water,u,0.9,,Appendix 4R w.e.f. 10.10.2024 (Notification No. 32 dated 30.09.2024),RoDTEP/Appendix+4R+wef+10th+October+2024.pdf,190,2024-10-10,,claude-opus-5-5,2026-12-12
+4R-8976,84818030,4R,"Industrial valves (excluding pressure-reducing valves, and thermostatically controlled valves)",Kg,0.9,,Appendix 4R w.e.f. 10.10.2024 (Notification No. 32 dated 30.09.2024),RoDTEP/Appendix+4R+wef+10th+October+2024.pdf,210,2024-10-10,,claude-opus-5-5,2026-12-12
+4R-9621,85444999,4R,Other (insulated electric conductors),m,0.7,,Appendix 4R w.e.f. 10.10.2024 (Notification No. 32 dated 30.09.2024),RoDTEP/Appendix+4R+wef+10th+October+2024.pdf,226,2024-10-10,,claude-opus-5-5,2026-12-12
+4RE-8075,84137010,4RE,Primarily designed to handle water,u,0.5,,Appendix 4RE w.e.f. 10.10.2024 (Notification No 32 dated 30.09.2024),RoDTEP/Appendix+4RE+wef+10+October+2024.pdf,117,2024-10-10,,claude-opus-5-5,2026-12-12

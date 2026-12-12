@@ -1,0 +1,53 @@
+{
+  "case_id": "E4",
+  "synthetic": true,
+  "sb_date": "2026-11-05",
+  "findings": [],
+  "incentives": [
+    {
+      "scheme": "RoDTEP",
+      "line_no": 0,
+      "hs_code": "72287010",
+      "status": "no rate found",
+      "basis": null,
+      "reason_codes": [
+        "NO_RATE_ROW"
+      ],
+      "amount": null
+    },
+    {
+      "scheme": "Drawback",
+      "line_no": 0,
+      "hs_code": "72287010",
+      "status": "eligible",
+      "basis": null,
+      "reason_codes": [],
+      "components": [
+        {
+          "rate_row_id": "DBK-722899",
+          "rate_pct": "1.5",
+          "cap_per_unit": null,
+          "uqc": null,
+          "amount_by_rate": "82500.000",
+          "amount_by_cap": null,
+          "amount": "82500.000",
+          "binding": "rate",
+          "worked": "1.5% x 5500000 = 82500.000; no cap in schedule"
+        }
+      ],
+      "amount": "82500.000",
+      "binding": "rate"
+    }
+  ],
+  "totals": {
+    "RoDTEP": "0",
+    "RoSCTL": "0",
+    "Drawback": "82500.000",
+    "total": "82500.000"
+  },
+  "totals_partial": true,
+  "note": "72287010 is synthetic. SPEC asked for an older-notification case; the corpus has no older RoDTEP schedule, so E4 tests CLAUDE.md rule 7 (no nearby-code fallback) instead.",
+  "hand_checked_by": "claude-opus-5-5 (worked by hand, re-derived by scripts/build_golden.py)",
+  "countersigned_by": null,
+  "generated_on": "2026-12-12"
+}

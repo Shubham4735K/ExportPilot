@@ -1,0 +1,57 @@
+{
+  "case_id": "E5",
+  "synthetic": true,
+  "label": "Industrial valves to Sweden, three compliance defects",
+  "family": "engineering",
+  "transport_mode": "sea",
+  "destination_country": "SE",
+  "incoterm": "FOB",
+  "currency": "USD",
+  "sb_number": "SBE50001",
+  "sb_date": "2026-11-28",
+  "exporter": {
+    "name": "Rajkot Precision Engineering LLP",
+    "address": "Plot 22, GIDC Metoda, Rajkot, Gujarat 360021",
+    "iec": "AAPFR8765K",
+    "gstin": "24AAPFR8765K1ZA",
+    "ad_code": null
+  },
+  "consignee": {
+    "name": "Nordic Valve Systems AB",
+    "address": "Industrigatan 4, 211 24 Malmo",
+    "country": "SE"
+  },
+  "igst_payment": "LUT",
+  "lut_ref": "AD330000E5LUT",
+  "schemes_declared": [
+    "RoDTEP",
+    "Drawback"
+  ],
+  "authorisations": [],
+  "cenvat_itc_availed": null,
+  "is_reexport": false,
+  "freight_fc": "0",
+  "insurance_fc": "0",
+  "items": [
+    {
+      "line_no": 0,
+      "hs_code": "84818030",
+      "description": "Cast steel gate valves, industrial, DN100",
+      "quantity": "2500",
+      "uqc": "KGS",
+      "unit_price_fc": "7.20",
+      "amount_fc": "18000.00",
+      "fob_inr": "1500000",
+      "net_weight_kg": "2500",
+      "gross_weight_kg": "2750"
+    }
+  ],
+  "per_document": {
+    "invoice": {},
+    "packing_list": {},
+    "shipping_bill": {
+      "consignee.name": "Nordic Flow Systems AB"
+    },
+    "purchase_order": {}
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "case_id": "E2",
+  "synthetic": true,
+  "sb_date": "2026-11-26",
+  "findings": [],
+  "incentives": [
+    {
+      "scheme": "RoDTEP",
+      "line_no": 0,
+      "hs_code": "84137010",
+      "status": "eligible",
+      "basis": "4RE",
+      "reason_codes": [],
+      "components": [
+        {
+          "rate_row_id": "4RE-8075",
+          "rate_pct": "0.5",
+          "cap_per_unit": null,
+          "uqc": "u",
+          "amount_by_rate": "16000.000",
+          "amount_by_cap": null,
+          "amount": "16000.000",
+          "binding": "rate",
+          "worked": "0.5% x 3200000 = 16000.000; no cap in schedule"
+        }
+      ],
+      "amount": "16000.000",
+      "binding": "rate"
+    },
+    {
+      "scheme": "Drawback",
+      "line_no": 0,
+      "hs_code": "84137010",
+      "status": "ineligible",
+      "basis": null,
+      "reason_codes": [
+        "DBK_AA_DFIA"
+      ],
+      "amount": null
+    }
+  ],
+  "totals": {
+    "RoDTEP": "16000.000",
+    "RoSCTL": "0",
+    "Drawback": "0",
+    "total": "16000.000"
+  },
+  "totals_partial": false,
+  "note": null,
+  "hand_checked_by": "claude-opus-5-5 (worked by hand, re-derived by scripts/build_golden.py)",
+  "countersigned_by": null,
+  "generated_on": "2026-12-12"
+}

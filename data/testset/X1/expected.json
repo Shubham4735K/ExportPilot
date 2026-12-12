@@ -1,0 +1,52 @@
+{
+  "case_id": "X1",
+  "synthetic": true,
+  "sb_date": "2027-01-05",
+  "findings": [],
+  "incentives": [
+    {
+      "scheme": "RoSCTL",
+      "line_no": 0,
+      "hs_code": "61091000",
+      "status": "validity must be confirmed",
+      "basis": null,
+      "reason_codes": [
+        "HORIZON"
+      ],
+      "amount": null
+    },
+    {
+      "scheme": "RoDTEP",
+      "line_no": 0,
+      "hs_code": "61091000",
+      "status": "validity must be confirmed",
+      "basis": null,
+      "reason_codes": [
+        "HORIZON"
+      ],
+      "amount": null
+    },
+    {
+      "scheme": "Drawback",
+      "line_no": 0,
+      "hs_code": "61091000",
+      "status": "validity must be confirmed",
+      "basis": null,
+      "reason_codes": [
+        "HORIZON"
+      ],
+      "amount": null
+    }
+  ],
+  "totals": {
+    "RoDTEP": "0",
+    "RoSCTL": "0",
+    "Drawback": "0",
+    "total": "0"
+  },
+  "totals_partial": true,
+  "note": null,
+  "hand_checked_by": "claude-opus-5-5 (worked by hand, re-derived by scripts/build_golden.py)",
+  "countersigned_by": null,
+  "generated_on": "2026-12-12"
+}

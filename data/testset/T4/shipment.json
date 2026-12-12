@@ -1,0 +1,57 @@
+{
+  "case_id": "T4",
+  "synthetic": true,
+  "label": "Grey cotton yarn to Bangladesh",
+  "family": "textile",
+  "transport_mode": "sea",
+  "destination_country": "BD",
+  "incoterm": "FOB",
+  "currency": "USD",
+  "sb_number": "SBT40001",
+  "sb_date": "2026-11-20",
+  "exporter": {
+    "name": "Kaveri Knit Exports Pvt Ltd",
+    "address": "14 Avinashi Road, Tiruppur, Tamil Nadu 641602",
+    "iec": "AAACK4321M",
+    "gstin": "33AAACK4321M1ZQ",
+    "ad_code": "6390005"
+  },
+  "consignee": {
+    "name": "Meghna Spinning & Weaving Ltd",
+    "address": "Plot 9, Tongi I/A, Gazipur 1710",
+    "country": "BD"
+  },
+  "igst_payment": "LUT",
+  "lut_ref": "AD330000T4LUT",
+  "schemes_declared": [
+    "RoDTEP",
+    "Drawback"
+  ],
+  "authorisations": [],
+  "cenvat_itc_availed": true,
+  "is_reexport": false,
+  "freight_fc": "0",
+  "insurance_fc": "0",
+  "items": [
+    {
+      "line_no": 0,
+      "hs_code": "52051110",
+      "description": "Grey cotton yarn 30s Ne, single, uncombed",
+      "quantity": "10000",
+      "uqc": "KGS",
+      "unit_price_fc": "3.40",
+      "amount_fc": "34000.00",
+      "fob_inr": "2800000",
+      "net_weight_kg": "10000",
+      "gross_weight_kg": "10350",
+      "fibre": "cotton 100%",
+      "yarn_count_ne": "30"
+    }
+  ],
+  "per_document": {
+    "invoice": {},
+    "packing_list": {},
+    "shipping_bill": {},
+    "purchase_order": {}
+  }
+}

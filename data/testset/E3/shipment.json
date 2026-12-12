@@ -1,0 +1,57 @@
+{
+  "case_id": "E3",
+  "synthetic": true,
+  "label": "Insulated cables to Sri Lanka, CIF/FOB not reconciled",
+  "family": "engineering",
+  "transport_mode": "sea",
+  "destination_country": "LK",
+  "incoterm": "CIF",
+  "currency": "USD",
+  "sb_number": "SBE30001",
+  "sb_date": "2026-11-10",
+  "exporter": {
+    "name": "Rajkot Precision Engineering LLP",
+    "address": "Plot 22, GIDC Metoda, Rajkot, Gujarat 360021",
+    "iec": "AAPFR8765K",
+    "gstin": "24AAPFR8765K1ZD",
+    "ad_code": "0280014"
+  },
+  "consignee": {
+    "name": "Lanka Power Distributors (Pvt) Ltd",
+    "address": "88 Baseline Road, Colombo 09",
+    "country": "LK"
+  },
+  "igst_payment": "LUT",
+  "lut_ref": "AD330000E3LUT",
+  "schemes_declared": [
+    "RoDTEP",
+    "Drawback"
+  ],
+  "authorisations": [],
+  "cenvat_itc_availed": null,
+  "is_reexport": false,
+  "freight_fc": "2000",
+  "insurance_fc": "500",
+  "items": [
+    {
+      "line_no": 0,
+      "hs_code": "85444999",
+      "description": "PVC insulated copper power cable",
+      "quantity": "12500",
+      "uqc": "MTR",
+      "unit_price_fc": "4.00",
+      "amount_fc": "50000.00",
+      "fob_inr": "4200000",
+      "net_weight_kg": "5600",
+      "gross_weight_kg": "6100"
+    }
+  ],
+  "per_document": {
+    "invoice": {},
+    "packing_list": {},
+    "shipping_bill": {
+      "fob_fc": "50000.00"
+    },
+    "purchase_order": {}
+  }
+}

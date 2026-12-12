@@ -1,0 +1,53 @@
+{
+  "case_id": "X2",
+  "synthetic": true,
+  "sb_date": "2026-06-15",
+  "findings": [],
+  "incentives": [
+    {
+      "scheme": "RoDTEP",
+      "line_no": 0,
+      "hs_code": "52051110",
+      "status": "validity must be confirmed",
+      "basis": null,
+      "reason_codes": [
+        "VALIDITY_NOT_IN_CORPUS"
+      ],
+      "amount": null
+    },
+    {
+      "scheme": "Drawback",
+      "line_no": 0,
+      "hs_code": "52051110",
+      "status": "eligible",
+      "basis": null,
+      "reason_codes": [],
+      "components": [
+        {
+          "rate_row_id": "DBK-520501",
+          "rate_pct": "2.0",
+          "cap_per_unit": "9.4",
+          "uqc": "Kg",
+          "amount_by_rate": "56000.00",
+          "amount_by_cap": "94000.0",
+          "amount": "56000.00",
+          "binding": "rate",
+          "worked": "2.0% x 2800000 = 56000.00; cap 9.4 x 10000 Kg = 94000.0; min -> 56000.00 (rate binds)"
+        }
+      ],
+      "amount": "56000.00",
+      "binding": "rate"
+    }
+  ],
+  "totals": {
+    "RoDTEP": "0",
+    "RoSCTL": "0",
+    "Drawback": "56000.00",
+    "total": "56000.00"
+  },
+  "totals_partial": true,
+  "note": "Notification 74/2025-26 (RoDTEP to 30.09.2026) exists but is not in the corpus (extraction_gaps G2).",
+  "hand_checked_by": "claude-opus-5-5 (worked by hand, re-derived by scripts/build_golden.py)",
+  "countersigned_by": null,
+  "generated_on": "2026-12-12"
+}

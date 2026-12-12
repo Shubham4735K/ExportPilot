@@ -1,0 +1,9 @@
+row_id,tariff_item,description,uqc,rate_pct,cap_per_unit,notification_ref,source,page,effective_from,effective_to,verified_by,verified_on
+DBK-520501,520501,"Cotton yarn - Grey, of less than 50 counts",Kg,2.0,9.4,77/2023-Customs (N.T.),Duty Drawback/csnt77-2023.pdf,54,2023-10-30,,claude-opus-5-5,2026-12-12
+DBK-610901,610901,"T-shirts, singlets and other vests - Of Cotton",Piece,3.1,12,77/2023-Customs (N.T.),Duty Drawback/csnt77-2023.pdf,74,2023-10-30,,claude-opus-5-5,2026-12-12
+DBK-620501,620501,Men's or boys' shirts - Of Cotton,Piece,2.4,26.3,77/2023-Customs (N.T.),Duty Drawback/csnt77-2023.pdf,81,2023-10-30,,claude-opus-5-5,2026-12-12
+DBK-630201,630201,"Bed linen, table linen, toilet linen and kitchen linen - Of Cotton",Kg,2.6,40.5,77/2023-Customs (N.T.),Duty Drawback/csnt77-2023.pdf,90,2023-10-30,,claude-opus-5-5,2026-12-12
+DBK-7302,7302,"Railway or tramway track construction material of iron or steel (heading-level entry)",,1.5,,77/2023-Customs (N.T.),Duty Drawback/csnt77-2023.pdf,103,2023-10-30,,claude-opus-5-5,2026-12-12
+DBK-722899,722899,Other bars and rods of other alloy steel - Others,,1.5,,77/2023-Customs (N.T.),Duty Drawback/csnt77-2023.pdf,103,2023-10-30,,claude-opus-5-5,2026-12-12
+DBK-848199,848199,"Taps, cocks, valves and similar appliances - Others",,1.5,,77/2023-Customs (N.T.),Duty Drawback/csnt77-2023.pdf,120,2023-10-30,,claude-opus-5-5,2026-12-12
+DBK-854499,854499,Insulated wire and cable - Others,,1.7,,77/2023-Customs (N.T.),Duty Drawback/csnt77-2023.pdf,125,2023-10-30,,claude-opus-5-5,2026-12-12

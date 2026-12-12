@@ -1,0 +1,56 @@
+{
+  "case_id": "E2",
+  "synthetic": true,
+  "label": "Water pumps under Advance Authorisation to Saudi Arabia",
+  "family": "engineering",
+  "transport_mode": "sea",
+  "destination_country": "SA",
+  "incoterm": "FOB",
+  "currency": "USD",
+  "sb_number": "SBE20001",
+  "sb_date": "2026-11-26",
+  "exporter": {
+    "name": "Rajkot Precision Engineering LLP",
+    "address": "Plot 22, GIDC Metoda, Rajkot, Gujarat 360021",
+    "iec": "AAPFR8765K",
+    "gstin": "24AAPFR8765K1ZD",
+    "ad_code": "0280014"
+  },
+  "consignee": {
+    "name": "Gulf Water Systems Co",
+    "address": "2nd Industrial City, Dammam 34332",
+    "country": "SA"
+  },
+  "igst_payment": "LUT",
+  "lut_ref": "AD330000E2LUT",
+  "schemes_declared": [
+    "RoDTEP"
+  ],
+  "authorisations": [
+    "AA"
+  ],
+  "cenvat_itc_availed": null,
+  "is_reexport": false,
+  "freight_fc": "0",
+  "insurance_fc": "0",
+  "items": [
+    {
+      "line_no": 0,
+      "hs_code": "84137010",
+      "description": "Centrifugal water pumps, 7.5 kW",
+      "quantity": "40",
+      "uqc": "NOS",
+      "unit_price_fc": "960",
+      "amount_fc": "38400",
+      "fob_inr": "3200000",
+      "net_weight_kg": "2600",
+      "gross_weight_kg": "2900"
+    }
+  ],
+  "per_document": {
+    "invoice": {},
+    "packing_list": {},
+    "shipping_bill": {},
+    "purchase_order": {}
+  }
+}

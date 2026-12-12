@@ -1,0 +1,55 @@
+{
+  "case_id": "E1",
+  "synthetic": true,
+  "label": "Rail fastening material to Kenya",
+  "family": "engineering",
+  "transport_mode": "sea",
+  "destination_country": "KE",
+  "incoterm": "FOB",
+  "currency": "USD",
+  "sb_number": "SBE10001",
+  "sb_date": "2026-11-12",
+  "exporter": {
+    "name": "Rajkot Precision Engineering LLP",
+    "address": "Plot 22, GIDC Metoda, Rajkot, Gujarat 360021",
+    "iec": "AAPFR8765K",
+    "gstin": "24AAPFR8765K1ZD",
+    "ad_code": "0280014"
+  },
+  "consignee": {
+    "name": "Savanna Rail Supplies Ltd",
+    "address": "Enterprise Road, Industrial Area, Nairobi",
+    "country": "KE"
+  },
+  "igst_payment": "LUT",
+  "lut_ref": "AD330000E1LUT",
+  "schemes_declared": [
+    "RoDTEP",
+    "Drawback"
+  ],
+  "authorisations": [],
+  "cenvat_itc_availed": null,
+  "is_reexport": false,
+  "freight_fc": "0",
+  "insurance_fc": "0",
+  "items": [
+    {
+      "line_no": 0,
+      "hs_code": "73029010",
+      "description": "Steel rail clips and fastening sets",
+      "quantity": "20000",
+      "uqc": "KGS",
+      "unit_price_fc": "3.60",
+      "amount_fc": "72000.00",
+      "fob_inr": "6000000",
+      "net_weight_kg": "20000",
+      "gross_weight_kg": "20600"
+    }
+  ],
+  "per_document": {
+    "invoice": {},
+    "packing_list": {},
+    "shipping_bill": {},
+    "purchase_order": {}
+  }
+}

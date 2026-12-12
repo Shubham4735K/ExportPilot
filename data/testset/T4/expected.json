@@ -1,0 +1,65 @@
+{
+  "case_id": "T4",
+  "synthetic": true,
+  "sb_date": "2026-11-20",
+  "findings": [],
+  "incentives": [
+    {
+      "scheme": "RoDTEP",
+      "line_no": 0,
+      "hs_code": "52051110",
+      "status": "eligible",
+      "basis": "4R",
+      "reason_codes": [],
+      "components": [
+        {
+          "rate_row_id": "4R-5396",
+          "rate_pct": "3.4",
+          "cap_per_unit": "10",
+          "uqc": "Kg",
+          "amount_by_rate": "95200.000",
+          "amount_by_cap": "100000",
+          "amount": "95200.000",
+          "binding": "rate",
+          "worked": "3.4% x 2800000 = 95200.000; cap 10 x 10000 Kg = 100000; min -> 95200.000 (rate binds)"
+        }
+      ],
+      "amount": "95200.000",
+      "binding": "rate"
+    },
+    {
+      "scheme": "Drawback",
+      "line_no": 0,
+      "hs_code": "52051110",
+      "status": "eligible",
+      "basis": null,
+      "reason_codes": [],
+      "components": [
+        {
+          "rate_row_id": "DBK-520501",
+          "rate_pct": "2.0",
+          "cap_per_unit": "9.4",
+          "uqc": "Kg",
+          "amount_by_rate": "56000.00",
+          "amount_by_cap": "94000.0",
+          "amount": "56000.00",
+          "binding": "rate",
+          "worked": "2.0% x 2800000 = 56000.00; cap 9.4 x 10000 Kg = 94000.0; min -> 56000.00 (rate binds)"
+        }
+      ],
+      "amount": "56000.00",
+      "binding": "rate"
+    }
+  ],
+  "totals": {
+    "RoDTEP": "95200.000",
+    "RoSCTL": "0",
+    "Drawback": "56000.00",
+    "total": "151200.000"
+  },
+  "totals_partial": false,
+  "note": "cenvat_itc_availed=true does not change Drawback: 77/2023 has a single rate column (extraction_gaps G4).",
+  "hand_checked_by": "claude-opus-5-5 (worked by hand, re-derived by scripts/build_golden.py)",
+  "countersigned_by": null,
+  "generated_on": "2026-12-12"
+}
