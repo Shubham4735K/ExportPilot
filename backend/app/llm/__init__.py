@@ -25,7 +25,7 @@ from .groq import GroqProvider
 
 # Model names are configuration, not code: override with GEMINI_MODEL / GROQ_MODEL. Verify against the
 # provider's current model list and free-tier quota before the demo.
-DEFAULT_MODELS = {"gemini": "gemini-flash-latest", "groq": "llama-3.3-70b-versatile"}
+DEFAULT_MODELS = {"gemini": "gemini-flash-latest", "groq": "openai/gpt-oss-120b"}
 
 
 def _make(name: str, env: os._Environ | dict, client: httpx.Client | None) -> Provider | None:
