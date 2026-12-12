@@ -8,8 +8,9 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from app.api.deps import get_store
+from app.api.deps import get_retriever, get_store
 from app.main import app
+from app.retrieval import Chunk, HashedNgramEmbedder, InMemoryHybridRetriever
 
 ROOT = Path(__file__).resolve().parents[2]
 API = "/api/v1"
@@ -22,9 +23,45 @@ T_SHIRTS = {"product_desc": "Cotton knitted T-shirts", "hs_code": "6109.10.00", 
 def client(tmp_path, monkeypatch):
     monkeypatch.setenv("EXPORTPILOT_DATA_DIR", str(ROOT / "data"))
     get_store().clear()
+    app.dependency_overrides.clear()
     with TestClient(app) as c:
         yield c
+    app.dependency_overrides.clear()
     get_store().clear()
+
+
+@pytest.fixture
+def ask_client(client):
+    chunks = [
+        Chunk(
+            id=1,
+            chunk_key="rosctl-ext:p160:000",
+            source_doc="RoSCTL/Extension875GI.pdf",
+            scheme="RoSCTL",
+            schemes=["RoSCTL", "RoDTEP"],
+            section_path="Extension875GI > Continuation",
+            page_from=160,
+            page_to=160,
+            text=(
+                "Continue the RoSCTL scheme for apparel and garments under Chapter 61 and 62 "
+                "and made-ups under Chapter 63 in exclusion of RoDTEP for these Chapters."
+            ),
+        ),
+        Chunk(
+            id=2,
+            chunk_key="gst-lut:p3:000",
+            source_doc="GST/master-circular-8-8-2017-GST-lut-bond.pdf",
+            scheme="GST",
+            schemes=["GST"],
+            section_path="Circular 8/8/2017-GST > LUT",
+            page_from=3,
+            page_to=3,
+            text="As LUT or bond is an a priori requirement for export without payment of integrated tax.",
+        ),
+    ]
+    retriever = InMemoryHybridRetriever(chunks, embedder=HashedNgramEmbedder())
+    app.dependency_overrides[get_retriever] = lambda: retriever
+    return client
 
 
 def test_health(client):
@@ -91,6 +128,23 @@ def test_document_upload_flow(client):
     assert status["invoice"] == "uploaded"
 
 
+def test_ask_grounded_and_general(ask_client):
+    general = ask_client.post(f"{API}/ask", json={"question": "Is LUT required for export without integrated tax?"})
+    assert general.status_code == 200
+    gbody = general.json()
+    assert gbody["grounded"] is True
+    assert gbody["citations"] and gbody["citations"][0]["source_doc"] == "GST/master-circular-8-8-2017-GST-lut-bond.pdf"
+
+    sid = ask_client.post(f"{API}/shipments", json=T_SHIRTS).json()["id"]
+    # Asking without calling /evaluate first triggers evaluation automatically and grounds facts.
+    r = ask_client.post(f"{API}/ask", json={"question": "Why can't I claim RoDTEP on this?", "shipment_id": sid})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["grounded"] is True
+    assert any("RoDTEP: ineligible (ROSCTL_EXCLUSIVE)" in f for f in body["verified_facts"])
+    assert body["citations"] and body["citations"][0]["chunk_id"] == 1
+
+
 @pytest.mark.parametrize(
     ("method", "path", "body", "status", "code"),
     [
@@ -98,7 +152,8 @@ def test_document_upload_flow(client):
         ("post", "/shipments", {**T_SHIRTS, "fob_inr": 1250000.5}, 422, "VALIDATION"),
         ("post", "/shipments", {**T_SHIRTS, "hs_code": "6109"}, 422, "VALIDATION"),
         ("get", "/rates/lookup?hs=6109&date=2026-11-16", None, 422, "VALIDATION"),
-        ("post", "/ask", {"question": "why?"}, 501, "NOT_IMPLEMENTED"),
+        ("post", "/ask", {"question": "why?", "shipment_id": "missing"}, 404, "NOT_FOUND"),
+        ("get", "/shipments/missing/report.pdf", None, 404, "NOT_FOUND"),
         ("post", "/demo/testset/Z9", None, 404, "NOT_FOUND"),
     ],
 )

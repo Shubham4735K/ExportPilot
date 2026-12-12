@@ -715,7 +715,9 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/Explanation"
+                }
               }
             }
           },
@@ -1224,6 +1226,99 @@
           "evaluated_at"
         ],
         "title": "EvaluationResult"
+      },
+      "ExplainCitation": {
+        "properties": {
+          "chunk_id": {
+            "type": "integer",
+            "title": "Chunk Id"
+          },
+          "source_doc": {
+            "type": "string",
+            "title": "Source Doc"
+          },
+          "section_path": {
+            "type": "string",
+            "title": "Section Path"
+          },
+          "page_from": {
+            "type": "integer",
+            "title": "Page From"
+          },
+          "excerpt": {
+            "type": "string",
+            "title": "Excerpt"
+          }
+        },
+        "type": "object",
+        "required": [
+          "chunk_id",
+          "source_doc",
+          "section_path",
+          "page_from",
+          "excerpt"
+        ],
+        "title": "ExplainCitation",
+        "description": "Citation item matching the SPEC §7 ``POST /api/v1/ask`` contract."
+      },
+      "Explanation": {
+        "properties": {
+          "answer": {
+            "type": "string",
+            "title": "Answer"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/ExplainCitation"
+            },
+            "type": "array",
+            "title": "Citations"
+          },
+          "grounded": {
+            "type": "boolean",
+            "title": "Grounded"
+          },
+          "verified_facts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Verified Facts"
+          },
+          "assumptions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Assumptions"
+          },
+          "missing_information": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing Information"
+          },
+          "used_fallback": {
+            "type": "boolean",
+            "title": "Used Fallback",
+            "default": false
+          },
+          "rejected_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Rejected Reasons"
+          }
+        },
+        "type": "object",
+        "required": [
+          "answer",
+          "grounded"
+        ],
+        "title": "Explanation",
+        "description": "Grounded explanation returned by ``explain()`` (PLAN §6.3)."
       },
       "ExtractedField": {
         "properties": {

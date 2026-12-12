@@ -15,6 +15,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 from app.config import VALIDITY_HORIZON, get_settings
+from app.explain import ExplainLLMClient, Explanation, explain
 from app.models import (
     ChecklistItem,
     DocType,
@@ -31,11 +32,12 @@ from app.models import (
 from app.normalise.build import shipment_from_fixture, shipment_from_manual
 from app.normalise.validators import is_hs8, normalise_hs
 from app.rates import CsvRateRepository
+from app.retrieval import Retriever
 from app.rules.catalogue import checklist
 from app.rules.engine import evaluate
 from app.rules.registry import all_rules, engine_version
 
-from .deps import get_rates, get_store, today
+from .deps import get_llm_client, get_rates, get_retriever, get_store, today
 from .errors import ERROR_RESPONSES, ApiError
 from .store import Store
 
@@ -43,6 +45,8 @@ router = APIRouter(prefix="/api/v1", responses=ERROR_RESPONSES)
 
 StoreDep = Annotated[Store, Depends(get_store)]
 RatesDep = Annotated[CsvRateRepository, Depends(get_rates)]
+RetrieverDep = Annotated[Retriever, Depends(get_retriever)]
+ExplainLLMDep = Annotated[ExplainLLMClient | None, Depends(get_llm_client)]
 
 
 def _record(store: Store, shipment_id: str):
@@ -225,9 +229,61 @@ class AskRequest(BaseModel):
     shipment_id: str | None = None
 
 
-@router.post("/ask", tags=["ask"])
-def ask(req: AskRequest) -> None:
-    raise ApiError(501, "NOT_IMPLEMENTED", "Grounded Q&A is not built yet (PLAN task V5)")
+_SCHEME_PATTERNS: tuple[tuple[Scheme, re.Pattern[str]], ...] = (
+    ("RoDTEP", re.compile(r"\brodtep\b", re.IGNORECASE)),
+    ("RoSCTL", re.compile(r"\brosctl\b", re.IGNORECASE)),
+    ("Drawback", re.compile(r"\bdrawback\b", re.IGNORECASE)),
+)
+
+
+def _detect_scheme(question: str) -> Scheme | None:
+    hits = [scheme for scheme, pat in _SCHEME_PATTERNS if pat.search(question)]
+    return hits[0] if len(hits) == 1 else None
+
+
+def _retrieval_params(question: str, facts: EvaluationResult | None) -> tuple[str, Scheme | None]:
+    """Focus retrieval using the shipment's fired reasons/traces without altering the user question."""
+    scheme = _detect_scheme(question)
+    if facts is None:
+        return question, scheme
+
+    extra: list[str] = []
+    relevant_inc = [
+        inc for inc in facts.incentives if inc.status != "eligible" and (scheme is None or inc.scheme == scheme)
+    ]
+    for inc in relevant_inc[:2]:
+        if inc.trace:
+            extra.append(inc.trace[0])
+        if inc.citations:
+            extra.append(inc.citations[0].quote[:120])
+        if "ROSCTL_EXCLUSIVE" in inc.reason_codes:
+            scheme = None  # exclusivity rules live in RoSCTL notifications
+    for f in facts.findings[:2]:
+        if f.severity == "blocker":
+            extra.append(f.title)
+
+    query = f"{question} {' '.join(extra)}".strip() if extra else question
+    return query, scheme
+
+
+@router.post("/ask", response_model=Explanation, tags=["ask"])
+def ask(
+    req: AskRequest,
+    store: StoreDep,
+    rates: RatesDep,
+    retriever: RetrieverDep,
+    llm_client: ExplainLLMDep,
+) -> Explanation:
+    facts: EvaluationResult | None = None
+    if req.shipment_id is not None:
+        rec = _record(store, req.shipment_id)
+        facts = rec.evaluation
+        if facts is None:
+            facts = evaluate(rec.shipment, rates, today=today())
+            store.save_evaluation(req.shipment_id, facts)
+    query, scheme = _retrieval_params(req.question, facts)
+    chunks = retriever.search(query, scheme=scheme, k=5)
+    return explain(req.question, facts, chunks, llm_client=llm_client)
 
 
 # ---------------------------------------------------------------------------------------------- rates

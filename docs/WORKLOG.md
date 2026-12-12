@@ -84,7 +84,7 @@ Newest entries go at the bottom. Each entry: **what**, **why**, **files**, **dec
 ## Open items
 
 - [ ] B8: wire document upload → extraction → `Shipment` (waiting on Harsh H4/H5)
-- [ ] B9: wire `/ask` to retrieval + grounded explanation (waiting on Shivam V5)
+- [x] B9: wire `/ask` to retrieval + grounded explanation (done after merging Shivam's V1–V6)
 - [x] ~~Decide: SPEC.md provenance for non-corpus rules~~ No: corpus only (see 2026-12-12 entry "Corpus-only citations")
 - [ ] Decide: remove the redundant `Write(./data/corpus/**)` deny rule in `.claude/settings.json`
 - [ ] Q3 (SB date vs LEO date) still open. Q10 answered: CMP-CLAIM dropped, no corpus basis (G5)
@@ -99,3 +99,12 @@ Newest entries go at the bottom. Each entry: **what**, **why**, **files**, **dec
   - Checklist adds `lut` (when IGST is not paid) and `rodtep_declaration`. Golden T5 has CMP-LUT-001 again.
 - **Still gaps:** G15 (Incoterm) and G16 (GSTIN/IEC format): no official source found.
 - **Tests:** 229 passed.
+
+## 2026-12-12 — Merged Shivam V1–V6 + wired `/ask` (B9)
+
+- **What:**
+  - Merged `origin/shivam` (`f0dfdd8`: chunker, hybrid retrieval, citation resolver, grounded `explain()`, eval scripts).
+  - Built `data/processed/chunks.jsonl` (`1182` chunks across all 24 corpus PDFs including the 4 GST/RoDTEP additions) and ran `scripts/eval_retrieval.py` (`Hit@5 = 0.8750` across 24 cases).
+  - Wired `POST /api/v1/ask` in `backend/app/api/routes.py` + `deps.py` (`get_retriever`, `get_llm_client`), enriching retrieval queries with active shipment `reason_codes`/`trace`/citations while keeping `explain()` strictly grounded in `EvaluationResult` + retrieved chunks.
+  - Updated `docs/openapi.json` and `tests/api/test_api.py`.
+- **Open:** `B8` (waiting on Harsh H5), `A4` (`report.pdf`), optional `LLMClient` hookup into `get_llm_client()` once Harsh's `app/llm/` lands.

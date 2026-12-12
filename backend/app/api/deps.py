@@ -6,7 +6,9 @@ from datetime import date
 from functools import lru_cache
 
 from app.config import get_settings
+from app.explain import ExplainLLMClient
 from app.rates import CsvRateRepository
+from app.retrieval import Retriever, get_default_retriever
 
 from .store import Store
 
@@ -20,6 +22,14 @@ def get_rates() -> CsvRateRepository:
 
 def get_store() -> Store:
     return _store
+
+
+def get_retriever() -> Retriever:
+    return get_default_retriever()
+
+
+def get_llm_client() -> ExplainLLMClient | None:
+    return None
 
 
 def today() -> date:
